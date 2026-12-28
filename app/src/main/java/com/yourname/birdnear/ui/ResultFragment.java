@@ -13,7 +13,9 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.SoundClips;
+import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.databinding.FragmentResultBinding;
 import com.yourname.birdnear.databinding.ItemGuessBinding;
 import com.yourname.birdnear.ml.Guess;
@@ -51,10 +53,32 @@ public class ResultFragment extends Fragment {
         }
 
         List<Guess> guesses = detection.guesses();
-        boolean sure = guesses.get(0).confidence() >= DetectViewModel.SURE;
+        boolean sure = guesses.get(0).confidence()
+                >= new AppPreferences(requireContext()).getThreshold();
         boolean fromPhoto = detection.photo() != null;
         int title = fromPhoto ? R.string.result_photo : R.string.result_sure;
-        binding.title.setText(sure ? title : R.string.result_unsure);
+        binding.title.setText(detection.fromOnline() ? R.string.result_online
+                : sure ? title : R.string.result_unsure);
+        // Only when the phone itself is not sure is it worth asking the (paid) online AI.
+        boolean canAsk = !sure && !detection.fromOnline() && Cloud.isConfigured();
+        binding.askOnlineButton.setVisibility(canAsk ? View.VISIBLE : View.GONE);
+        binding.askOnlineButton.setOnClickListener(button -> viewModel.askOnline());
+        viewModel.getState().observe(getViewLifecycleOwner(), state -> {
+            boolean waiting = state == DetectViewModel.State.IDENTIFYING;
+            binding.askOnlineButton.setEnabled(!waiting);
+            binding.askOnlineButton.setText(waiting ? R.string.asking : R.string.ask_online);
+            if (state == DetectViewModel.State.FOUND && viewModel.getDetection() != detection) {
+                // Show the new guesses by opening this screen again.
+                viewModel.resultWasShown();
+                NavHostFragment.findNavController(this).navigate(R.id.action_result_again);
+            } else if (state == DetectViewModel.State.FAILED
+                    || state == DetectViewModel.State.NOTHING_FOUND) {
+                viewModel.resultWasShown();
+                Snackbar.make(view, state == DetectViewModel.State.FAILED
+                        ? R.string.ask_failed : R.string.ask_nothing, Snackbar.LENGTH_LONG)
+                        .setAnchorView(requireActivity().findViewById(R.id.bottom_bar)).show();
+            }
+        });
         binding.photo.setVisibility(fromPhoto ? View.VISIBLE : View.GONE);
         binding.photo.setImageBitmap(detection.photo());
 

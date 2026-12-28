@@ -3,6 +3,7 @@ package com.yourname.birdnear.ui;
 import android.content.Intent;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.NavController;
@@ -10,7 +11,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
+import com.yourname.birdnear.R;
+import com.yourname.birdnear.background.NearbyCheckWorker;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.remote.UserProfile;
 import com.yourname.birdnear.databinding.ActivityMainBinding;
 
 /**
@@ -20,6 +24,11 @@ import com.yourname.birdnear.databinding.ActivityMainBinding;
  * already do, and we only write what is different.
  */
 public class MainActivity extends AppCompatActivity {
+
+    /** A notification puts the code of its bird here, to open the bird's page. */
+    public static final String EXTRA_SPECIES_CODE = "speciesCode";
+
+    private NavController navController;
 
     /** Android calls this when the screen is created. It is where every screen starts. */
     @Override
@@ -42,10 +51,42 @@ public class MainActivity extends AppCompatActivity {
 
         // The controller swaps the fragments when a tab is tapped, and updates the title.
         NavHostFragment tabContent = binding.tabContent.getFragment();
-        NavController navController = tabContent.getNavController();
+        navController = tabContent.getNavController();
         AppBarConfiguration tabs =
                 new AppBarConfiguration.Builder(binding.bottomBar.getMenu()).build();
         NavigationUI.setupWithNavController(binding.toolbar, navController, tabs);
         NavigationUI.setupWithNavController(binding.bottomBar, navController);
+
+        // The settings button on the top bar, hidden while the settings are open.
+        binding.toolbar.inflateMenu(R.menu.top_bar);
+        binding.toolbar.setOnMenuItemClickListener(
+                item -> NavigationUI.onNavDestinationSelected(item, navController));
+        navController.addOnDestinationChangedListener((controller, destination, arguments) ->
+                binding.toolbar.getMenu().findItem(R.id.settings).setVisible(
+                        destination.getId() != R.id.settings
+                                && destination.getId() != R.id.text_page));
+
+        // Alerts that are on are scheduled again, in case the phone was restarted or updated.
+        if (new AppPreferences(this).areAlertsOn()) {
+            NearbyCheckWorker.schedule(this);
+            UserProfile.publish(this);
+        }
+        if (savedInstanceState == null) {
+            openBird(getIntent());
+        }
+    }
+
+    /** Android calls this when a notification is tapped while the app is already open. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        openBird(intent);
+    }
+
+    private void openBird(Intent intent) {
+        String code = intent.getStringExtra(EXTRA_SPECIES_CODE);
+        if (code != null && navController != null) {
+            BirdInfoFragment.open(navController, code);
+        }
     }
 }

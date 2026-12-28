@@ -30,7 +30,13 @@
         android:id="@+id/result"
         android:name="com.yourname.birdnear.ui.ResultFragment"
         android:label="@string/result_screen"
-        tools:layout="@layout/fragment_result" />
+        tools:layout="@layout/fragment_result">
+        <action
+            android:id="@+id/action_result_again"
+            app:destination="@id/result"
+            app:popUpTo="@id/result"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <fragment
         android:id="@+id/camera"
@@ -50,4 +56,17 @@
         android:name="com.yourname.birdnear.ui.BirdInfoFragment"
         android:label="@string/bird_screen"
         tools:layout="@layout/fragment_bird_info" />
+
+    <!-- The same id as the menu button on the top bar, which is how the button finds it. -->
+    <fragment
+        android:id="@+id/settings"
+        android:name="com.yourname.birdnear.ui.SettingsFragment"
+        android:label="@string/settings_screen"
+        tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/text_page"
+        android:name="com.yourname.birdnear.ui.TextFragment"
+        android:label="@string/settings_screen"
+        tools:layout="@layout/fragment_text" />
 </navigation>

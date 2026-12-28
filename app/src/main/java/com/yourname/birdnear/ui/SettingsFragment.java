@@ -1,0 +1,177 @@
+package com.yourname.birdnear.ui;
+
+import android.Manifest;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseUser;
+import com.yourname.birdnear.R;
+import com.yourname.birdnear.background.NearbyCheckWorker;
+import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.remote.Account;
+import com.yourname.birdnear.data.remote.Cloud;
+import com.yourname.birdnear.data.remote.UserProfile;
+import com.yourname.birdnear.databinding.FragmentSettingsBinding;
+
+/** Account, sharing, alerts, how sure the app must be, and the language. */
+public class SettingsFragment extends Fragment {
+
+    private AppPreferences preferences;
+    private FragmentSettingsBinding binding;
+
+    private final ActivityResultLauncher<String> notificationQuestion = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), allowed -> { });
+
+    public SettingsFragment() {
+        super(R.layout.fragment_settings);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        binding = FragmentSettingsBinding.bind(view);
+        preferences = new AppPreferences(requireContext());
+
+        boolean online = Cloud.isConfigured();
+        binding.notSetUp.setVisibility(online ? View.GONE : View.VISIBLE);
+        binding.signInButton.setEnabled(online);
+        binding.alerts.setEnabled(online);
+
+        binding.signInButton.setOnClickListener(button -> signInOrOut());
+        binding.share.setChecked(preferences.isSharing());
+        binding.share.setOnCheckedChangeListener((button, on) -> preferences.setSharing(on));
+
+        binding.alerts.setChecked(preferences.areAlertsOn());
+        binding.alerts.setOnCheckedChangeListener((button, on) -> {
+            preferences.setAlertsOn(on);
+            if (on && Build.VERSION.SDK_INT >= 33) {
+                notificationQuestion.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+            alertsChanged();
+        });
+
+        binding.radius.setValue(preferences.getAlertRadiusKm());
+        showRadius(preferences.getAlertRadiusKm());
+        binding.radius.addOnChangeListener((slider, value, fromUser) -> {
+            preferences.setAlertRadiusKm((int) value);
+            showRadius((int) value);
+            if (fromUser) {
+                alertsChanged();
+            }
+        });
+
+        int percent = Math.round(preferences.getThreshold() * 100);
+        binding.threshold.setValue(percent);
+        showThreshold(percent);
+        binding.threshold.addOnChangeListener((slider, value, fromUser) -> {
+            preferences.setThresholdPercent((int) value);
+            showThreshold((int) value);
+        });
+
+        int from = preferences.getListenFromHour();
+        int to = preferences.getListenToHour();
+        binding.hours.setValues((float) from, to == from ? 24f : (float) to);
+        showHours(from, to);
+        binding.hours.addOnChangeListener((slider, value, fromUser) -> {
+            int start = Math.round(slider.getValues().get(0));
+            int end = Math.round(slider.getValues().get(1));
+            preferences.setListenHours(start % 24, end % 24);
+            showHours(start % 24, end % 24);
+        });
+
+        binding.languageSystem.setOnClickListener(button -> setLanguage(""));
+        binding.languageEnglish.setOnClickListener(button -> setLanguage("en"));
+        binding.languageHebrew.setOnClickListener(button -> setLanguage("iw"));
+
+        binding.unblockButton.setEnabled(!preferences.getBlockedUsers().isEmpty());
+        binding.unblockButton.setOnClickListener(button -> {
+            preferences.unblockAll();
+            button.setEnabled(false);
+        });
+        binding.privacyButton.setOnClickListener(button -> openText(R.string.privacy_title,
+                R.string.privacy_text));
+        binding.aboutButton.setOnClickListener(button -> openText(R.string.about_title,
+                R.string.about_text));
+        showAccount();
+    }
+
+    private void openText(int title, int text) {
+        TextFragment.open(NavHostFragment.findNavController(this), getString(title),
+                getString(text));
+    }
+
+    private void showRadius(int km) {
+        binding.radiusLabel.setText(getString(R.string.alert_radius, km));
+    }
+
+    private void showThreshold(int percent) {
+        binding.thresholdLabel.setText(getString(R.string.threshold, percent));
+    }
+
+    private void showHours(int from, int to) {
+        binding.hoursLabel.setText(from == to ? getString(R.string.hours_all_day)
+                : getString(R.string.hours_between, from, to));
+    }
+
+    private void alertsChanged() {
+        NearbyCheckWorker.schedule(requireContext());
+        UserProfile.publish(requireContext());
+    }
+
+    /** Changes the language of this app only. Android restarts the screen with the new one. */
+    private void setLanguage(String code) {
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code));
+    }
+
+    private void showAccount() {
+        if (binding == null) {
+            return;
+        }
+        boolean signedIn = Account.isSignedInWithGoogle();
+        FirebaseUser user = Account.user();
+        binding.account.setText(signedIn && user != null
+                ? getString(R.string.signed_in_as, user.getDisplayName() != null
+                        ? user.getDisplayName() : user.getEmail())
+                : getString(R.string.signed_out));
+        binding.signInButton.setText(signedIn ? R.string.sign_out : R.string.sign_in);
+        binding.share.setEnabled(signedIn);
+    }
+
+    private void signInOrOut() {
+        binding.signInButton.setEnabled(false);
+        if (Account.isSignedInWithGoogle()) {
+            preferences.setSharing(false);
+            binding.share.setChecked(false);
+            Account.signOut().addOnCompleteListener(task -> signInFinished(null));
+        } else {
+            Account.signInWithGoogle(requireActivity(), this::signInFinished);
+        }
+    }
+
+    private void signInFinished(@Nullable Exception problem) {
+        if (binding == null) {
+            return;
+        }
+        binding.signInButton.setEnabled(true);
+        showAccount();
+        if (problem != null) {
+            Snackbar.make(requireView(), R.string.sign_in_failed, Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}

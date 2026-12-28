@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+            <TextView
+                android:id="@+id/not_set_up"
+                style="@style/SettingsText"
+                android:text="@string/online_not_set_up" />
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/account_title" />
+            <TextView
+                android:id="@+id/account"
+                style="@style/SettingsText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sign_in_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sign_in" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/share"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/share_switch" />
+            <TextView
+                android:id="@+id/share_note"
+                style="@style/SettingsText"
+                android:text="@string/share_note" />
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/alerts_title" />
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/alerts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/alerts_switch" />
+            <TextView
+                android:id="@+id/radius_label"
+                style="@style/SettingsText" />
+            <com.google.android.material.slider.Slider
+                android:id="@+id/radius"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/alerts_title"
+                android:stepSize="1"
+                android:valueFrom="1"
+                android:valueTo="50" />
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/identify_title" />
+            <TextView
+                android:id="@+id/threshold_label"
+                style="@style/SettingsText" />
+            <com.google.android.material.slider.Slider
+                android:id="@+id/threshold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/identify_title"
+                android:stepSize="5"
+                android:valueFrom="20"
+                android:valueTo="90" />
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/always_listen" />
+
+            <TextView
+                android:id="@+id/hours_label"
+                style="@style/SettingsText" />
+
+            <com.google.android.material.slider.RangeSlider
+                android:id="@+id/hours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/always_listen"
+                android:stepSize="1"
+                android:valueFrom="0"
+                android:valueTo="24" />
+
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/language_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/language_system"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/language_system" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/language_english"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/language_english" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/language_hebrew"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/language_hebrew" />
+            <TextView
+                style="@style/SettingsTitle"
+                android:text="@string/more_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/unblock_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/unblock_all" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/privacy_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy_title" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/about_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/about_title" />
+        </LinearLayout>
+</androidx.core.widget.NestedScrollView>

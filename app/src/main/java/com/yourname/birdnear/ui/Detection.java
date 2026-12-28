@@ -16,7 +16,8 @@ import java.util.List;
  * @param time     when, in milliseconds since 1970
  * @param location where the phone was, or null if that is not known
  * @param photo    the picture, or null when the bird was heard
+ * @param fromOnline true if the guesses came from the online AI
  */
 record Detection(List<Guess> guesses, long time, @Nullable Location location,
-        @Nullable Bitmap photo) {
+        @Nullable Bitmap photo, boolean fromOnline) {
 }

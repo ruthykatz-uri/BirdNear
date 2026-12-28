@@ -29,6 +29,13 @@ public interface SightingDao {
     @Insert
     void insert(SightingEntity sighting);
 
+    @Query("SELECT * FROM sightings WHERE id = :id")
+    SightingEntity find(String id);
+
+    /** Remembers that the others can see this sighting. */
+    @Query("UPDATE sightings SET isPublic = 1 WHERE id = :id")
+    void markPublic(String id);
+
     /** How many times the user saved this bird. */
     @Query("SELECT COUNT(*) FROM sightings WHERE speciesCode = :speciesCode")
     LiveData<Integer> watchCount(String speciesCode);

@@ -8,16 +8,19 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
+import com.yourname.birdnear.background.ShareWorker;
 import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.data.local.SpeciesEntity;
+import com.yourname.birdnear.data.remote.Account;
 import com.yourname.birdnear.ml.Guess;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * The one place screens ask for sightings. Today every answer comes from the phone's database. When
@@ -29,9 +32,17 @@ public class SightingRepository {
     private final AppDatabase database;
     private final SoundClips soundClips;
     private final PhotoFiles photoFiles;
+    /** What happens after a sighting is saved: it may be shared. */
+    private Consumer<String> afterSave = sightingId -> { };
 
     public SightingRepository(Context context) {
         this(AppDatabase.getInstance(context), new SoundClips(context), new PhotoFiles(context));
+        Context app = context.getApplicationContext();
+        afterSave = sightingId -> {
+            if (new AppPreferences(app).isSharing() && Account.isSignedInWithGoogle()) {
+                ShareWorker.share(app, sightingId);
+            }
+        };
     }
 
     /** For tests, which bring their own database. */
@@ -99,6 +110,7 @@ public class SightingRepository {
                 database.speciesDao().insert(species);
                 database.sightingDao().insert(sighting);
             });
+            afterSave.accept(sighting.id);
         });
     }
 }

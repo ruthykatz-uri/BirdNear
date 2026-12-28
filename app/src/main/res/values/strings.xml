@@ -116,4 +116,84 @@
         <item quantity="one">First found %1$s</item>
         <item quantity="other">First found %1$s · saved %2$d times</item>
     </plurals>
+
+    <!-- Notifications -->
+    <string name="channel_nearby">Birds nearby</string>
+    <string name="channel_listening">Always listening</string>
+    <string name="alert_title">%1$s nearby</string>
+    <string name="alert_text">Reported within %1$d km of you</string>
+
+    <!-- Settings -->
+    <string name="settings_screen">Settings</string>
+    <string name="online_not_set_up">Sharing and alerts are not set up in this version of the app yet.</string>
+    <string name="account_title">Account</string>
+    <string name="signed_in_as">Signed in as %1$s</string>
+    <string name="signed_out">You are not signed in. Signing in is needed only to share sightings.</string>
+    <string name="sign_in">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_in_failed">Could not sign in. Try again.</string>
+    <string name="share_switch">Share my new sightings</string>
+    <string name="share_note">Everyone using the app can see them, with your first name. The place is rounded to about 1 km, and more for rare birds.</string>
+    <string name="alerts_title">Nearby alerts</string>
+    <string name="alerts_switch">Tell me about birds reported nearby</string>
+    <string name="alert_radius">Within %1$d km</string>
+    <string name="identify_title">Identification</string>
+    <string name="threshold">Stop listening when %1$d%% sure</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">Phone language</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="more_title">More</string>
+    <string name="unblock_all">Show blocked users again</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="about_title">About and credits</string>
+    <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nRecent sightings nearby come from eBird, of the Cornell Lab of Ornithology.</string>
+    <string name="privacy_text">What the app does with your data\n\nSound and photos are identified on your phone. Nothing is sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nIf you turn on sharing, each new sighting is posted for all users: the bird, the time, your first name, a place rounded to about 1 km (10 km for rare birds), and its sound or photo. A recording may contain voices around you.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nIf you ask online, that one sound or photo is sent to our server and to Google Gemini to identify it.\n\nThe bird pages are loaded from Wikipedia, and the map from Google.\n\nYou can delete your shared sightings in the app. To delete your account and everything on the server, write to the contact address on the Google Play page.</string>
+
+    <!-- Shared sightings -->
+    <string name="tab_mine">Mine</string>
+    <string name="tab_near">Near me</string>
+    <string name="tab_world">World</string>
+    <string name="search_hint">Search by bird name</string>
+    <string name="shared_empty_title">No sightings here yet</string>
+    <string name="shared_empty_text">Sightings that users share will appear here.</string>
+    <string name="need_place">Open the Detect tab and allow location, so the app knows what is near you.</string>
+    <string name="no_match">No bird with that name</string>
+    <string name="seen_by">Shared by %1$s</string>
+    <string name="about_here">Around %1$.2f, %2$.2f</string>
+    <string name="report">Report</string>
+    <string name="report_title">What is wrong with this post?</string>
+    <string name="report_sent">Thank you. The report was sent.</string>
+    <string name="sign_in_to_report">Sign in from the settings to report a post.</string>
+    <string name="block_user">Hide everything from this user</string>
+    <string name="delete_post">Delete my post</string>
+    <string name="action_failed">That did not work. Try again later.</string>
+    <string name="filter_mine">Mine</string>
+    <string name="filter_nearby">Nearby</string>
+    <string name="filter_world">World</string>
+    <string name="filter_day">24 hours</string>
+    <string name="filter_week">7 days</string>
+    <string name="filter_month">30 days</string>
+    <string-array name="report_reasons">
+        <item>The bird is wrong</item>
+        <item>Offensive or abusive</item>
+        <item>Shows a sensitive place, such as a nest</item>
+    </string-array>
+
+    <!-- Asking online -->
+    <string name="ask_online">Ask online</string>
+    <string name="asking">Asking…</string>
+    <string name="result_online">The online AI says</string>
+    <string name="ask_failed">Could not ask online. Check the internet and try again later.</string>
+    <string name="ask_nothing">The online AI did not recognise a bird either.</string>
+
+    <!-- Always-on listening -->
+    <string name="always_listen">Always listen</string>
+    <string name="always_listen_started">Listening in the background. Stop it here or from the notification.</string>
+    <string name="listening_notification_title">Listening for birds</string>
+    <string name="listening_notification_text">3 seconds out of every 10. Birds it hears are saved.</string>
+    <string name="heard_title">Heard: %1$s</string>
+    <string name="heard_text">Saved to your sightings</string>
+    <string name="hours_between">Listen between %1$d:00 and %2$d:00</string>
+    <string name="hours_all_day">Listen all day</string>
 </resources>

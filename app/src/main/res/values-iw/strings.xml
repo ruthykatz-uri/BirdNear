@@ -116,4 +116,84 @@
         <item quantity="two">התגלית הראשונה: %1$s · נשמרה פעמיים</item>
         <item quantity="other">התגלית הראשונה: %1$s · נשמרה %2$d פעמים</item>
     </plurals>
+
+    <!-- Notifications -->
+    <string name="channel_nearby">ציפורים בסביבה</string>
+    <string name="channel_listening">האזנה רציפה</string>
+    <string name="alert_title">%1$s בסביבה</string>
+    <string name="alert_text">דווח במרחק של עד %1$d ק&quot;מ ממך</string>
+
+    <!-- Settings -->
+    <string name="settings_screen">הגדרות</string>
+    <string name="online_not_set_up">השיתוף וההתראות עדיין לא הוגדרו בגרסה הזו של האפליקציה.</string>
+    <string name="account_title">חשבון</string>
+    <string name="signed_in_as">החשבון המחובר: %1$s</string>
+    <string name="signed_out">אין חשבון מחובר. התחברות נדרשת רק כדי לשתף תצפיות.</string>
+    <string name="sign_in">התחברות עם Google</string>
+    <string name="sign_out">התנתקות</string>
+    <string name="sign_in_failed">ההתחברות לא הצליחה. כדאי לנסות שוב.</string>
+    <string name="share_switch">לשתף את התצפיות החדשות שלי</string>
+    <string name="share_note">כל מי שמשתמש באפליקציה יראה אותן, עם השם הפרטי שלך. המיקום מעוגל לכקילומטר, ובציפורים נדירות אף יותר.</string>
+    <string name="alerts_title">התראות בסביבה</string>
+    <string name="alerts_switch">להודיע לי על ציפורים שדווחו בסביבה</string>
+    <string name="alert_radius">במרחק של עד %1$d ק&quot;מ</string>
+    <string name="identify_title">זיהוי</string>
+    <string name="threshold">לעצור את ההאזנה בוודאות של %1$d%%</string>
+    <string name="language_title">שפה</string>
+    <string name="language_system">שפת הטלפון</string>
+    <string name="language_english">English</string>
+    <string name="language_hebrew">עברית</string>
+    <string name="more_title">עוד</string>
+    <string name="unblock_all">להציג שוב משתמשים חסומים</string>
+    <string name="privacy_title">מדיניות פרטיות</string>
+    <string name="about_title">אודות וקרדיטים</string>
+    <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.\n\nתצפיות אחרונות בסביבה מגיעות מ-eBird של Cornell Lab of Ornithology.</string>
+    <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nקולות ותמונות מזוהים בטלפון עצמו. שום דבר לא נשלח לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך.\n\nכשהשיתוף מופעל, כל תצפית חדשה מתפרסמת לכל המשתמשים: הציפור, הזמן, השם הפרטי שלך, מיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות), והקול או התמונה. הקלטה עלולה לכלול קולות של אנשים בסביבה.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nבבקשה לזיהוי מקוון, אותו קול או תמונה נשלחים לשרת שלנו ול-Google Gemini.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google.\n\nאת התצפיות המשותפות אפשר למחוק באפליקציה. למחיקת החשבון וכל המידע בשרת כותבים לכתובת הקשר שבדף ב-Google Play.</string>
+
+    <!-- Shared sightings -->
+    <string name="tab_mine">שלי</string>
+    <string name="tab_near">בסביבה</string>
+    <string name="tab_world">עולם</string>
+    <string name="search_hint">חיפוש לפי שם ציפור</string>
+    <string name="shared_empty_title">עדיין אין כאן תצפיות</string>
+    <string name="shared_empty_text">תצפיות שמשתמשים משתפים יופיעו כאן.</string>
+    <string name="need_place">כדאי לפתוח את לשונית הזיהוי ולאשר גישה למיקום, כדי שהאפליקציה תדע מה קרוב אליך.</string>
+    <string name="no_match">אין ציפור בשם הזה</string>
+    <string name="seen_by">שותף על ידי %1$s</string>
+    <string name="about_here">בסביבות %1$.2f, %2$.2f</string>
+    <string name="report">דיווח</string>
+    <string name="report_title">מה לא בסדר בפרסום?</string>
+    <string name="report_sent">תודה. הדיווח נשלח.</string>
+    <string name="sign_in_to_report">כדי לדווח צריך להתחבר דרך ההגדרות.</string>
+    <string name="block_user">להסתיר את כל הפרסומים של המשתמש הזה</string>
+    <string name="delete_post">מחיקת הפרסום שלי</string>
+    <string name="action_failed">זה לא הצליח. כדאי לנסות שוב מאוחר יותר.</string>
+    <string name="filter_mine">שלי</string>
+    <string name="filter_nearby">בסביבה</string>
+    <string name="filter_world">עולם</string>
+    <string name="filter_day">24 שעות</string>
+    <string name="filter_week">7 ימים</string>
+    <string name="filter_month">30 יום</string>
+    <string-array name="report_reasons">
+        <item>הציפור שגויה</item>
+        <item>פוגעני או לא הולם</item>
+        <item>חושף מקום רגיש, כמו קן</item>
+    </string-array>
+
+    <!-- Asking online -->
+    <string name="ask_online">לשאול באינטרנט</string>
+    <string name="asking">שואל…</string>
+    <string name="result_online">הבינה המלאכותית המקוונת אומרת</string>
+    <string name="ask_failed">אי אפשר היה לשאול באינטרנט. כדאי לבדוק את החיבור ולנסות שוב מאוחר יותר.</string>
+    <string name="ask_nothing">גם הבינה המקוונת לא זיהתה ציפור.</string>
+
+    <!-- Always-on listening -->
+    <string name="always_listen">האזנה רציפה</string>
+    <string name="always_listen_started">ההאזנה פועלת ברקע. אפשר לעצור אותה כאן או מההתראה.</string>
+    <string name="listening_notification_title">מאזין לציפורים</string>
+    <string name="listening_notification_text">3 שניות מתוך כל 10. ציפורים שנשמעות נשמרות.</string>
+    <string name="heard_title">נשמעה: %1$s</string>
+    <string name="heard_text">נשמרה ברשימת התצפיות</string>
+    <string name="hours_between">להאזין בין %1$d:00 ל-%2$d:00</string>
+    <string name="hours_all_day">להאזין כל היום</string>
 </resources>

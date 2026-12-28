@@ -1,36 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/sightings_list"
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingVertical="8dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        tools:listitem="@layout/item_sighting" />
+        android:layout_height="wrap_content">
 
-    <!-- Shown instead of the list when there are no sightings. -->
-    <LinearLayout
-        android:id="@+id/empty_state"
-        style="@style/EmptyState"
-        android:visibility="gone">
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_mine" />
 
-        <ImageView
-            style="@style/EmptyStateIcon"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ic_list" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_near" />
 
-        <TextView
-            style="@style/EmptyStateTitle"
-            android:text="@string/sightings_empty_title" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/tab_world" />
+    </com.google.android.material.tabs.TabLayout>
 
-        <TextView
-            style="@style/EmptyStateText"
-            android:text="@string/sightings_empty_text" />
-    </LinearLayout>
-</FrameLayout>
+    <EditText
+        android:id="@+id/search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:autofillHints=""
+        android:hint="@string/search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:minHeight="48dp"
+        android:textAlignment="viewStart" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/sightings_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingVertical="8dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_sighting" />
+
+        <!-- Shown instead of the list when there is nothing in it. -->
+        <LinearLayout
+            android:id="@+id/empty_state"
+            style="@style/EmptyState"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/EmptyStateIcon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_list" />
+
+            <TextView
+                android:id="@+id/empty_title"
+                style="@style/EmptyStateTitle"
+                android:text="@string/sightings_empty_title" />
+
+            <TextView
+                android:id="@+id/empty_text"
+                style="@style/EmptyStateText"
+                android:text="@string/sightings_empty_text" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

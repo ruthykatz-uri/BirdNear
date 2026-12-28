@@ -64,5 +64,14 @@
             android:minHeight="56dp"
             android:text="@string/open_camera"
             app:icon="@drawable/ic_camera" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/always_listen"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/always_listen"
+            app:switchPadding="12dp" />
     </LinearLayout>
 </LinearLayout>

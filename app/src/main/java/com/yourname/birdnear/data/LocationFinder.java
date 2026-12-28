@@ -42,6 +42,8 @@ public class LocationFinder {
                 .getCurrentLocation(request, null)
                 .addOnSuccessListener(location -> {
                     if (location != null) {
+                        new AppPreferences(context)
+                                .setLastPlace(location.getLatitude(), location.getLongitude());
                         whenFound.accept(location);
                     }
                 });

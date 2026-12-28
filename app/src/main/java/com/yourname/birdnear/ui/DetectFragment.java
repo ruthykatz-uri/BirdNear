@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateUtils;
@@ -21,8 +22,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.background.ListeningService;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.databinding.FragmentDetectBinding;
 
@@ -49,6 +52,9 @@ public class DetectFragment extends Fragment {
                 }
             });
 
+    private final ActivityResultLauncher<String> notificationQuestion = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), allowed -> { });
+
     public DetectFragment() {
         super(R.layout.fragment_detect);
     }
@@ -73,6 +79,16 @@ public class DetectFragment extends Fragment {
         if (binding.recent != null) { // There is no room for the list when the phone lies sideways.
             showRecent(binding.recent);
         }
+        ListeningService.isRunning().observe(getViewLifecycleOwner(), running -> {
+            binding.alwaysListen.setChecked(running);
+        });
+        binding.alwaysListen.setOnClickListener(toggle -> {
+            if (binding.alwaysListen.isChecked()) {
+                startAlwaysListening();
+            } else {
+                ListeningService.stop(requireContext());
+            }
+        });
         viewModel.getLevel().observe(getViewLifecycleOwner(), binding.soundWave::addLevel);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> show(binding, state));
     }
@@ -134,6 +150,23 @@ public class DetectFragment extends Fragment {
                         list.addView(line);
                     }
                 });
+    }
+
+    private void startAlwaysListening() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            // Ask first. The user can turn the switch on again afterwards.
+            View toggle = requireView().findViewById(R.id.always_listen);
+            ((MaterialSwitch) toggle).setChecked(false);
+            microphoneQuestion.launch(Manifest.permission.RECORD_AUDIO);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            notificationQuestion.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        viewModel.cancelListening();
+        ListeningService.start(requireContext());
+        message(R.string.always_listen_started).show();
     }
 
     private void listen() {

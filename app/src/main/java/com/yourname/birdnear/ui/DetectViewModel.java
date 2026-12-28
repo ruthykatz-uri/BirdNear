@@ -13,6 +13,8 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.yourname.birdnear.background.ListeningService;
+import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.LocationFinder;
 import com.yourname.birdnear.data.SightingRepository;
 import com.yourname.birdnear.ml.AudioClassifier;
@@ -26,6 +28,7 @@ import com.yourname.birdnear.ml.SpeciesList;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -42,9 +45,6 @@ public class DetectViewModel extends AndroidViewModel {
     /** What the Detect screen should show. */
     enum State { READY, LISTENING, IDENTIFYING, FOUND, NOTHING_FOUND, FAILED }
 
-    /** When a guess is this sure, the app stops listening and shows it. */
-    static final float SURE = 0.5f;
-
     /** After 10 windows, which is 30 seconds, it stops anyway. */
     private static final int MAX_WINDOWS = 10;
 
@@ -55,6 +55,7 @@ public class DetectViewModel extends AndroidViewModel {
 
     private final ExecutorService recordingThread = Executors.newSingleThreadExecutor();
     private final ExecutorService modelThread = Executors.newSingleThreadExecutor();
+    private final ExecutorService onlineThread = Executors.newSingleThreadExecutor();
 
     private final LocationFinder locationFinder;
     private final SightingRepository repository;
@@ -114,7 +115,14 @@ public class DetectViewModel extends AndroidViewModel {
         Session session = new Session();
         this.session = session;
         state.setValue(State.LISTENING);
-        recordingThread.execute(() -> record(session));
+        ListeningService.setMicrophoneBusy(true);
+        recordingThread.execute(() -> {
+            try {
+                record(session);
+            } finally {
+                ListeningService.setMicrophoneBusy(false);
+            }
+        });
     }
 
     /**
@@ -140,12 +148,42 @@ public class DetectViewModel extends AndroidViewModel {
                 if (guesses.isEmpty()) {
                     state.postValue(State.NOTHING_FOUND);
                 } else {
-                    detection = new Detection(guesses, System.currentTimeMillis(), place, photo);
+                    detection = new Detection(guesses, System.currentTimeMillis(), place, photo,
+                            false);
                     state.postValue(State.FOUND);
                 }
             } catch (IOException e) {
                 Log.e("DetectViewModel", "Could not identify the photo", e);
                 state.postValue(State.FAILED);
+            }
+        });
+    }
+
+    /**
+     * Asks the online AI about the sound or photo of the current result. Its answer replaces the
+     * guesses, and arrives through {@link #getState} like any other result.
+     */
+    void askOnline() {
+        Detection current = detection;
+        if (current == null || state.getValue() == State.IDENTIFYING) {
+            return;
+        }
+        state.setValue(State.IDENTIFYING);
+        onlineThread.execute(() -> {
+            try {
+                List<Guess> guesses = OnlineIdentifier.identify(getApplication(), current);
+                if (guesses.isEmpty()) {
+                    state.postValue(State.NOTHING_FOUND);
+                } else {
+                    detection = new Detection(guesses, current.time(), current.location(),
+                            current.photo(), true);
+                    state.postValue(State.FOUND);
+                }
+            } catch (IOException | ExecutionException e) {
+                Log.w("DetectViewModel", "Could not ask online", e);
+                state.postValue(State.FAILED);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
             }
         });
     }
@@ -233,7 +271,8 @@ public class DetectViewModel extends AndroidViewModel {
 
     private boolean isSure(Session session) {
         List<Guess> best = bestGuesses(session);
-        return !best.isEmpty() && best.get(0).confidence() >= SURE;
+        return !best.isEmpty()
+                && best.get(0).confidence() >= new AppPreferences(getApplication()).getThreshold();
     }
 
     private void finish(Session session) {
@@ -244,7 +283,7 @@ public class DetectViewModel extends AndroidViewModel {
         if (guesses.isEmpty()) {
             state.postValue(State.NOTHING_FOUND);
         } else {
-            detection = new Detection(guesses, session.startedAt, location, null);
+            detection = new Detection(guesses, session.startedAt, location, null, false);
             state.postValue(State.FOUND);
         }
     }
@@ -287,6 +326,7 @@ public class DetectViewModel extends AndroidViewModel {
     protected void onCleared() {
         cancelListening();
         recordingThread.shutdown();
+        onlineThread.shutdown();
         // Not shutdownNow(): a model must never be closed while it is running.
         modelThread.execute(() -> {
             if (imageClassifier != null) {
