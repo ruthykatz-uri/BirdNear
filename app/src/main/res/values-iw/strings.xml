@@ -196,4 +196,7 @@
     <string name="heard_text">נשמרה ברשימת התצפיות</string>
     <string name="hours_between">להאזין בין %1$d:00 ל-%2$d:00</string>
     <string name="hours_all_day">להאזין כל היום</string>
+    <string name="photo_credit">זוהה בטלפון על ידי מודל של Google שאומן על תמונות מ-iNaturalist.</string>
+    <string name="online_credit">התשובה של Google Gemini. היא עלולה להיות שגויה.</string>
+    <string name="listening_paused">מושהה עד לשעות שנבחרו בהגדרות.</string>
 </resources>

@@ -85,11 +85,11 @@ public class AppPreferences {
 
     /** Always-on listening works between these two hours. Equal hours mean all day. */
     public int getListenFromHour() {
-        return preferences.getInt("listen_from", 5);
+        return preferences.getInt("listen_from", 0);
     }
 
     public int getListenToHour() {
-        return preferences.getInt("listen_to", 20);
+        return preferences.getInt("listen_to", 0);
     }
 
     public void setListenHours(int from, int to) {

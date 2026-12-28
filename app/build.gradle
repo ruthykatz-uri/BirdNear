@@ -19,8 +19,9 @@ android {
     namespace = 'com.yourname.birdnear'
     compileSdk = 37
 
-    // The whole app is Java, so the build can skip the Kotlin step.
-    enableKotlin = false
+    // The app's own code is all Java. Kotlin stays switched on in the build all the same: without
+    // it, Gradle picks the desktop versions of some Google libraries instead of the Android ones,
+    // and the app crashes when it reaches a part that is missing.
 
     defaultConfig {
         // The app's permanent ID on Google Play. Replace "yourname" before week 3, because the

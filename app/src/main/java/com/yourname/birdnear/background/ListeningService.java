@@ -2,6 +2,7 @@ package com.yourname.birdnear.background;
 
 import android.Manifest;
 import android.app.Notification;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
@@ -88,7 +89,8 @@ public class ListeningService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(),
+        ServiceCompat.startForeground(this, NOTIFICATION_ID,
+                notification(R.string.listening_notification_text),
                 android.os.Build.VERSION.SDK_INT >= 30
                         ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0);
         if (thread == null) {
@@ -103,12 +105,14 @@ public class ListeningService extends Service {
         return START_NOT_STICKY;
     }
 
-    private Notification notification() {
+    /** @param text says what the service is doing now */
+    private Notification notification(int text) {
         Intent stop = new Intent(this, ListeningService.class).setAction(STOP);
         return new NotificationCompat.Builder(this, Alerts.LISTENING_CHANNEL)
                 .setSmallIcon(R.drawable.ic_mic)
                 .setContentTitle(getString(R.string.listening_notification_title))
-                .setContentText(getString(R.string.listening_notification_text))
+                .setContentText(getString(text))
+                .setOnlyAlertOnce(true)
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
@@ -125,6 +129,7 @@ public class ListeningService extends Service {
         try (AudioClassifier classifier = new AudioClassifier(this);
              LocationFilter filter = new LocationFilter(this)) {
             SpeciesList species = new SpeciesList(this);
+            boolean paused = false;
             while (!stopped) {
                 if (batteryIsTooLow()) {
                     stopSelf();
@@ -132,6 +137,13 @@ public class ListeningService extends Service {
                 }
                 boolean rightHour = ListeningRules.isListeningHour(LocalTime.now().getHour(),
                         preferences.getListenFromHour(), preferences.getListenToHour());
+                // Outside the chosen hours the notification says so, instead of "listening".
+                if (rightHour == paused) {
+                    paused = !rightHour;
+                    getSystemService(NotificationManager.class).notify(NOTIFICATION_ID,
+                            notification(paused ? R.string.listening_paused
+                                    : R.string.listening_notification_text));
+                }
                 if (rightHour && !microphoneBusy) {
                     listenOnce(classifier, filter, species, preferences, repository, rules);
                 }
@@ -174,6 +186,8 @@ public class ListeningService extends Service {
                 : filter.weights(place[0], place[1], LocalDate.now());
         List<Guess> best = collector.best(1, weights);
         long now = System.currentTimeMillis();
+        Log.d("ListeningService", "Heard: " + (best.isEmpty() ? "no bird"
+                : best.get(0).species().nameEn + " " + best.get(0).confidence()));
         if (best.isEmpty() || best.get(0).confidence() < preferences.getThreshold()
                 || !rules.shouldSave(best.get(0).species().speciesCode, now)) {
             return;

@@ -82,6 +82,10 @@ public class ResultFragment extends Fragment {
         binding.photo.setVisibility(fromPhoto ? View.VISIBLE : View.GONE);
         binding.photo.setImageBitmap(detection.photo());
 
+        // Say which model gave the answer.
+        binding.credit.setText(detection.fromOnline() ? R.string.online_credit
+                : fromPhoto ? R.string.photo_credit : R.string.birdnet_credit);
+
         rows.clear();
         for (Guess guess : guesses) {
             addRow(binding, guess);
