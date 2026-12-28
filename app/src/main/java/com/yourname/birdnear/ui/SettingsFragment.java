@@ -46,8 +46,8 @@ public class SettingsFragment extends Fragment {
 
         boolean online = Cloud.isConfigured();
         binding.notSetUp.setVisibility(online ? View.GONE : View.VISIBLE);
-        binding.signInButton.setEnabled(online);
-        binding.alerts.setEnabled(online);
+        // Without a server there is nothing to sign in to, so these controls are not shown.
+        binding.onlineSection.setVisibility(online ? View.VISIBLE : View.GONE);
 
         binding.signInButton.setOnClickListener(button -> signInOrOut());
         binding.share.setChecked(preferences.isSharing());

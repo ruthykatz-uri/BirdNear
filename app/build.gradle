@@ -24,13 +24,13 @@ android {
     // and the app crashes when it reaches a part that is missing.
 
     defaultConfig {
-        // The app's permanent ID on Google Play. Replace "yourname" before week 3, because the
-        // Google Maps key is tied to it, and it can never change after the first upload.
+        // The app's permanent ID on Google Play. Replace "yourname" before you make the Google Maps
+        // key or upload to Google Play: the key is tied to it, and it can never change afterwards.
         applicationId = 'com.yourname.birdnear'
         minSdk = 26      // Android 8.0
         targetSdk = 36   // Android 16, the level Google Play asks for since August 31, 2026
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "1.0"
 
         // The key is written into the app's manifest. Without one, the map tab shows a message.
         manifestPlaceholders = [mapsApiKey: mapsApiKey]
@@ -49,6 +49,27 @@ android {
                 // Room writes the database structure here on every version, which makes it
                 // possible to upgrade users' data safely when the structure changes.
                 arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
+    }
+
+    // The release version is signed with your own key, which is never saved in Git. Put these four
+    // lines in local.properties: KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD.
+    def keystore = localProperties.getProperty('KEYSTORE_FILE', '')
+    signingConfigs {
+        if (!keystore.isEmpty()) {
+            release {
+                storeFile = rootProject.file(keystore)
+                storePassword = localProperties.getProperty('KEYSTORE_PASSWORD')
+                keyAlias = localProperties.getProperty('KEY_ALIAS')
+                keyPassword = localProperties.getProperty('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (!keystore.isEmpty()) {
+                signingConfig = signingConfigs.release
             }
         }
     }

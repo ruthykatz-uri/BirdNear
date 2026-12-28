@@ -13,6 +13,12 @@
                 android:id="@+id/not_set_up"
                 style="@style/SettingsText"
                 android:text="@string/online_not_set_up" />
+            <LinearLayout
+                android:id="@+id/online_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
             <TextView
                 style="@style/SettingsTitle"
                 android:text="@string/account_title" />
@@ -62,6 +68,8 @@
                 android:stepSize="1"
                 android:valueFrom="1"
                 android:valueTo="50" />
+            </LinearLayout>
+
             <TextView
                 style="@style/SettingsTitle"
                 android:text="@string/identify_title" />

@@ -91,7 +91,7 @@
     <string name="sound_by">קול: %1$s</string>
     <string name="text_credit">הטקסט מוויקיפדיה, ברישיון CC BY-SA 4.0</string>
     <string name="recent">זיהויים אחרונים</string>
-    <string name="map_no_key">המפה צריכה מפתח של Google Maps. קובץ ה-README של הפרויקט מסביר איך להוסיף אותו.</string>
+    <string name="map_no_key">המפה תגיע בקרוב. בינתיים הציפורים שלך בלשונית התצפיות.</string>
     <string name="map_unavailable">המפה צריכה את Google Play services, שלא קיימים בטלפון הזה.</string>
     <string name="map_empty">תצפיות עם מיקום יופיעו כאן.</string>
     <string name="recent_line">%1$s · %2$s</string>
@@ -125,7 +125,7 @@
 
     <!-- Settings -->
     <string name="settings_screen">הגדרות</string>
-    <string name="online_not_set_up">השיתוף וההתראות עדיין לא הוגדרו בגרסה הזו של האפליקציה.</string>
+    <string name="online_not_set_up">בקרוב: שיתוף תצפיות עם אנשים אחרים והתראות על ציפורים בסביבה.</string>
     <string name="account_title">חשבון</string>
     <string name="signed_in_as">החשבון המחובר: %1$s</string>
     <string name="signed_out">אין חשבון מחובר. התחברות נדרשת רק כדי לשתף תצפיות.</string>
