@@ -1,84 +1,84 @@
 # BirdNear
 
-An Android app in Java that identifies birds by sound and by photo. It is built one step at a time,
-following the "Build phases" section of the bird detector app plan.
+A free Android app, written in Java, that names birds by their sound or a photo, keeps a list of what
+you found, and can share sightings with other people.
 
-**Done: step 2 of 8, Listen.** Tap the button on the Detect tab, and BirdNET names the bird on the phone
-itself, without internet. The Result screen shows up to three guesses, and a saved one appears in the
-Sightings tab with its sound. Photos, the map and the bird pages come in step 3.
+## What works
 
-## Run it on your phone
+| Part | Needs |
+| --- | --- |
+| Name a bird by its sound (BirdNET, on the phone) | Nothing |
+| Name a bird from a photo (on the phone) | Nothing |
+| My sightings, life list, badges | Nothing |
+| Always-on listening, with a Stop button | Nothing |
+| Bird pages from Wikipedia | Internet |
+| Map | A Google Maps key |
+| Accounts, sharing, Near me and World lists, reports | A Firebase project |
+| Push alerts, eBird sightings, "Ask online" | Firebase paid plan and keys |
 
-1. Install [Android Studio](https://developer.android.com/studio), version Panda 4 (2025.3.4) or newer.
-2. Choose **File > Open** and pick this folder. Wait until the progress bar at the bottom finishes. The
-   first time takes several minutes, because the libraries are downloaded.
-3. On the phone, open **Settings > About phone** and tap **Build number** seven times. Then turn on
-   **USB debugging** in **Developer options**.
-4. Connect the phone with a USB cable and press **Run** (the green triangle).
+Without the keys the app still runs. The parts that need them say "coming soon".
 
-The Android Studio emulator works too. Before you test the Listen button there, open **Extended
-Controls** (the three dots next to the phone):
+The steps to add the keys and to publish are in [docs/LAUNCH.md](docs/LAUNCH.md).
 
-- **Microphone**: turn on the option to use the computer's microphone. It is off by default.
-- **Location**: choose a point in your area. The emulator starts in California, and the app rules out
-  birds that don't live near the phone.
+## Run it
 
-Two useful tricks while testing:
+1. Open this folder in [Android Studio](https://developer.android.com/studio) (version Panda 4 or newer).
+2. Wait until it finishes downloading (several minutes the first time).
+3. On the phone turn on **Developer options > USB debugging**, connect it and press **Run**.
 
-- To see the welcome screens again: **Settings > Apps > BirdNear > Storage > Clear storage**. This also
-  deletes the app's database.
-- To see the app in the other language (Android 13 and up): **Settings > Apps > BirdNear > Language**.
+In the Android Studio emulator, turn on the computer's microphone in **Extended Controls > Microphone**,
+and set a location near you.
 
 ## Where things are
 
-The Java code is in `app/src/main/java/com/yourname/birdnear`:
+The code is in `app/src/main/java/com/yourname/birdnear`:
 
-| Package | Job |
+| Folder | Job |
 | --- | --- |
 | `ui` | The screens |
-| `ml` | Recording, and the BirdNET models that turn sound into guesses |
+| `ml` | Recording, and the models that turn sound and photos into guesses |
 | `data` | The one place screens ask for data |
-| `data.local` | The database on the phone |
+| `data/local` | The database on the phone |
+| `data/remote` | Firebase and Wikipedia |
+| `background` | Work that runs when the app is closed |
+| `badges` | The life list badges |
 
-The packages `data.remote` and `background` from the plan are added when their step comes.
-The models and the list of birds are in `app/src/main/assets/birdnet`.
+The server is in `server`: the security rules and the cloud functions.
 
-What the screens look like is in `app/src/main/res`: `layout` for the screens, `values` for the English
-text and colours, and `values-iw` for the Hebrew text. The folders ending in `-land` are used when the
-phone is held sideways, and the ones ending in `-night` in dark mode.
-
-## Reading the code for the first time
-
-Follow one sighting on its way from the database to the screen:
-
-1. `SightingEntity`: what a sighting is. A class with fields.
-2. `SightingDao`: how to ask for sightings. An interface with SQL.
-3. `AppDatabase`: the database file itself, opened once and shared.
-4. `SightingRepository`: where the screens get their data.
-5. `SightingsViewModel`: keeps the list while the phone is turned.
-6. `SightingsFragment`: watches the list and shows it.
-7. `SightingAdapter`: turns each sighting into a row.
-
-Every class starts with a comment that explains its job. New Java words, such as "static" or "lambda",
-are explained in the comments where they are used.
-
-### How a sound becomes a sighting
+## How a sound becomes a sighting
 
 1. `DetectFragment`: the Listen button.
-2. `DetectViewModel`: runs the listening on two background threads.
-3. `AudioRecorder`: turns the microphone into windows of 3 seconds.
-4. `AudioClassifier`: BirdNET gives every species a score.
-5. `LocationFilter`: rules out birds that don't live at your place in this season.
-6. `GuessCollector`: keeps the best score of each bird and picks the top three.
-7. `ResultFragment`: shows them, and saves the chosen one through `SightingRepository`.
+2. `DetectViewModel`: runs the listening on background threads.
+3. `AudioRecorder`: cuts the microphone's sound into pieces of 3 seconds.
+4. `AudioClassifier`: BirdNET gives every bird a score.
+5. `LocationFilter`: lowers birds that don't live near you in this season.
+6. `GuessCollector`: keeps each bird's best score and picks the top three.
+7. `ResultFragment`: shows them, and saves the one you choose.
 
 ## Tests
 
-`./gradlew test` checks everything except the microphone and the models on the computer, without a phone.
+```bash
+./gradlew testDebugUnitTest
+```
+
+The models are tested on a phone or an emulator:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
+The server is tested with the Firebase emulators (needs Node 20+ and Java 21):
+
+```bash
+cd server && npm install && (cd functions && npm install) && npm test
+```
 
 ## Licences
 
-The BirdNET 2.4 models are by the K. Lisa Yang Center for Conservation Bioacoustics at the Cornell Lab of
-Ornithology and Chemnitz University of Technology. Their licence is
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): the app must stay free, without
-ads, and must credit BirdNET. The names of the birds come from the BirdNET label files.
+- **BirdNET 2.4 sound models** by the Cornell Lab of Ornithology and Chemnitz University of Technology,
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): the app must stay free, without
+  ads, and credit BirdNET.
+- **Photo model** by Google (Coral), trained on iNaturalist pictures, Apache 2.0.
+- **Bird texts, pictures and sounds** come from Wikipedia and Wikimedia Commons, each with its licence.
+
+The code was written with the help of an AI assistant (Claude).
