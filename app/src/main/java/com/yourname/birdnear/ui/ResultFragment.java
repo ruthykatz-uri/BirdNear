@@ -1,0 +1,121 @@
+package com.yourname.birdnear.ui;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.SoundClips;
+import com.yourname.birdnear.databinding.FragmentResultBinding;
+import com.yourname.birdnear.databinding.ItemGuessBinding;
+import com.yourname.birdnear.ml.Guess;
+
+import java.io.IOException;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Shows the closest birds after listening. The user picks one and saves it, or says "Not sure". */
+public class ResultFragment extends Fragment {
+
+    private static final String CHOSEN = "chosen";
+
+    private final ClipPlayer player = new ClipPlayer();
+    private final List<ItemGuessBinding> rows = new ArrayList<>();
+
+    /** Which row is picked. The first one is the most likely bird. */
+    private int chosen;
+
+    public ResultFragment() {
+        super(R.layout.fragment_result);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        FragmentResultBinding binding = FragmentResultBinding.bind(view);
+        DetectViewModel viewModel =
+                new ViewModelProvider(requireActivity()).get(DetectViewModel.class);
+        Detection detection = viewModel.getDetection();
+        if (detection == null) {
+            // Android closed the app in the background, and the result is gone.
+            goBack();
+            return;
+        }
+
+        List<Guess> guesses = detection.guesses();
+        boolean sure = guesses.get(0).confidence() >= DetectViewModel.SURE;
+        binding.title.setText(sure ? R.string.result_sure : R.string.result_unsure);
+
+        rows.clear();
+        for (Guess guess : guesses) {
+            addRow(binding, guess);
+        }
+        choose(savedInstanceState == null ? 0 : savedInstanceState.getInt(CHOSEN));
+
+        binding.saveButton.setOnClickListener(button -> {
+            viewModel.save(guesses.get(chosen));
+            Snackbar.make(view, R.string.saved, Snackbar.LENGTH_SHORT)
+                    .setAnchorView(requireActivity().findViewById(R.id.bottom_bar)).show();
+            goBack();
+        });
+        binding.notSureButton.setOnClickListener(button -> goBack());
+    }
+
+    private void addRow(FragmentResultBinding binding, Guess guess) {
+        ItemGuessBinding row = ItemGuessBinding.inflate(
+                LayoutInflater.from(requireContext()), binding.guesses, true);
+        int position = rows.size();
+        rows.add(row);
+
+        String name = guess.species().getName(getString(R.string.language_code));
+        String percent = NumberFormat.getPercentInstance().format(guess.confidence());
+        row.birdName.setText(name);
+        row.scientificName.setText(guess.species().scientificName);
+        row.confidence.setText(percent);
+        row.confidence.setContentDescription(getString(R.string.confidence_description, percent));
+        row.confidenceBar.setProgress(Math.round(guess.confidence() * 100));
+        row.playButton.setContentDescription(getString(R.string.play_sound_of, name));
+        row.playButton.setOnClickListener(button -> play(guess));
+        row.getRoot().setOnClickListener(card -> choose(position));
+    }
+
+    private void choose(int position) {
+        chosen = position;
+        for (int i = 0; i < rows.size(); i++) {
+            rows.get(i).getRoot().setChecked(i == position);
+        }
+    }
+
+    private void play(Guess guess) {
+        try {
+            player.play(new SoundClips(requireContext()).writePreview(guess.sound()));
+        } catch (IOException e) {
+            Log.w("ResultFragment", "Could not write the sound", e);
+        }
+    }
+
+    private void goBack() {
+        NavHostFragment.findNavController(this).popBackStack();
+    }
+
+    /** Remembers the picked row while the phone is turned. */
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(CHOSEN, chosen);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        player.stop();
+    }
+}

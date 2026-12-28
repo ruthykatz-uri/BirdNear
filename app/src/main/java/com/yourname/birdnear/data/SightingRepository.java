@@ -1,14 +1,21 @@
 package com.yourname.birdnear.data;
 
 import android.content.Context;
+import android.location.Location;
+import android.util.Log;
 
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.yourname.birdnear.data.local.AppDatabase;
-import com.yourname.birdnear.data.local.SightingDao;
+import com.yourname.birdnear.data.local.SightingEntity;
+import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
+import com.yourname.birdnear.ml.Guess;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * The one place screens ask for sightings. Today every answer comes from the phone's database. When
@@ -17,14 +24,55 @@ import java.util.List;
  */
 public class SightingRepository {
 
-    private final SightingDao sightingDao;
+    private final AppDatabase database;
+    private final SoundClips soundClips;
 
     public SightingRepository(Context context) {
-        sightingDao = AppDatabase.getInstance(context).sightingDao();
+        this(AppDatabase.getInstance(context), new SoundClips(context));
+    }
+
+    /** For tests, which bring their own database. */
+    SightingRepository(AppDatabase database, SoundClips soundClips) {
+        this.database = database;
+        this.soundClips = soundClips;
     }
 
     /** The user's own sightings, newest first. */
     public LiveData<List<SightingWithSpecies>> getMySightings() {
-        return sightingDao.watchAll();
+        return database.sightingDao().watchAll();
+    }
+
+    /**
+     * Saves a bird that was heard, with its sound. The work happens in the background, and the list
+     * updates by itself when it is done.
+     *
+     * @param heardAt  milliseconds since 1970
+     * @param location where it was heard, or null if that is not known
+     */
+    public void saveHeardBird(Guess guess, long heardAt, @Nullable Location location) {
+        SightingEntity sighting = new SightingEntity();
+        sighting.id = UUID.randomUUID().toString(); // A long random text that never repeats
+        sighting.speciesCode = guess.species().speciesCode;
+        sighting.scientificName = guess.species().scientificName;
+        sighting.confidence = guess.confidence();
+        sighting.source = SightingSource.SOUND;
+        sighting.timestamp = heardAt;
+        if (location != null) {
+            sighting.lat = location.getLatitude();
+            sighting.lng = location.getLongitude();
+        }
+        database.getTransactionExecutor().execute(() -> {
+            try {
+                soundClips.save(sighting.id, guess.sound());
+            } catch (IOException e) {
+                // For example, the phone is full. The sighting is worth keeping without its sound.
+                Log.w("SightingRepository", "Could not save the sound", e);
+            }
+            // A transaction saves both rows or none, so a sighting never misses its bird.
+            database.runInTransaction(() -> {
+                database.speciesDao().insert(guess.species());
+                database.sightingDao().insert(sighting);
+            });
+        });
     }
 }

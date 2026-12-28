@@ -13,14 +13,17 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.SoundClips;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.databinding.ItemSightingBinding;
 
+import java.io.File;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Turns sightings into rows. The list on screen asks the adapter for a row only when it is about to
@@ -28,7 +31,17 @@ import java.util.Locale;
  */
 class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
 
+    private final SoundClips soundClips;
+    private final Consumer<File> playSound;
     private List<SightingWithSpecies> sightings = List.of();
+
+    /**
+     * @param playSound what to do when the user taps the icon of a sighting that has a sound
+     */
+    SightingAdapter(SoundClips soundClips, Consumer<File> playSound) {
+        this.soundClips = soundClips;
+        this.playSound = playSound;
+    }
 
     /** Replaces the whole list, so redrawing all of it is right and the warning can be ignored. */
     @SuppressLint("NotifyDataSetChanged")
@@ -53,7 +66,13 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
     /** Fills a row with the sighting at the given position. */
     @Override
     public void onBindViewHolder(@NonNull RowHolder holder, int position) {
-        holder.show(sightings.get(position));
+        SightingWithSpecies item = sightings.get(position);
+        holder.show(item);
+
+        File sound = soundClips.get(item.sighting.id);
+        if (sound.exists()) {
+            holder.showPlayButton(view -> playSound.accept(sound));
+        }
     }
 
     /** One row on the screen. */
@@ -86,6 +105,10 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
                 case MANUAL -> R.string.source_manual;
             }));
 
+            // Rows are reused, so the tap of the previous sighting must be removed.
+            binding.sourceIcon.setOnClickListener(null);
+            binding.sourceIcon.setClickable(false);
+
             // A bird the user added by hand was not guessed, so it has no percentage.
             String percent = NumberFormat.getPercentInstance().format(sighting.confidence);
             binding.confidence.setText(percent);
@@ -93,6 +116,13 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
                     context.getString(R.string.confidence_description, percent));
             binding.confidence.setVisibility(
                     sighting.source == SightingSource.MANUAL ? View.GONE : View.VISIBLE);
+        }
+
+        void showPlayButton(View.OnClickListener onTap) {
+            binding.sourceIcon.setImageResource(R.drawable.ic_play);
+            binding.sourceIcon.setContentDescription(
+                    itemView.getContext().getString(R.string.play_sound));
+            binding.sourceIcon.setOnClickListener(onTap);
         }
 
         /** For example "Dec 28, 8:10 AM · 32.103, 34.817", or only the time without a place. */

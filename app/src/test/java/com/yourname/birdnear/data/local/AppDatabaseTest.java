@@ -1,8 +1,6 @@
 package com.yourname.birdnear.data.local;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
@@ -45,24 +43,17 @@ public class AppDatabaseTest {
 
     @Test
     public void sightingsComeNewestFirst() {
-        SampleData.insertInto(database);
+        for (long time : new long[] {2, 3, 1}) {
+            SightingEntity sighting = new SightingEntity();
+            sighting.id = "sighting " + time;
+            sighting.timestamp = time;
+            database.sightingDao().insert(sighting);
+        }
 
         List<SightingWithSpecies> sightings = currentValue(database.sightingDao().watchAll());
 
-        assertEquals(10, sightings.size());
-        for (int i = 1; i < sightings.size(); i++) {
-            assertTrue(sightings.get(i - 1).sighting.timestamp > sightings.get(i).sighting.timestamp);
-        }
-    }
-
-    @Test
-    public void everySampleSightingFindsItsBird() {
-        SampleData.insertInto(database);
-
-        for (SightingWithSpecies item : currentValue(database.sightingDao().watchAll())) {
-            assertNotNull(item.sighting.speciesCode, item.species);
-            assertEquals(item.species.scientificName, item.sighting.scientificName);
-        }
+        assertEquals(3, sightings.get(0).sighting.timestamp);
+        assertEquals(1, sightings.get(2).sighting.timestamp);
     }
 
     @Test
@@ -71,7 +62,7 @@ public class AppDatabaseTest {
         sighting.id = "1";
         sighting.speciesCode = "not-in-the-species-table";
         sighting.scientificName = "Upupa epops";
-        database.sightingDao().insertAll(List.of(sighting));
+        database.sightingDao().insert(sighting);
 
         SightingWithSpecies saved = currentValue(database.sightingDao().watchAll()).get(0);
 

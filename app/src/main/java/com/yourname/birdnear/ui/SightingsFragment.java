@@ -9,10 +9,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.SoundClips;
 import com.yourname.birdnear.databinding.FragmentSightingsBinding;
 
 /** The third tab: the list of everything the user has found. */
 public class SightingsFragment extends Fragment {
+
+    private final ClipPlayer player = new ClipPlayer();
 
     public SightingsFragment() {
         super(R.layout.fragment_sightings);
@@ -21,7 +24,7 @@ public class SightingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentSightingsBinding binding = FragmentSightingsBinding.bind(view);
-        SightingAdapter adapter = new SightingAdapter();
+        SightingAdapter adapter = new SightingAdapter(new SoundClips(requireContext()), player::play);
         binding.sightingsList.setAdapter(adapter);
 
         SightingsViewModel viewModel = new ViewModelProvider(this).get(SightingsViewModel.class);
@@ -32,5 +35,11 @@ public class SightingsFragment extends Fragment {
             adapter.setSightings(sightings);
             binding.emptyState.setVisibility(sightings.isEmpty() ? View.VISIBLE : View.GONE);
         });
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        player.stop();
     }
 }

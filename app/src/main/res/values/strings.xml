@@ -10,9 +10,30 @@
     <string name="tab_sightings">Sightings</string>
     <string name="tab_life_list">Life list</string>
 
+    <!-- Detect tab -->
+    <string name="detect_title">Which bird is that?</string>
+    <string name="detect_text">Tap when you hear a bird. The app listens for up to 30 seconds.</string>
+    <string name="listen_button">Listen</string>
+    <string name="stop_button">Stop listening</string>
+    <string name="listening_title">Listening…</string>
+    <string name="listening_text">Point the phone at the bird and stay quiet. Tap to stop.</string>
+    <string name="nothing_found">No bird recognised. Try again, a little closer.</string>
+    <string name="listening_failed">The microphone could not be used. Is another app recording?</string>
+    <string name="microphone_needed">BirdNear needs the microphone to hear birds.</string>
+    <string name="open_settings">Settings</string>
+
+    <!-- Result screen -->
+    <string name="result_screen">Result</string>
+    <string name="result_sure">This sounds like</string>
+    <string name="result_unsure">Not certain, but it could be</string>
+    <!-- %1$s is the name of a bird. -->
+    <string name="play_sound_of">Play the sound of %1$s</string>
+    <string name="save_sighting">Save sighting</string>
+    <string name="not_sure">Not sure</string>
+    <string name="saved">Saved to your sightings</string>
+    <string name="birdnet_credit">Identified by BirdNET, from the Cornell Lab of Ornithology and Chemnitz University of Technology.</string>
+
     <!-- Tabs that are still empty -->
-    <string name="detect_empty_title">Which bird is that?</string>
-    <string name="detect_empty_text">The Listen and Camera buttons will be here.</string>
     <string name="map_empty_title">Your sightings on a map</string>
     <string name="map_empty_text">Every bird you save will get a marker here.</string>
     <string name="life_list_empty_title">Every species you’ve found</string>
@@ -26,6 +47,7 @@
     <string name="source_manual">Added by hand</string>
     <!-- Read aloud by the screen reader. %1$s is a percentage, such as 87%. -->
     <string name="confidence_description">%1$s sure</string>
+    <string name="play_sound">Play the sound</string>
 
     <!-- Welcome screens -->
     <string name="next">Next</string>

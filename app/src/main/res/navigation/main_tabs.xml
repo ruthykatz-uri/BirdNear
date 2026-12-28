@@ -24,4 +24,11 @@
         android:name="com.yourname.birdnear.ui.LifeListFragment"
         android:label="@string/tab_life_list"
         tools:layout="@layout/fragment_life_list" />
+
+    <!-- Opened from the Detect tab. -->
+    <fragment
+        android:id="@+id/result"
+        android:name="com.yourname.birdnear.ui.ResultFragment"
+        android:label="@string/result_screen"
+        tools:layout="@layout/fragment_result" />
 </navigation>

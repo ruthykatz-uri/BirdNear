@@ -27,5 +27,5 @@ public interface SightingDao {
     LiveData<List<SightingWithSpecies>> watchAll();
 
     @Insert
-    void insertAll(List<SightingEntity> sightings);
+    void insert(SightingEntity sighting);
 }

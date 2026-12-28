@@ -1,18 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The Listen button. While the app listens, the wave shows how loud it is. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/EmptyState">
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
 
-    <ImageView
-        style="@style/EmptyStateIcon"
-        android:importantForAccessibility="no"
-        app:srcCompat="@drawable/ic_mic" />
+    <ImageButton
+        android:id="@+id/listen_button"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:background="@drawable/listen_button"
+        android:contentDescription="@string/listen_button"
+        android:padding="48dp"
+        android:scaleType="fitCenter"
+        app:srcCompat="@drawable/ic_mic"
+        app:tint="?attr/colorOnPrimary" />
 
     <TextView
-        style="@style/EmptyStateTitle"
-        android:text="@string/detect_empty_title" />
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
+        android:textColor="?attr/colorOnSurface"
+        tools:text="@string/detect_title" />
 
     <TextView
-        style="@style/EmptyStateText"
-        android:text="@string/detect_empty_text" />
+        android:id="@+id/text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:breakStrategy="balanced"
+        android:gravity="center"
+        android:maxWidth="360dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        tools:text="@string/detect_text" />
+
+    <com.yourname.birdnear.ui.SoundWaveView
+        android:id="@+id/sound_wave"
+        android:layout_width="240dp"
+        android:layout_height="64dp"
+        android:layout_marginTop="24dp"
+        android:importantForAccessibility="no" />
 </LinearLayout>

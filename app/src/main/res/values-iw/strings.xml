@@ -8,9 +8,30 @@
     <string name="tab_sightings">תצפיות</string>
     <string name="tab_life_list">רשימת חיים</string>
 
+    <!-- Detect tab -->
+    <string name="detect_title">איזו ציפור זאת?</string>
+    <string name="detect_text">לוחצים כששומעים ציפור. האפליקציה מקשיבה עד 30 שניות.</string>
+    <string name="listen_button">האזנה</string>
+    <string name="stop_button">עצירת ההאזנה</string>
+    <string name="listening_title">האזנה פועלת…</string>
+    <string name="listening_text">כדאי לכוון את הטלפון אל הציפור ולשמור על שקט. לחיצה נוספת עוצרת.</string>
+    <string name="nothing_found">לא זוהתה ציפור. כדאי לנסות שוב, קצת יותר קרוב.</string>
+    <string name="listening_failed">אי אפשר להשתמש במיקרופון. אולי אפליקציה אחרת מקליטה?</string>
+    <string name="microphone_needed">המיקרופון נחוץ כדי לשמוע ציפורים.</string>
+    <string name="open_settings">הגדרות</string>
+
+    <!-- Result screen -->
+    <string name="result_screen">תוצאה</string>
+    <string name="result_sure">זה נשמע כמו</string>
+    <string name="result_unsure">לא בטוח, אבל אולי זאת</string>
+    <!-- %1$s is the name of a bird. -->
+    <string name="play_sound_of">השמעת הקול של %1$s</string>
+    <string name="save_sighting">שמירת התצפית</string>
+    <string name="not_sure">לא בטוח</string>
+    <string name="saved">נשמר ברשימת התצפיות</string>
+    <string name="birdnet_credit">הזיהוי של BirdNET, מאת Cornell Lab of Ornithology ו-Chemnitz University of Technology.</string>
+
     <!-- Tabs that are still empty -->
-    <string name="detect_empty_title">איזו ציפור זאת?</string>
-    <string name="detect_empty_text">כאן יהיו כפתורי ההאזנה והמצלמה.</string>
     <string name="map_empty_title">התצפיות שלך על המפה</string>
     <string name="map_empty_text">לכל ציפור ששמרת יהיה כאן סימון.</string>
     <string name="life_list_empty_title">כל המינים שמצאת</string>
@@ -23,6 +44,7 @@
     <string name="source_photo">זיהוי מתמונה</string>
     <string name="source_manual">הוספה ידנית</string>
     <string name="confidence_description">ודאות של %1$s</string>
+    <string name="play_sound">השמעת הקול</string>
 
     <!-- Welcome screens -->
     <string name="next">הבא</string>

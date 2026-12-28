@@ -1,17 +1,153 @@
 package com.yourname.birdnear.ui;
 
-import androidx.fragment.app.Fragment;
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.databinding.FragmentDetectBinding;
 
 /**
- * The first tab. The Listen button arrives in week 2 and the Camera button in week 3.
+ * The first tab, with the Listen button. The Camera button arrives in week 3.
  *
  * <p>A fragment is a part of a screen. The four tabs are four fragments inside MainActivity.
  */
 public class DetectFragment extends Fragment {
 
+    private DetectViewModel viewModel;
+
+    /** The message about the microphone, while it is on screen. */
+    @Nullable
+    private Snackbar microphoneMessage;
+
+    /** Asks for the microphone, if the user did not allow it in the welcome screens. */
+    private final ActivityResultLauncher<String> microphoneQuestion = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), allowed -> {
+                if (allowed) {
+                    listen();
+                } else {
+                    explainMicrophone();
+                }
+            });
+
     public DetectFragment() {
         super(R.layout.fragment_detect);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        FragmentDetectBinding binding = FragmentDetectBinding.bind(view);
+        // "requireActivity()" makes this the same object that ResultFragment gets.
+        viewModel = new ViewModelProvider(requireActivity()).get(DetectViewModel.class);
+
+        binding.listenButton.setOnClickListener(button -> {
+            if (viewModel.getState().getValue() == DetectViewModel.State.LISTENING) {
+                viewModel.stopListening();
+            } else {
+                listen();
+            }
+        });
+        viewModel.getLevel().observe(getViewLifecycleOwner(), binding.soundWave::addLevel);
+        viewModel.getState().observe(getViewLifecycleOwner(), state -> show(binding, state));
+    }
+
+    private void show(FragmentDetectBinding binding, DetectViewModel.State state) {
+        boolean listening = state == DetectViewModel.State.LISTENING;
+        binding.title.setText(listening ? R.string.listening_title : R.string.detect_title);
+        binding.text.setText(listening ? R.string.listening_text : R.string.detect_text);
+        binding.listenButton.setImageResource(listening ? R.drawable.ic_stop : R.drawable.ic_mic);
+        binding.listenButton.setContentDescription(
+                getString(listening ? R.string.stop_button : R.string.listen_button));
+        // Invisible, unlike gone, keeps the space, so the button does not jump.
+        binding.soundWave.setVisibility(listening ? View.VISIBLE : View.INVISIBLE);
+        binding.getRoot().setKeepScreenOn(listening);
+        if (!listening) {
+            binding.soundWave.clear();
+        }
+
+        switch (state) {
+            case FOUND -> {
+                viewModel.resultWasShown();
+                NavHostFragment.findNavController(this).navigate(R.id.result);
+            }
+            case NOTHING_FOUND -> {
+                viewModel.resultWasShown();
+                message(R.string.nothing_found).show();
+            }
+            case FAILED -> {
+                viewModel.resultWasShown();
+                message(R.string.listening_failed).show();
+            }
+            default -> { }
+        }
+    }
+
+    private void listen() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED) {
+            hideMicrophoneMessage();
+            viewModel.startListening();
+        } else {
+            microphoneQuestion.launch(Manifest.permission.RECORD_AUDIO);
+        }
+    }
+
+    /** After two refusals Android stops asking, and only the phone's settings can change it. */
+    private void explainMicrophone() {
+        microphoneMessage = message(R.string.microphone_needed);
+        // It stays until the user taps the button or leaves, so there is time to read it.
+        microphoneMessage.setDuration(Snackbar.LENGTH_INDEFINITE)
+                .setAction(R.string.open_settings, button -> startActivity(
+                        new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", requireContext().getPackageName(), null))))
+                .show();
+    }
+
+    private void hideMicrophoneMessage() {
+        if (microphoneMessage != null) {
+            microphoneMessage.dismiss();
+            microphoneMessage = null;
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        hideMicrophoneMessage();
+    }
+
+    /** A message at the bottom of the screen, just above the four tabs. */
+    private Snackbar message(int text) {
+        return Snackbar.make(requireView(), text, Snackbar.LENGTH_LONG)
+                .setAnchorView(requireActivity().findViewById(R.id.bottom_bar));
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        viewModel.findLocation();
+    }
+
+    /** The app never records while its screen is hidden. Turning the phone does not count. */
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!requireActivity().isChangingConfigurations()) {
+            viewModel.cancelListening();
+        }
     }
 }

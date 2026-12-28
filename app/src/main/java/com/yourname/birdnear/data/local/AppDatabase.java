@@ -33,19 +33,17 @@ public abstract class AppDatabase extends RoomDatabase {
         if (instance == null) {
             instance = Room.databaseBuilder(
                             context.getApplicationContext(), AppDatabase.class, "birdnear.db")
-                    .addCallback(new AddSampleData())
+                    .addCallback(new RemoveSampleData())
                     .build();
         }
         return instance;
     }
 
-    /** Fills the new, empty database with made-up sightings. Remove this in week 2. */
-    private static class AddSampleData extends RoomDatabase.Callback {
+    /** Deletes the made-up sightings that step 1 of the project put in the list. */
+    private static class RemoveSampleData extends RoomDatabase.Callback {
         @Override
-        public void onCreate(@NonNull SupportSQLiteDatabase db) {
-            // Room calls this once, when the database file is created. Writing to a database is slow
-            // work, so it runs on Room's background thread and never freezes the screen.
-            instance.getTransactionExecutor().execute(() -> SampleData.insertInto(instance));
+        public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("DELETE FROM sightings WHERE id LIKE 'sample-%'");
         }
     }
 }
