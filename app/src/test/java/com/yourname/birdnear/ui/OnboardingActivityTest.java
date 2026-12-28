@@ -1,0 +1,120 @@
+package com.yourname.birdnear.ui;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Application;
+import android.content.Intent;
+import android.os.Looper;
+import android.widget.TextView;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.viewpager2.widget.ViewPager2;
+
+import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.AppPreferences;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowChoreographer;
+
+import java.time.Duration;
+
+@RunWith(RobolectricTestRunner.class)
+public class OnboardingActivityTest {
+
+    private static final int MICROPHONE_PAGE = 3;
+
+    private final Application app = ApplicationProvider.getApplicationContext();
+
+    @Test
+    public void firstLaunchOpensTheWelcomeScreens() {
+        Activity main = Robolectric.buildActivity(MainActivity.class).create().get();
+
+        assertEquals(OnboardingActivity.class.getName(), nextScreen(main));
+        assertTrue(main.isFinishing());
+    }
+
+    @Test
+    public void refusingEverythingStillOpensTheApp() {
+        Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+
+        click(welcome, R.id.second_button); // Skip the slides
+        assertEquals(MICROPHONE_PAGE, page(welcome));
+        while (!welcome.isFinishing()) {
+            click(welcome, R.id.second_button); // Not now
+        }
+
+        assertTrue(new AppPreferences(app).isOnboardingDone());
+        assertEquals(MainActivity.class.getName(), nextScreen(welcome));
+    }
+
+    /** The slide over three pages used to miss, and the page did not match its button. */
+    @Test
+    public void skippingOnASlowPhoneShowsTheRightPage() {
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(500)); // Two pictures a second
+        Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+
+        click(welcome, R.id.second_button);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10));
+
+        assertEquals(MICROPHONE_PAGE, pageOnScreen(welcome));
+    }
+
+    @Test
+    public void allowingGoesToTheNextPage() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        click(welcome, R.id.second_button);
+
+        click(welcome, R.id.main_button);
+
+        assertEquals(MICROPHONE_PAGE + 1, page(welcome));
+        assertFalse(new AppPreferences(app).isOnboardingDone());
+    }
+
+    @Test
+    public void turningThePhoneKeepsThePage() {
+        ActivityController<OnboardingActivity> controller =
+                Robolectric.buildActivity(OnboardingActivity.class).setup();
+        click(controller.get(), R.id.second_button);
+
+        controller.recreate();
+
+        assertEquals(MICROPHONE_PAGE, page(controller.get()));
+        TextView button = controller.get().findViewById(R.id.main_button);
+        assertEquals(app.getString(R.string.microphone_button), button.getText().toString());
+    }
+
+    private static void click(Activity activity, int viewId) {
+        activity.findViewById(viewId).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** The page the app asked for. */
+    private static int page(Activity activity) {
+        return activity.<ViewPager2>findViewById(R.id.pager).getCurrentItem();
+    }
+
+    /** The page the user really sees. */
+    private static int pageOnScreen(Activity activity) {
+        ViewPager2 pager = activity.findViewById(R.id.pager);
+        RecyclerView list = (RecyclerView) pager.getChildAt(0);
+        LinearLayoutManager layout = (LinearLayoutManager) list.getLayoutManager();
+        return layout.findFirstCompletelyVisibleItemPosition();
+    }
+
+    private static String nextScreen(Activity activity) {
+        Intent intent = shadowOf(activity).getNextStartedActivity();
+        return intent.getComponent().getClassName();
+    }
+}

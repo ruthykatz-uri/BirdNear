@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/EmptyState">
+
+    <ImageView
+        style="@style/EmptyStateIcon"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_trophy" />
+
+    <TextView
+        style="@style/EmptyStateTitle"
+        android:text="@string/life_list_empty_title" />
+
+    <TextView
+        style="@style/EmptyStateText"
+        android:text="@string/life_list_empty_text" />
+</LinearLayout>

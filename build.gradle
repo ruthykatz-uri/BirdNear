@@ -1,0 +1,4 @@
+// Settings shared by every module. The app itself is configured in app/build.gradle.
+plugins {
+    alias(libs.plugins.android.application) apply false
+}

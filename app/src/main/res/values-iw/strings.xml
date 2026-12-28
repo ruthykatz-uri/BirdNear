@@ -1,0 +1,51 @@
+<!-- Hebrew. "iw" is the old code for Hebrew, and it is the one Android looks for. -->
+<resources>
+    <string name="language_code">he</string>
+
+    <!-- Bottom bar -->
+    <string name="tab_detect">זיהוי</string>
+    <string name="tab_map">מפה</string>
+    <string name="tab_sightings">תצפיות</string>
+    <string name="tab_life_list">רשימת חיים</string>
+
+    <!-- Tabs that are still empty -->
+    <string name="detect_empty_title">איזו ציפור זאת?</string>
+    <string name="detect_empty_text">כאן יהיו כפתורי ההאזנה והמצלמה.</string>
+    <string name="map_empty_title">התצפיות שלך על המפה</string>
+    <string name="map_empty_text">לכל ציפור ששמרת יהיה כאן סימון.</string>
+    <string name="life_list_empty_title">כל המינים שמצאת</string>
+    <string name="life_list_empty_text">מינים חדשים ותגים ייאספו כאן.</string>
+    <string name="sightings_empty_title">עדיין אין תצפיות</string>
+    <string name="sightings_empty_text">ציפורים ששמרת יופיעו כאן.</string>
+
+    <!-- A row in the sightings list -->
+    <string name="source_sound">זיהוי לפי קול</string>
+    <string name="source_photo">זיהוי מתמונה</string>
+    <string name="source_manual">הוספה ידנית</string>
+    <string name="confidence_description">ודאות של %1$s</string>
+
+    <!-- Welcome screens -->
+    <string name="next">הבא</string>
+    <string name="skip">דילוג</string>
+    <string name="not_now">לא עכשיו</string>
+
+    <string name="welcome_sound_title">איזו ציפור שרה כאן?</string>
+    <string name="welcome_sound_text">מחזיקים את הטלפון, ו-BirdNear אומרת איזו ציפור שומעים. זה עובד גם בלי אינטרנט.</string>
+    <string name="welcome_photo_title">זיהוי מתמונה</string>
+    <string name="welcome_photo_text">מצלמים ציפור או בוחרים תמונה מהגלריה, ומקבלים את שלוש ההתאמות הקרובות ביותר.</string>
+    <string name="welcome_map_title">כל התצפיות במקום אחד</string>
+    <string name="welcome_map_text">שומרים את הציפורים ברשימה ובמפה אישיות, ומקבלים עדכון על ציפורים שדווחו בסביבה.</string>
+
+    <string name="microphone_title">מיקרופון</string>
+    <string name="microphone_text">המיקרופון נחוץ כדי לשמוע את הציפור. הצליל מנותח בטלפון עצמו.</string>
+    <string name="microphone_button">לאפשר גישה למיקרופון</string>
+    <string name="camera_title">מצלמה</string>
+    <string name="camera_text">המצלמה מאפשרת לצלם ציפור ולזהות אותה במקום.</string>
+    <string name="camera_button">לאפשר גישה למצלמה</string>
+    <string name="location_title">מיקום</string>
+    <string name="location_text">המיקום נשמר עם כל תצפית, ועוזר לפסול ציפורים שלא חיות באזור. האפליקציה ניגשת אליו רק בזמן השימוש בה.</string>
+    <string name="location_button">לאפשר גישה למיקום</string>
+    <string name="notifications_title">התראות</string>
+    <string name="notifications_text">מקבלים התראה כשמדווחים על ציפור בסביבה. אפשר לכבות את ההתראות בכל רגע.</string>
+    <string name="notifications_button">לאפשר התראות</string>
+</resources>

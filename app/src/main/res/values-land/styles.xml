@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android uses the "values-land" folder when the phone is held sideways. There is no height for the
+     picture of an empty tab then, so only the title and the text are shown. -->
+<resources>
+    <style name="EmptyStateIcon">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

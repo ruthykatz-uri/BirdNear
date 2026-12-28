@@ -1,0 +1,19 @@
+<!-- Each id is the same as an id in navigation/main_tabs.xml. That is how a tab finds its screen. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_detect"
+        android:icon="@drawable/tab_detect"
+        android:title="@string/tab_detect" />
+    <item
+        android:id="@+id/tab_map"
+        android:icon="@drawable/tab_map"
+        android:title="@string/tab_map" />
+    <item
+        android:id="@+id/tab_sightings"
+        android:icon="@drawable/tab_sightings"
+        android:title="@string/tab_sightings" />
+    <item
+        android:id="@+id/tab_life_list"
+        android:icon="@drawable/tab_life_list"
+        android:title="@string/tab_life_list" />
+</menu>

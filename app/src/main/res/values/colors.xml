@@ -1,0 +1,37 @@
+<resources>
+    <!-- All made from one orange, the colour of a hoopoe's head. -->
+    <color name="primary">#8C4E29</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#FFDBCA</color>
+    <color name="on_primary_container">#6F3714</color>
+    <color name="secondary">#765848</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#FFDBCA</color>
+    <color name="on_secondary_container">#5C4132</color>
+    <color name="tertiary">#636032</color>
+    <color name="on_tertiary">#FFFFFF</color>
+    <color name="tertiary_container">#EAE5AB</color>
+    <color name="on_tertiary_container">#4B481D</color>
+    <color name="error">#BA1A1A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#93000A</color>
+    <color name="surface">#FFF8F6</color>
+    <color name="on_surface">#221A15</color>
+    <color name="surface_variant">#F4DED4</color>
+    <color name="on_surface_variant">#52443C</color>
+    <color name="outline">#85746B</color>
+    <color name="outline_variant">#D7C2B9</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#FFF1EB</color>
+    <color name="surface_container">#FCEAE3</color>
+    <color name="surface_container_high">#F6E5DD</color>
+    <color name="surface_container_highest">#F0DFD7</color>
+    <color name="surface_bright">#FFF8F6</color>
+    <color name="surface_dim">#E8D7CF</color>
+    <color name="surface_inverse">#382E29</color>
+    <color name="on_surface_inverse">#FFEDE5</color>
+    <color name="primary_inverse">#FFB68E</color>
+
+    <color name="launcher_background">#B4551F</color>
+</resources>

@@ -1,0 +1,27 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_tabs"
+    app:startDestination="@id/tab_detect">
+
+    <fragment
+        android:id="@+id/tab_detect"
+        android:name="com.yourname.birdnear.ui.DetectFragment"
+        android:label="@string/tab_detect"
+        tools:layout="@layout/fragment_detect" />
+    <fragment
+        android:id="@+id/tab_map"
+        android:name="com.yourname.birdnear.ui.MapFragment"
+        android:label="@string/tab_map"
+        tools:layout="@layout/fragment_map" />
+    <fragment
+        android:id="@+id/tab_sightings"
+        android:name="com.yourname.birdnear.ui.SightingsFragment"
+        android:label="@string/tab_sightings"
+        tools:layout="@layout/fragment_sightings" />
+    <fragment
+        android:id="@+id/tab_life_list"
+        android:name="com.yourname.birdnear.ui.LifeListFragment"
+        android:label="@string/tab_life_list"
+        tools:layout="@layout/fragment_life_list" />
+</navigation>

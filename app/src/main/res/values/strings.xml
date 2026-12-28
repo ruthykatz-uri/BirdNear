@@ -1,0 +1,54 @@
+<resources>
+    <string name="app_name" translatable="false">BirdNear</string>
+
+    <!-- Tells the Java code which language is on screen. Not shown to the user. -->
+    <string name="language_code">en</string>
+
+    <!-- Bottom bar -->
+    <string name="tab_detect">Detect</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_sightings">Sightings</string>
+    <string name="tab_life_list">Life list</string>
+
+    <!-- Tabs that are still empty -->
+    <string name="detect_empty_title">Which bird is that?</string>
+    <string name="detect_empty_text">The Listen and Camera buttons will be here.</string>
+    <string name="map_empty_title">Your sightings on a map</string>
+    <string name="map_empty_text">Every bird you save will get a marker here.</string>
+    <string name="life_list_empty_title">Every species you’ve found</string>
+    <string name="life_list_empty_text">New species and badges will be collected here.</string>
+    <string name="sightings_empty_title">No sightings yet</string>
+    <string name="sightings_empty_text">Birds you save will show up here.</string>
+
+    <!-- A row in the sightings list -->
+    <string name="source_sound">Identified by sound</string>
+    <string name="source_photo">Identified from a photo</string>
+    <string name="source_manual">Added by hand</string>
+    <!-- Read aloud by the screen reader. %1$s is a percentage, such as 87%. -->
+    <string name="confidence_description">%1$s sure</string>
+
+    <!-- Welcome screens -->
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <string name="not_now">Not now</string>
+
+    <string name="welcome_sound_title">Name the bird you hear</string>
+    <string name="welcome_sound_text">Hold up your phone, and BirdNear tells you which bird is singing. It works without internet too.</string>
+    <string name="welcome_photo_title">Identify it from a photo</string>
+    <string name="welcome_photo_text">Take a picture or choose one from your gallery, and see the three closest matches.</string>
+    <string name="welcome_map_title">Keep every sighting</string>
+    <string name="welcome_map_text">Save the birds you find in your own list and map, and hear about birds reported near you.</string>
+
+    <string name="microphone_title">Microphone</string>
+    <string name="microphone_text">BirdNear needs the microphone to hear the bird. The sound is analysed on your phone.</string>
+    <string name="microphone_button">Allow microphone</string>
+    <string name="camera_title">Camera</string>
+    <string name="camera_text">The camera lets you photograph a bird and identify it on the spot.</string>
+    <string name="camera_button">Allow camera</string>
+    <string name="location_title">Location</string>
+    <string name="location_text">Your location is saved with each sighting, and it helps rule out birds that don’t live in your area. It is used only while you use the app.</string>
+    <string name="location_button">Allow location</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_text">Get an alert when a bird is reported near you. You can turn alerts off at any time.</string>
+    <string name="notifications_button">Allow notifications</string>
+</resources>
