@@ -1,16 +1,42 @@
-<!-- Placeholder bird. The final icon is made in week 8. -->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's icon: a small round bird that is singing. Drawn for this app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.0625"
-        android:scaleY="0.0625"
-        android:translateX="24"
-        android:translateY="84">
-        <path
-            android:fillColor="@android:color/white"
-            android:pathData="M212.5-747.5Q204-739 204-726t8.5 21.5Q221-696 234-696t21-8.5q8-8.5 8-21.5t-8-21.5q-8-8.5-21-8.5t-21.5 8.5ZM391-244l-56 134q-5 11-16.5 15.5T296-95q-11-5-16-16t0-22l49-118q-110-24-179.5-111.5T80-562v-165q0-64 45-108.5T234-880q17 0 33 4t32 11l199 82q10 4 9.5 14T497-755l-110 41v76l330 210H398q-45 0-77.5-28.5T288-528q0-13-8.5-21.5T258-558q-13 0-21.5 8.5T228-528q0 31 11.5 58t31.5 48q23 25 56 39.5t71 14.5h414l28 18 31 146q4 17-7.5 30.5T835-160h-12q-11 0-19.5-5.5T790-181l-28-63H552v134q0 13-8.5 21.5T522-80q-13 0-21.5-8.5T492-110v-134H391Z" />
-    </group>
+    <!-- Tail -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M37,60 L23,49 Q21,47 24,47 L30,49 L27,42 Q27,40 29,41 L45,53 Z" />
+    <!-- Body and head, with a hole for the eye -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M34,59 C34,52 40,49 46,50 C47,42 53,36 60,36 C68,36 73,42 73,49 C73,66 64,75 52,75 C42,75 34,68 34,59 Z M59.5,47 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z" />
+    <!-- Beak, open -->
+    <path
+        android:fillColor="#FFFFC56B"
+        android:pathData="M72,44 L82,42 L73,48 Z M73,50 L81,53 L72,54 Z" />
+    <!-- Wing -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,59 Q48,69 61,62"
+        android:strokeColor="#FF8B4E28"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <!-- Legs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49,75 L49,82 M57,74 L57,82"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+    <!-- The song -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79,35 Q84,38 85,44 M82,29 Q90,34 91,44"
+        android:strokeColor="#FFFFC56B"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
 </vector>

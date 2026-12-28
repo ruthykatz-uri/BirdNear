@@ -3,6 +3,7 @@ package com.yourname.birdnear.ui;
 import android.Manifest;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -14,6 +15,7 @@ import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 import com.yourname.birdnear.R;
@@ -49,7 +51,16 @@ public class SettingsFragment extends Fragment {
 
         binding.signInButton.setOnClickListener(button -> signInOrOut());
         binding.share.setChecked(preferences.isSharing());
-        binding.share.setOnCheckedChangeListener((button, on) -> preferences.setSharing(on));
+        binding.share.setOnCheckedChangeListener((button, on) -> {
+            if (on && !preferences.isSharing()) {
+                agreeToRules();
+            } else {
+                preferences.setSharing(on);
+            }
+        });
+        binding.deleteAccountButton.setOnClickListener(button -> confirmDeletion());
+        binding.rulesButton.setOnClickListener(button -> openText(R.string.rules_title,
+                R.string.rules_text));
 
         binding.alerts.setChecked(preferences.areAlertsOn());
         binding.alerts.setOnCheckedChangeListener((button, on) -> {
@@ -105,6 +116,52 @@ public class SettingsFragment extends Fragment {
         showAccount();
     }
 
+    /** Sharing starts only after the user read the rules and agreed to them. */
+    private void agreeToRules() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.rules_title)
+                .setMessage(R.string.rules_text)
+                .setPositiveButton(R.string.rules_agree, (dialog, which) ->
+                        preferences.setSharing(true))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(dialog -> {
+                    if (binding != null) {
+                        binding.share.setChecked(preferences.isSharing());
+                    }
+                })
+                .show();
+    }
+
+    private void confirmDeletion() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.delete_account)
+                .setMessage(R.string.delete_account_question)
+                .setPositiveButton(R.string.delete_account, (dialog, which) -> deleteAccount())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void deleteAccount() {
+        binding.deleteAccountButton.setEnabled(false);
+        preferences.setSharing(false);
+        preferences.setAlertsOn(false);
+        binding.share.setChecked(false);
+        binding.alerts.setChecked(false);
+        NearbyCheckWorker.schedule(requireContext());
+        Account.delete().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                Log.w("SettingsFragment", "The account was not deleted", task.getException());
+            }
+            if (binding == null) {
+                return;
+            }
+            binding.deleteAccountButton.setEnabled(true);
+            showAccount();
+            Snackbar.make(requireView(), task.isSuccessful() ? R.string.account_deleted
+                    : R.string.account_not_deleted, Snackbar.LENGTH_LONG).show();
+        });
+    }
+
     private void openText(int title, int text) {
         TextFragment.open(NavHostFragment.findNavController(this), getString(title),
                 getString(text));
@@ -145,6 +202,7 @@ public class SettingsFragment extends Fragment {
                 : getString(R.string.signed_out));
         binding.signInButton.setText(signedIn ? R.string.sign_out : R.string.sign_in);
         binding.share.setEnabled(signedIn);
+        binding.deleteAccountButton.setVisibility(signedIn ? View.VISIBLE : View.GONE);
     }
 
     private void signInOrOut() {

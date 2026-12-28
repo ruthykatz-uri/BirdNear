@@ -21,6 +21,7 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.functions.FirebaseFunctions;
 import com.yourname.birdnear.BuildConfig;
 
 import java.util.function.Consumer;
@@ -100,6 +101,12 @@ public final class Account {
         task.addOnSuccessListener(result -> result.getUser().getIdToken(true)
                         .addOnCompleteListener(refreshed -> done.accept(null)))
                 .addOnFailureListener(done::accept);
+    }
+
+    /** Deletes the account and everything it shared, then continues as an anonymous user. */
+    public static Task<Void> delete() {
+        return FirebaseFunctions.getInstance().getHttpsCallable("deleteAccount").call()
+                .onSuccessTask(answer -> signOut());
     }
 
     /** Signs out, and continues as an anonymous user. */

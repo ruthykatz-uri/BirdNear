@@ -148,7 +148,7 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="about_title">About and credits</string>
     <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nRecent sightings nearby come from eBird, of the Cornell Lab of Ornithology.</string>
-    <string name="privacy_text">What the app does with your data\n\nSound and photos are identified on your phone. Nothing is sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nIf you turn on sharing, each new sighting is posted for all users: the bird, the time, your first name, a place rounded to about 1 km (10 km for rare birds), and its sound or photo. A recording may contain voices around you.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nIf you ask online, that one sound or photo is sent to our server and to Google Gemini to identify it.\n\nThe bird pages are loaded from Wikipedia, and the map from Google.\n\nYou can delete your shared sightings in the app. To delete your account and everything on the server, write to the contact address on the Google Play page.</string>
+    <string name="privacy_text">What the app does with your data\n\nSound and photos are identified on your phone. Nothing is sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nIf you turn on sharing, each new sighting is posted for all users: the bird, the time, your first name, a place rounded to about 1 km (10 km for rare birds), and its sound or photo. A recording may contain voices around you.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nIf you ask online, that one sound or photo is sent to our server and to Google Gemini to identify it.\n\nThe bird pages are loaded from Wikipedia, and the map from Google.\n\nYou can delete your shared sightings in the app. To delete your account and everything on the server, use \"Delete my account\" in the settings.</string>
 
     <!-- Shared sightings -->
     <string name="tab_mine">Mine</string>
@@ -199,4 +199,13 @@
     <string name="photo_credit">Identified on your phone by a Google model trained on iNaturalist photos.</string>
     <string name="online_credit">Answered by Google Gemini. It can be wrong.</string>
     <string name="listening_paused">Paused until the hours chosen in the settings.</string>
+
+    <!-- Rules and account -->
+    <string name="rules_title">Community rules</string>
+    <string name="rules_agree">I agree</string>
+    <string name="rules_text">Share only birds you really saw or heard yourself.\n\nNo pictures of people, and nothing rude, hurtful, sexual, violent or commercial.\n\nDo not record conversations.\n\nDo not disturb birds or nests to get a picture or a sound, and do not play recordings to attract them.\n\nRespect private property and the law.\n\nPosts that several users report are hidden, and accounts that break these rules can be removed.</string>
+    <string name="delete_account">Delete my account</string>
+    <string name="delete_account_question">This deletes your account and everything you shared. Sightings saved on this phone stay. It cannot be undone.</string>
+    <string name="account_deleted">Your account was deleted.</string>
+    <string name="account_not_deleted">The account was not deleted. Check the internet connection and try again.</string>
 </resources>

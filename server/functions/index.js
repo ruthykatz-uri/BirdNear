@@ -1,7 +1,9 @@
-// The server side of BirdNear: four small functions that run in Firebase.
+// The server side of BirdNear: five small functions that run in Firebase.
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
+const { getStorage } = require('firebase-admin/storage');
+const { getAuth } = require('firebase-admin/auth');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret, defineString, defineInt } = require('firebase-functions/params');
@@ -124,6 +126,23 @@ exports.identifyOnline = onCall({ secrets: [geminiKey] }, async (request) => {
   const body = await answer.json();
   const text = body.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('');
   return { guesses: logic.readGuesses(text) };
+});
+
+/** Removes a user and everything they left on the server. Google Play requires that apps offer it. */
+exports.deleteAccount = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Sign in first');
+  }
+  const { uid } = request.auth;
+  for (const collection of ['sightings', 'reports']) {
+    const theirs = await db.collection(collection).where('userId', '==', uid).get();
+    await Promise.all(theirs.docs.map((d) => d.ref.delete()));
+  }
+  await getStorage().bucket().deleteFiles({ prefix: `media/${uid}/` });
+  await db.recursiveDelete(db.collection('users').doc(uid));
+  // Last, so that if something above fails the user can try again.
+  await getAuth().deleteUser(uid);
+  return { deleted: true };
 });
 
 /** Counts today's questions, and refuses when a limit is reached. */

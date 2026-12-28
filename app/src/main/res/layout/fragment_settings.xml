@@ -25,6 +25,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sign_in" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/delete_account_button"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/delete_account" />
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/share"
                 android:layout_width="match_parent"
@@ -116,6 +123,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/unblock_all" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/rules_button"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/rules_title" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/privacy_button"
                 style="?attr/materialButtonOutlinedStyle"
