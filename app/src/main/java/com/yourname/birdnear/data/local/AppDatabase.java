@@ -3,6 +3,7 @@ package com.yourname.birdnear.data.local;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.room.AutoMigration;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
@@ -14,7 +15,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
  * <p>When a table changes, raise {@code version} and add a migration, so that people who already use
  * the app keep their sightings.
  */
-@Database(entities = {SightingEntity.class, SpeciesEntity.class}, version = 1)
+@Database(
+        // Room writes the code that adds the new columns by itself, so no saved data is lost.
+        autoMigrations = @AutoMigration(from = 1, to = 2),
+        entities = {SightingEntity.class, SpeciesEntity.class}, version = 2)
 public abstract class AppDatabase extends RoomDatabase {
 
     /** "static" means there is one copy for the whole app, not one per object. */

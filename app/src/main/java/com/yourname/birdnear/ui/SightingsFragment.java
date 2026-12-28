@@ -6,9 +6,11 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.PhotoFiles;
 import com.yourname.birdnear.data.SoundClips;
 import com.yourname.birdnear.databinding.FragmentSightingsBinding;
 
@@ -24,7 +26,9 @@ public class SightingsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentSightingsBinding binding = FragmentSightingsBinding.bind(view);
-        SightingAdapter adapter = new SightingAdapter(new SoundClips(requireContext()), player::play);
+        SightingAdapter adapter = new SightingAdapter(new SoundClips(requireContext()),
+                new PhotoFiles(requireContext()), player::play,
+                code -> BirdInfoFragment.open(NavHostFragment.findNavController(this), code));
         binding.sightingsList.setAdapter(adapter);
 
         SightingsViewModel viewModel = new ViewModelProvider(this).get(SightingsViewModel.class);

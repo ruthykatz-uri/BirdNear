@@ -2,6 +2,7 @@ package com.yourname.birdnear.data.local;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -32,6 +33,16 @@ public class SpeciesEntity {
     public String imageCredit;
     @Nullable
     public String soundUrl;
+
+    // The columns below were added in week 3, in version 2 of the database.
+
+    /** A short text in Hebrew. {@link #description} is the English one. */
+    public String descriptionHe;
+    /** Who recorded the sound sample, and under which licence. */
+    public String soundCredit;
+    /** When the text and picture were fetched from Wikipedia, or 0 if they were not. */
+    @ColumnInfo(defaultValue = "0")
+    public long infoFetchedAt;
 
     /**
      * The name to show on screen.

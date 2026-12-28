@@ -52,7 +52,11 @@ public class ResultFragment extends Fragment {
 
         List<Guess> guesses = detection.guesses();
         boolean sure = guesses.get(0).confidence() >= DetectViewModel.SURE;
-        binding.title.setText(sure ? R.string.result_sure : R.string.result_unsure);
+        boolean fromPhoto = detection.photo() != null;
+        int title = fromPhoto ? R.string.result_photo : R.string.result_sure;
+        binding.title.setText(sure ? title : R.string.result_unsure);
+        binding.photo.setVisibility(fromPhoto ? View.VISIBLE : View.GONE);
+        binding.photo.setImageBitmap(detection.photo());
 
         rows.clear();
         for (Guess guess : guesses) {
@@ -83,7 +87,11 @@ public class ResultFragment extends Fragment {
         row.confidence.setContentDescription(getString(R.string.confidence_description, percent));
         row.confidenceBar.setProgress(Math.round(guess.confidence() * 100));
         row.playButton.setContentDescription(getString(R.string.play_sound_of, name));
+        row.playButton.setVisibility(guess.sound() == null ? View.GONE : View.VISIBLE);
         row.playButton.setOnClickListener(button -> play(guess));
+        row.infoButton.setContentDescription(getString(R.string.about_bird, name));
+        row.infoButton.setOnClickListener(button -> BirdInfoFragment.open(
+                NavHostFragment.findNavController(this), guess.species().speciesCode));
         row.getRoot().setOnClickListener(card -> choose(position));
     }
 

@@ -2,6 +2,7 @@ package com.yourname.birdnear.ui;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.text.BidiFormatter;
 import android.text.TextDirectionHeuristics;
 import android.text.format.DateUtils;
@@ -12,7 +13,10 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.PhotoFiles;
 import com.yourname.birdnear.data.SoundClips;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingSource;
@@ -33,14 +37,20 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
 
     private final SoundClips soundClips;
     private final Consumer<File> playSound;
+    private final PhotoFiles photoFiles;
+    private final Consumer<String> openBird;
     private List<SightingWithSpecies> sightings = List.of();
 
     /**
      * @param playSound what to do when the user taps the icon of a sighting that has a sound
+     * @param openBird  what to do when the user taps a sighting; it gets the species code
      */
-    SightingAdapter(SoundClips soundClips, Consumer<File> playSound) {
+    SightingAdapter(SoundClips soundClips, PhotoFiles photoFiles, Consumer<File> playSound,
+            Consumer<String> openBird) {
         this.soundClips = soundClips;
+        this.photoFiles = photoFiles;
         this.playSound = playSound;
+        this.openBird = openBird;
     }
 
     /** Replaces the whole list, so redrawing all of it is right and the warning can be ignored. */
@@ -68,6 +78,13 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
     public void onBindViewHolder(@NonNull RowHolder holder, int position) {
         SightingWithSpecies item = sightings.get(position);
         holder.show(item);
+        holder.itemView.setOnClickListener(
+                view -> openBird.accept(item.sighting.speciesCode));
+
+        File photo = photoFiles.get(item.sighting.id);
+        if (photo.exists()) {
+            holder.showPhoto(photo);
+        }
 
         File sound = soundClips.get(item.sighting.id);
         if (sound.exists()) {
@@ -79,10 +96,14 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
     static class RowHolder extends RecyclerView.ViewHolder {
 
         private final ItemSightingBinding binding;
+        private final ColorStateList iconTint;
+        private final int iconPadding;
 
         RowHolder(ItemSightingBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            iconTint = binding.sourceIcon.getImageTintList();
+            iconPadding = binding.sourceIcon.getPaddingLeft();
         }
 
         void show(SightingWithSpecies item) {
@@ -105,7 +126,10 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
                 case MANUAL -> R.string.source_manual;
             }));
 
-            // Rows are reused, so the tap of the previous sighting must be removed.
+            // Rows are reused, so the photo and the tap of the previous sighting must be removed.
+            Glide.with(binding.sourceIcon).clear(binding.sourceIcon);
+            binding.sourceIcon.setImageTintList(iconTint);
+            binding.sourceIcon.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
             binding.sourceIcon.setOnClickListener(null);
             binding.sourceIcon.setClickable(false);
 
@@ -116,6 +140,12 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
                     context.getString(R.string.confidence_description, percent));
             binding.confidence.setVisibility(
                     sighting.source == SightingSource.MANUAL ? View.GONE : View.VISIBLE);
+        }
+
+        void showPhoto(File photo) {
+            binding.sourceIcon.setImageTintList(null);
+            binding.sourceIcon.setPadding(0, 0, 0, 0);
+            Glide.with(binding.sourceIcon).load(photo).circleCrop().into(binding.sourceIcon);
         }
 
         void showPlayButton(View.OnClickListener onTap) {

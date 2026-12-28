@@ -28,4 +28,16 @@ public interface SightingDao {
 
     @Insert
     void insert(SightingEntity sighting);
+
+    /** How many times the user saved this bird. */
+    @Query("SELECT COUNT(*) FROM sightings WHERE speciesCode = :speciesCode")
+    LiveData<Integer> watchCount(String speciesCode);
+
+    /** Every species the user ever saved, the newest discovery first. */
+    @Query("SELECT s.speciesCode AS speciesCode, s.scientificName AS scientificName,"
+            + " p.nameEn AS nameEn, p.nameHe AS nameHe,"
+            + " MIN(s.timestamp) AS firstSeen, COUNT(*) AS times"
+            + " FROM sightings s LEFT JOIN species p ON p.speciesCode = s.speciesCode"
+            + " GROUP BY s.speciesCode ORDER BY firstSeen DESC")
+    LiveData<List<LifeListEntry>> watchLifeList();
 }

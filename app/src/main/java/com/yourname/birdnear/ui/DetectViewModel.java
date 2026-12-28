@@ -2,6 +2,7 @@ package com.yourname.birdnear.ui;
 
 import android.Manifest;
 import android.app.Application;
+import android.graphics.Bitmap;
 import android.location.Location;
 import android.util.Log;
 
@@ -18,6 +19,7 @@ import com.yourname.birdnear.ml.AudioClassifier;
 import com.yourname.birdnear.ml.AudioRecorder;
 import com.yourname.birdnear.ml.Guess;
 import com.yourname.birdnear.ml.GuessCollector;
+import com.yourname.birdnear.ml.ImageClassifier;
 import com.yourname.birdnear.ml.LocationFilter;
 import com.yourname.birdnear.ml.SpeciesList;
 
@@ -28,7 +30,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Runs a listening session and keeps its result. The Detect and Result screens share one copy.
+ * Runs a listening session or identifies a photo, and keeps the result. The Detect, Camera and
+ * Result screens share one copy.
  *
  * <p>A thread is a worker that runs code by itself. The screen has its own thread, and it freezes if
  * slow work runs there. So one extra thread records, and another one identifies. They are separate
@@ -37,7 +40,7 @@ import java.util.concurrent.Executors;
 public class DetectViewModel extends AndroidViewModel {
 
     /** What the Detect screen should show. */
-    enum State { READY, LISTENING, FOUND, NOTHING_FOUND, FAILED }
+    enum State { READY, LISTENING, IDENTIFYING, FOUND, NOTHING_FOUND, FAILED }
 
     /** When a guess is this sure, the app stops listening and shows it. */
     static final float SURE = 0.5f;
@@ -60,6 +63,7 @@ public class DetectViewModel extends AndroidViewModel {
     private SpeciesList species;
     private AudioClassifier classifier;
     private LocationFilter locationFilter;
+    private ImageClassifier imageClassifier;
 
     @Nullable
     private volatile Location location;
@@ -113,6 +117,44 @@ public class DetectViewModel extends AndroidViewModel {
         recordingThread.execute(() -> record(session));
     }
 
+    /**
+     * Names the bird in a photo. The answer arrives through {@link #getState}, like after listening.
+     *
+     * @param takenNow false for a picture from the gallery: it may be from another place, so the
+     *                 place of the phone says nothing about it
+     */
+    void identifyPhoto(PhotoSource source, boolean takenNow) {
+        cancelListening();
+        state.setValue(State.IDENTIFYING);
+        modelThread.execute(() -> {
+            try {
+                Bitmap photo = source.read();
+                openModels();
+                if (imageClassifier == null) {
+                    imageClassifier = new ImageClassifier(getApplication());
+                }
+                GuessCollector collector = new GuessCollector(species);
+                collector.add(imageClassifier.classify(photo, species.size()), null);
+                Location place = takenNow ? location : null;
+                List<Guess> guesses = collector.best(GUESSES_TO_SHOW, weights(place));
+                if (guesses.isEmpty()) {
+                    state.postValue(State.NOTHING_FOUND);
+                } else {
+                    detection = new Detection(guesses, System.currentTimeMillis(), place, photo);
+                    state.postValue(State.FOUND);
+                }
+            } catch (IOException e) {
+                Log.e("DetectViewModel", "Could not identify the photo", e);
+                state.postValue(State.FAILED);
+            }
+        });
+    }
+
+    /** A way to get a picture, which runs on a background thread. */
+    interface PhotoSource {
+        Bitmap read() throws IOException;
+    }
+
     /** Stops, and shows the best guesses so far. */
     void stopListening() {
         if (session != null) {
@@ -137,7 +179,12 @@ public class DetectViewModel extends AndroidViewModel {
     void save(Guess guess) {
         Detection detection = this.detection;
         if (detection != null) {
-            repository.saveHeardBird(guess, detection.heardAt(), detection.location());
+            if (detection.photo() == null) {
+                repository.saveHeardBird(guess, detection.time(), detection.location());
+            } else {
+                repository.savePhotographedBird(guess, detection.photo(), detection.time(),
+                        detection.location());
+            }
         }
     }
 
@@ -197,7 +244,7 @@ public class DetectViewModel extends AndroidViewModel {
         if (guesses.isEmpty()) {
             state.postValue(State.NOTHING_FOUND);
         } else {
-            detection = new Detection(guesses, session.startedAt, location);
+            detection = new Detection(guesses, session.startedAt, location, null);
             state.postValue(State.FOUND);
         }
     }
@@ -206,10 +253,13 @@ public class DetectViewModel extends AndroidViewModel {
         if (session.collector == null) {
             return List.of();
         }
-        Location place = location;
-        float[] weights = place == null ? null
+        return session.collector.best(GUESSES_TO_SHOW, weights(location));
+    }
+
+    @Nullable
+    private float[] weights(@Nullable Location place) {
+        return place == null ? null
                 : locationFilter.weights(place.getLatitude(), place.getLongitude(), LocalDate.now());
-        return session.collector.best(GUESSES_TO_SHOW, weights);
     }
 
     private void openModels() throws IOException {
@@ -239,6 +289,9 @@ public class DetectViewModel extends AndroidViewModel {
         recordingThread.shutdown();
         // Not shutdownNow(): a model must never be closed while it is running.
         modelThread.execute(() -> {
+            if (imageClassifier != null) {
+                imageClassifier.close();
+            }
             if (classifier != null) {
                 classifier.close();
             }

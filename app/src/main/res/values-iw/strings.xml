@@ -33,7 +33,6 @@
 
     <!-- Tabs that are still empty -->
     <string name="map_empty_title">התצפיות שלך על המפה</string>
-    <string name="map_empty_text">לכל ציפור ששמרת יהיה כאן סימון.</string>
     <string name="life_list_empty_title">כל המינים שמצאת</string>
     <string name="life_list_empty_text">מינים חדשים ותגים ייאספו כאן.</string>
     <string name="sightings_empty_title">עדיין אין תצפיות</string>
@@ -70,4 +69,51 @@
     <string name="notifications_title">התראות</string>
     <string name="notifications_text">מקבלים התראה כשמדווחים על ציפור בסביבה. אפשר לכבות את ההתראות בכל רגע.</string>
     <string name="notifications_button">לאפשר התראות</string>
+
+    <!-- Camera, bird pages and map -->
+    <string name="open_camera">צילום תמונה</string>
+    <string name="camera_screen">תמונה</string>
+    <string name="take_photo">צילום</string>
+    <string name="from_gallery">גלריה</string>
+    <string name="camera_needed">אין לאפליקציה גישה למצלמה. עדיין אפשר לבחור תמונה מהגלריה.</string>
+    <string name="camera_failed">הצילום לא הצליח. כדאי לנסות שוב.</string>
+    <string name="nothing_in_photo">לא זוהתה ציפור. כדאי למקם אותה במרכז הריבוע, כמה שיותר גדולה.</string>
+    <string name="photo_failed">אי אפשר לפתוח את התמונה.</string>
+    <string name="result_photo">זה נראה כמו</string>
+    <string name="about_bird">מידע על %1$s</string>
+    <string name="bird_screen">על הציפור</string>
+    <string name="photo_of">תמונה של %1$s</string>
+    <string name="play_song">השמעת הקול שלה</string>
+    <string name="loading">טוען מוויקיפדיה…</string>
+    <string name="no_text">עדיין אין מידע על הציפור הזאת.</string>
+    <string name="text_offline">אין חיבור לוויקיפדיה. כדאי להתחבר לאינטרנט ולפתוח שוב את העמוד.</string>
+    <string name="picture_by">תמונה: %1$s</string>
+    <string name="sound_by">קול: %1$s</string>
+    <string name="text_credit">הטקסט מוויקיפדיה, ברישיון CC BY-SA 4.0</string>
+    <string name="recent">זיהויים אחרונים</string>
+    <string name="map_no_key">המפה צריכה מפתח של Google Maps. קובץ ה-README של הפרויקט מסביר איך להוסיף אותו.</string>
+    <string name="map_unavailable">המפה צריכה את Google Play services, שלא קיימים בטלפון הזה.</string>
+    <string name="map_empty">תצפיות עם מיקום יופיעו כאן.</string>
+    <string name="recent_line">%1$s · %2$s</string>
+    <plurals name="your_sightings">
+        <item quantity="one">ראית אותה פעם אחת</item>
+        <item quantity="two">ראית אותה פעמיים</item>
+        <item quantity="other">ראית אותה %1$d פעמים</item>
+    </plurals>
+
+    <!-- Life list and badges -->
+    <string name="badge_first">ציפור ראשונה</string>
+    <string name="badge_species">%1$d מינים</string>
+    <string name="badge_earned">תג שהושג: %1$s</string>
+    <string name="badge_locked">תג שעוד לא הושג: %1$s</string>
+    <plurals name="species_count">
+        <item quantity="one">מין אחד</item>
+        <item quantity="two">שני מינים</item>
+        <item quantity="other">%1$d מינים</item>
+    </plurals>
+    <plurals name="first_seen">
+        <item quantity="one">התגלית הראשונה: %1$s</item>
+        <item quantity="two">התגלית הראשונה: %1$s · נשמרה פעמיים</item>
+        <item quantity="other">התגלית הראשונה: %1$s · נשמרה %2$d פעמים</item>
+    </plurals>
 </resources>

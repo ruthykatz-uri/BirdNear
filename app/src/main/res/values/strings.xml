@@ -35,7 +35,6 @@
 
     <!-- Tabs that are still empty -->
     <string name="map_empty_title">Your sightings on a map</string>
-    <string name="map_empty_text">Every bird you save will get a marker here.</string>
     <string name="life_list_empty_title">Every species you’ve found</string>
     <string name="life_list_empty_text">New species and badges will be collected here.</string>
     <string name="sightings_empty_title">No sightings yet</string>
@@ -73,4 +72,48 @@
     <string name="notifications_title">Notifications</string>
     <string name="notifications_text">Get an alert when a bird is reported near you. You can turn alerts off at any time.</string>
     <string name="notifications_button">Allow notifications</string>
+
+    <!-- Camera, bird pages and map -->
+    <string name="open_camera">Take a photo</string>
+    <string name="camera_screen">Photo</string>
+    <string name="take_photo">Take photo</string>
+    <string name="from_gallery">Gallery</string>
+    <string name="camera_needed">BirdNear has no access to the camera. You can still choose a picture from the gallery.</string>
+    <string name="camera_failed">The photo could not be taken. Try again.</string>
+    <string name="nothing_in_photo">No bird recognised. Put the bird in the middle of the square, as large as you can.</string>
+    <string name="photo_failed">This picture could not be opened.</string>
+    <string name="result_photo">This looks like</string>
+    <string name="about_bird">About %1$s</string>
+    <string name="bird_screen">About the bird</string>
+    <string name="photo_of">Photo of %1$s</string>
+    <string name="play_song">Play its sound</string>
+    <string name="loading">Loading from Wikipedia…</string>
+    <string name="no_text">There is no information about this bird yet.</string>
+    <string name="text_offline">No connection to Wikipedia. Connect to the internet and open this page again.</string>
+    <string name="picture_by">Picture: %1$s</string>
+    <string name="sound_by">Sound: %1$s</string>
+    <string name="text_credit">Text from Wikipedia, licensed CC BY-SA 4.0</string>
+    <string name="recent">Last detections</string>
+    <string name="map_no_key">The map needs a Google Maps key. The README of the project explains how to add one.</string>
+    <string name="map_unavailable">The map needs Google Play services, which this phone does not have.</string>
+    <string name="map_empty">Sightings with a place will appear here.</string>
+    <string name="recent_line">%1$s · %2$s</string>
+    <plurals name="your_sightings">
+        <item quantity="one">You saw it once</item>
+        <item quantity="other">You saw it %1$d times</item>
+    </plurals>
+
+    <!-- Life list and badges -->
+    <string name="badge_first">First bird</string>
+    <string name="badge_species">%1$d species</string>
+    <string name="badge_earned">Badge earned: %1$s</string>
+    <string name="badge_locked">Badge not earned yet: %1$s</string>
+    <plurals name="species_count">
+        <item quantity="one">%1$d species</item>
+        <item quantity="other">%1$d species</item>
+    </plurals>
+    <plurals name="first_seen">
+        <item quantity="one">First found %1$s</item>
+        <item quantity="other">First found %1$s · saved %2$d times</item>
+    </plurals>
 </resources>

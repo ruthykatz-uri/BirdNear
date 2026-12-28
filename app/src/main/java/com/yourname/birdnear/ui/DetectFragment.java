@@ -6,7 +6,11 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.format.DateUtils;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -19,6 +23,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.databinding.FragmentDetectBinding;
 
 /**
@@ -61,6 +66,13 @@ public class DetectFragment extends Fragment {
                 listen();
             }
         });
+        binding.cameraButton.setOnClickListener(button -> {
+            viewModel.cancelListening();
+            NavHostFragment.findNavController(this).navigate(R.id.camera);
+        });
+        if (binding.recent != null) { // There is no room for the list when the phone lies sideways.
+            showRecent(binding.recent);
+        }
         viewModel.getLevel().observe(getViewLifecycleOwner(), binding.soundWave::addLevel);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> show(binding, state));
     }
@@ -94,6 +106,34 @@ public class DetectFragment extends Fragment {
             }
             default -> { }
         }
+    }
+
+    /** The last three sightings, under the buttons. Tapping one opens the bird's page. */
+    private void showRecent(LinearLayout list) {
+        new ViewModelProvider(this).get(SightingsViewModel.class).getSightings()
+                .observe(getViewLifecycleOwner(), sightings -> {
+                    list.removeAllViews();
+                    if (sightings.isEmpty()) {
+                        return;
+                    }
+                    LayoutInflater inflater = LayoutInflater.from(list.getContext());
+                    TextView title = (TextView) inflater.inflate(R.layout.item_heading, list, false);
+                    title.setText(R.string.recent);
+                    list.addView(title);
+                    for (SightingWithSpecies item : sightings.subList(0,
+                            Math.min(3, sightings.size()))) {
+                        TextView line =
+                                (TextView) inflater.inflate(R.layout.item_recent, list, false);
+                        String when = DateUtils.getRelativeTimeSpanString(item.sighting.timestamp,
+                                System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString();
+                        line.setText(getString(R.string.recent_line,
+                                item.getBirdName(getString(R.string.language_code)), when));
+                        line.setOnClickListener(view -> BirdInfoFragment.open(
+                                NavHostFragment.findNavController(this),
+                                item.sighting.speciesCode));
+                        list.addView(line);
+                    }
+                });
     }
 
     private void listen() {

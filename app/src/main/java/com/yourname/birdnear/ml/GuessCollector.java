@@ -26,7 +26,7 @@ public class GuessCollector {
     }
 
     /** Adds the scores of one window of sound. */
-    public void add(float[] scores, short[] sound) {
+    public void add(float[] scores, @Nullable short[] sound) {
         for (int i = 0; i < scores.length; i++) {
             if (scores[i] > bestScores[i]) {
                 bestScores[i] = scores[i];

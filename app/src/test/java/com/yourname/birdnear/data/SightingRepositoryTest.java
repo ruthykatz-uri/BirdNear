@@ -40,7 +40,7 @@ public class SightingRepositoryTest {
                     .setQueryExecutor(Runnable::run)
                     .setTransactionExecutor(Runnable::run)
                     .build();
-    private final SightingRepository repository = new SightingRepository(database, soundClips);
+    private final SightingRepository repository = new SightingRepository(database, soundClips, new PhotoFiles(context));
 
     @After
     public void closeDatabase() {

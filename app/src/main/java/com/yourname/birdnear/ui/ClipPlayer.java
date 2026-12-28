@@ -16,17 +16,23 @@ class ClipPlayer {
     private MediaPlayer player;
 
     void play(File file) {
+        play(file.getPath());
+    }
+
+    /** Plays a sound file, or a sound on the internet. */
+    void play(String pathOrAddress) {
         stop();
         MediaPlayer player = new MediaPlayer();
         this.player = player;
         try {
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA).build());
-            player.setDataSource(file.getPath());
-            player.prepare();
-            player.start();
+            player.setDataSource(pathOrAddress);
+            // "Async" prepares in the background, so the screen does not freeze on a slow network.
+            player.setOnPreparedListener(MediaPlayer::start);
+            player.prepareAsync();
         } catch (IOException e) {
-            Log.w("ClipPlayer", "Could not play " + file, e);
+            Log.w("ClipPlayer", "Could not play " + pathOrAddress, e);
             stop();
         }
     }

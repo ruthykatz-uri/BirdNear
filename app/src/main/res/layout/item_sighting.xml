@@ -10,6 +10,7 @@
     android:orientation="horizontal"
     android:paddingHorizontal="16dp"
     android:paddingVertical="12dp"
+    android:background="?attr/selectableItemBackground"
     android:screenReaderFocusable="true"
     tools:targetApi="28">
 

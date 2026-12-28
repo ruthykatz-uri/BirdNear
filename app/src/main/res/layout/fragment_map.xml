@@ -1,18 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The map, or a message that says why there is none. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/EmptyState">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
-    <ImageView
-        style="@style/EmptyStateIcon"
-        android:importantForAccessibility="no"
-        app:srcCompat="@drawable/ic_map" />
+    <FrameLayout
+        android:id="@+id/map_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <TextView
-        style="@style/EmptyStateTitle"
-        android:text="@string/map_empty_title" />
+    <LinearLayout
+        android:id="@+id/empty_state"
+        style="@style/EmptyState">
 
-    <TextView
-        style="@style/EmptyStateText"
-        android:text="@string/map_empty_text" />
-</LinearLayout>
+        <ImageView
+            style="@style/EmptyStateIcon"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_map" />
+
+        <TextView
+            style="@style/EmptyStateTitle"
+            android:text="@string/map_empty_title" />
+
+        <TextView
+            android:id="@+id/message"
+            style="@style/EmptyStateText"
+            android:text="@string/map_empty" />
+    </LinearLayout>
+</FrameLayout>

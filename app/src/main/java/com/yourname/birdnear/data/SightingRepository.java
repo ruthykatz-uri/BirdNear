@@ -1,6 +1,7 @@
 package com.yourname.birdnear.data;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.location.Location;
 import android.util.Log;
 
@@ -11,6 +12,7 @@ import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
+import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.ml.Guess;
 
 import java.io.IOException;
@@ -26,15 +28,17 @@ public class SightingRepository {
 
     private final AppDatabase database;
     private final SoundClips soundClips;
+    private final PhotoFiles photoFiles;
 
     public SightingRepository(Context context) {
-        this(AppDatabase.getInstance(context), new SoundClips(context));
+        this(AppDatabase.getInstance(context), new SoundClips(context), new PhotoFiles(context));
     }
 
     /** For tests, which bring their own database. */
-    SightingRepository(AppDatabase database, SoundClips soundClips) {
+    SightingRepository(AppDatabase database, SoundClips soundClips, PhotoFiles photoFiles) {
         this.database = database;
         this.soundClips = soundClips;
+        this.photoFiles = photoFiles;
     }
 
     /** The user's own sightings, newest first. */
@@ -50,27 +54,49 @@ public class SightingRepository {
      * @param location where it was heard, or null if that is not known
      */
     public void saveHeardBird(Guess guess, long heardAt, @Nullable Location location) {
+        SightingEntity sighting = newSighting(guess, SightingSource.SOUND, heardAt, location);
+        save(sighting, guess.species(), () -> soundClips.save(sighting.id, guess.sound()));
+    }
+
+    /** The same for a bird that was photographed. */
+    public void savePhotographedBird(Guess guess, Bitmap photo, long takenAt,
+            @Nullable Location location) {
+        SightingEntity sighting = newSighting(guess, SightingSource.PHOTO, takenAt, location);
+        save(sighting, guess.species(), () -> photoFiles.save(sighting.id, photo));
+    }
+
+    private static SightingEntity newSighting(Guess guess, SightingSource source, long time,
+            @Nullable Location location) {
         SightingEntity sighting = new SightingEntity();
         sighting.id = UUID.randomUUID().toString(); // A long random text that never repeats
         sighting.speciesCode = guess.species().speciesCode;
         sighting.scientificName = guess.species().scientificName;
         sighting.confidence = guess.confidence();
-        sighting.source = SightingSource.SOUND;
-        sighting.timestamp = heardAt;
+        sighting.source = source;
+        sighting.timestamp = time;
         if (location != null) {
             sighting.lat = location.getLatitude();
             sighting.lng = location.getLongitude();
         }
+        return sighting;
+    }
+
+    /** Writing a file, which can fail. */
+    private interface FileWriting {
+        void write() throws IOException;
+    }
+
+    private void save(SightingEntity sighting, SpeciesEntity species, FileWriting file) {
         database.getTransactionExecutor().execute(() -> {
             try {
-                soundClips.save(sighting.id, guess.sound());
+                file.write();
             } catch (IOException e) {
-                // For example, the phone is full. The sighting is worth keeping without its sound.
-                Log.w("SightingRepository", "Could not save the sound", e);
+                // For example, the phone is full. The sighting is worth keeping without its file.
+                Log.w("SightingRepository", "Could not save the file of a sighting", e);
             }
             // A transaction saves both rows or none, so a sighting never misses its bird.
             database.runInTransaction(() -> {
-                database.speciesDao().insert(guess.species());
+                database.speciesDao().insert(species);
                 database.sightingDao().insert(sighting);
             });
         });
