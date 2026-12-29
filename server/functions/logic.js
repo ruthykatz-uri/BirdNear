@@ -1,9 +1,6 @@
 // The parts of the server that only calculate, so they can be tested without any cloud.
 const { distanceBetween } = require('geofire-common');
 
-/** Posts with this many reports are hidden. */
-const REPORTS_TO_HIDE = 3;
-
 /** Which users should hear about a new sighting. */
 function usersToAlert(sighting, users) {
   if (sighting.hidden || sighting.lat == null) {
@@ -68,4 +65,4 @@ function readGuesses(text) {
     }));
 }
 
-module.exports = { REPORTS_TO_HIDE, usersToAlert, fromEbird, identifyPrompt, readGuesses };
+module.exports = { usersToAlert, fromEbird, identifyPrompt, readGuesses };

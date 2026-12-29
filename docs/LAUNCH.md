@@ -16,13 +16,14 @@ are tied to it, and it can never change after the first upload.
 ## 3. Firebase
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add an Android app.
-2. Turn on **Authentication** (Anonymous and Google), **Firestore**, **Storage** and **Cloud Messaging**.
+2. Turn on **Authentication** (Anonymous and Google), **Realtime Database**, **Storage** and **Cloud Messaging**.
 3. Add to `local.properties` the values from the project's settings:
 
 ```
 FIREBASE_PROJECT_ID=
 FIREBASE_APP_ID=
 FIREBASE_API_KEY=
+FIREBASE_DATABASE_URL=
 FIREBASE_STORAGE_BUCKET=
 FIREBASE_SENDER_ID=
 GOOGLE_WEB_CLIENT_ID=
@@ -30,6 +31,8 @@ GOOGLE_WEB_CLIENT_ID=
 FIREBASE_FUNCTIONS=true
 ```
 
+   `FIREBASE_DATABASE_URL` is the address at the top of the Realtime Database page. If the database is not
+   in Belgium (`europe-west1`), change `DATABASE_REGION` in `server/functions/index.js` too.
 4. Cloud functions and Storage need the pay-as-you-go plan. Set a budget alert first.
 5. Publish the server, from the `server` folder:
 

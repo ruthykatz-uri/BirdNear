@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * The main screen: a title on top, the four tabs at the bottom, and the chosen tab in between.
+ * The main screen: a title on top, the five tabs at the bottom, and the chosen tab in between.
  *
  * <p>"extends AppCompatActivity" means this class starts with everything an Android screen can
  * already do, and we only write what is different.

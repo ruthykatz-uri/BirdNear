@@ -5,9 +5,6 @@ import android.util.Log;
 
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.yourname.birdnear.data.AppPreferences;
 
@@ -15,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The user's private document on the server. It holds what the server needs to send alerts: whether
+ * The user's private profile on the server. It holds what the server needs to send alerts: whether
  * they are wanted, how far, to which phone, and about which place.
  */
 public final class UserProfile {
@@ -44,9 +41,9 @@ public final class UserProfile {
                         GeoFireUtils.getGeoHashForLocation(new GeoLocation(lat, lng)));
             }
             if (!alerts) {
-                // Without alerts the server has no use for the place and the address.
+                // Without alerts the server has no use for the place and the address. Null removes.
                 for (String field : new String[] {"lat", "lng", "geohash", "fcmToken"}) {
-                    profile.put(field, FieldValue.delete());
+                    profile.put(field, null);
                 }
                 write(profile);
                 return;
@@ -61,8 +58,8 @@ public final class UserProfile {
     }
 
     private static void write(Map<String, Object> profile) {
-        FirebaseFirestore.getInstance().collection("users").document(Account.user().getUid())
-                .set(profile, SetOptions.merge())
+        Cloud.database().child("users").child(Account.user().getUid())
+                .updateChildren(profile)
                 .addOnFailureListener(e -> Log.w("UserProfile", "Could not save the profile", e));
     }
 }

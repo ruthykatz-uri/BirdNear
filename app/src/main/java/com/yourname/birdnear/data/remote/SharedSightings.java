@@ -10,19 +10,19 @@ import androidx.lifecycle.LiveData;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.Source;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseException;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.Query;
+import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageException;
 import com.google.firebase.storage.StorageMetadata;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,15 +34,21 @@ public final class SharedSightings {
 
     /** How many of the newest sightings are read. */
     private static final int NEWEST = 300;
-    /** The same number as in firestore.rules. */
+    /** The same number as in database.rules.json. */
     private static final int REPORTS_TO_HIDE = 3;
+    /** How often a report is tried when others report the same post at the same moment. */
+    private static final int REPORT_TRIES = 4;
     private static final long TRY_AGAIN_MILLIS = 10_000;
 
     private SharedSightings() {
     }
 
-    private static FirebaseFirestore database() {
-        return FirebaseFirestore.getInstance();
+    private static DatabaseReference database() {
+        return Cloud.database();
+    }
+
+    private static DatabaseReference sighting(String id) {
+        return database().child("sightings").child(id);
     }
 
     /** The newest sightings of everybody. The list changes by itself while it is watched. */
@@ -52,7 +58,7 @@ public final class SharedSightings {
 
     /**
      * The same, but only birds seen since {@code age} milliseconds before the watching began. Every
-     * sighting that is read counts towards the free daily limit, so ask for no more than needed.
+     * sighting that is read counts towards the free monthly limit, so ask for no more than needed.
      */
     public static LiveData<List<SharedSighting>> watchRecent(long age) {
         return watch(() -> since(System.currentTimeMillis() - age));
@@ -61,7 +67,8 @@ public final class SharedSightings {
     private static LiveData<List<SharedSighting>> watch(Supplier<Query> query) {
         return new LiveData<>() {
             private final Handler handler = new Handler(Looper.getMainLooper());
-            private ListenerRegistration listener;
+            private Query listened;
+            private ValueEventListener listener;
 
             @Override
             protected void onActive() {
@@ -71,16 +78,21 @@ public final class SharedSightings {
             private void listen() {
                 Account.ensureSignedIn().addOnSuccessListener(ignored -> {
                     if (hasActiveObservers() && listener == null) {
-                        listener = query.get().addSnapshotListener((snapshot, problem) -> {
-                            if (snapshot != null) {
+                        listened = query.get();
+                        listener = listened.addValueEventListener(new ValueEventListener() {
+                            @Override
+                            public void onDataChange(@NonNull DataSnapshot snapshot) {
                                 setValue(read(snapshot));
                             }
-                            if (problem != null) {
-                                // Firestore gave up, for example because the user signed out and
+
+                            @Override
+                            public void onCancelled(@NonNull DatabaseError problem) {
+                                // The server refused, for example because the user signed out and
                                 // became somebody else. Start again in a moment.
-                                Log.w("SharedSightings", "Stopped listening", problem);
+                                Log.w("SharedSightings", "Stopped listening",
+                                        problem.toException());
                                 stopListening();
-                                handler.postDelayed(this::listen, TRY_AGAIN_MILLIS);
+                                handler.postDelayed(() -> listen(), TRY_AGAIN_MILLIS);
                             }
                         });
                     }
@@ -95,20 +107,21 @@ public final class SharedSightings {
 
             private void stopListening() {
                 if (listener != null) {
-                    listener.remove();
+                    listened.removeEventListener(listener);
                     listener = null;
                 }
             }
         };
     }
 
+    /** Hidden posts have no "shownAt", so a list that starts at 1 leaves them out. */
     private static Query newest() {
-        return database().collection("sightings").whereEqualTo("hidden", false)
-                .orderBy("timestamp", Query.Direction.DESCENDING).limit(NEWEST);
+        return since(1);
     }
 
     private static Query since(long time) {
-        return newest().whereGreaterThan("timestamp", time);
+        return database().child("sightings").orderByChild("shownAt").startAt(time)
+                .limitToLast(NEWEST);
     }
 
     /** Birds seen after a moment, once. Waits for the internet: use a background thread. */
@@ -118,16 +131,30 @@ public final class SharedSightings {
         return read(Tasks.await(since(time).get()));
     }
 
-    private static List<SharedSighting> read(QuerySnapshot snapshot) {
+    /** The database gives the oldest first. The app wants the newest first. */
+    private static List<SharedSighting> read(DataSnapshot snapshot) {
         List<SharedSighting> sightings = new ArrayList<>();
-        for (DocumentSnapshot document : snapshot.getDocuments()) {
-            SharedSighting sighting = document.toObject(SharedSighting.class);
+        for (DataSnapshot child : snapshot.getChildren()) {
+            SharedSighting sighting = readOne(child);
             if (sighting != null) {
-                sighting.id = document.getId();
                 sightings.add(sighting);
             }
         }
+        Collections.reverse(sightings);
         return sightings;
+    }
+
+    private static SharedSighting readOne(DataSnapshot snapshot) {
+        try {
+            SharedSighting sighting = snapshot.getValue(SharedSighting.class);
+            if (sighting != null) {
+                sighting.id = snapshot.getKey();
+            }
+            return sighting;
+        } catch (DatabaseException e) {
+            Log.w("SharedSightings", "A post could not be read", e);
+            return null;
+        }
     }
 
     /**
@@ -142,7 +169,25 @@ public final class SharedSightings {
         String folder = "media/" + sighting.userId + "/" + sighting.id;
         sighting.photoUrl = upload(photo, folder + ".jpg", "image/jpeg");
         sighting.audioUrl = upload(sound, folder + ".wav", "audio/wav");
-        Tasks.await(database().collection("sightings").document(sighting.id).set(sighting));
+        sighting.shownAt = sighting.timestamp;
+        try {
+            Tasks.await(sighting(sighting.id).setValue(sighting));
+        } catch (ExecutionException e) {
+            // The rules refuse to post twice. If the connection broke before the server's answer
+            // arrived, the post is there already.
+            if (!isPosted(sighting)) {
+                throw e;
+            }
+        }
+    }
+
+    private static boolean isPosted(SharedSighting sighting) throws InterruptedException {
+        try {
+            SharedSighting found = readOne(Tasks.await(sighting(sighting.id).get()));
+            return found != null && sighting.userId.equals(found.userId);
+        } catch (ExecutionException e) {
+            return false;
+        }
     }
 
     private static String upload(File file, String path, String type)
@@ -178,50 +223,56 @@ public final class SharedSightings {
         return FirebaseStorage.getInstance().getReference(path).getFile(target);
     }
 
-    /** Removes everything a user posted, and their private document. Needs internet. */
+    /** Removes everything a user posted, and their private profile. Needs internet. */
     static Task<Void> deleteAllOf(String userId) {
-        return database().collection("sightings").whereEqualTo("userId", userId)
-                .get(Source.SERVER)
+        return database().child("sightings").orderByChild("userId").equalTo(userId).get()
                 .onSuccessTask(posts -> {
                     List<Task<Void>> deletions = new ArrayList<>();
-                    for (DocumentSnapshot post : posts.getDocuments()) {
-                        deletions.add(post.getReference().delete());
+                    for (DataSnapshot post : posts.getChildren()) {
+                        deletions.add(post.getRef().removeValue());
                     }
-                    deletions.add(database().collection("users").document(userId).delete());
+                    deletions.add(database().child("users").child(userId).removeValue());
                     return Tasks.whenAll(deletions);
                 });
     }
 
     /** Flags a post, and hides it from everyone when three users did. The rules check the count. */
     public static Task<Void> report(String sightingId, String reason) {
+        return report(sightingId, reason, REPORT_TRIES);
+    }
+
+    private static Task<Void> report(String sightingId, String reason, int tries) {
         String user = Account.user().getUid();
         Map<String, Object> report = new HashMap<>();
         report.put("sightingId", sightingId);
         report.put("userId", user);
         report.put("reason", reason);
         report.put("createdAt", System.currentTimeMillis());
-        DocumentReference post = database().collection("sightings").document(sightingId);
-        DocumentReference mine =
-                database().collection("reports").document(sightingId + "_" + user);
-        return database().runTransaction(transaction -> {
-            Long before = transaction.get(post).getLong("reportCount");
-            long count = (before == null ? 0 : before) + 1;
-            transaction.set(mine, report);
-            transaction.update(post, "reportCount", count, "hidden", count >= REPORTS_TO_HIDE);
-            return null;
-        });
+        return sighting(sightingId).child("reportCount").get().onSuccessTask(before -> {
+            Long reports = before.getValue(Long.class);
+            long count = (reports == null ? 0 : reports) + 1;
+            String post = "sightings/" + sightingId;
+            // All of these are saved together, or none of them.
+            Map<String, Object> changes = new HashMap<>();
+            changes.put("reports/" + sightingId + "_" + user, report);
+            changes.put(post + "/reportCount", count);
+            if (count >= REPORTS_TO_HIDE) {
+                changes.put(post + "/hidden", true);
+                changes.put(post + "/shownAt", null);
+            }
+            return database().updateChildren(changes);
+        }).continueWithTask(saved -> saved.isSuccessful() || tries <= 1 ? saved
+                // Somebody else may have reported it in between, so count again.
+                : report(sightingId, reason, tries - 1));
     }
 
     /** Removes the user's own post when only its id is known. Without internet it waits. */
     public static void delete(String sightingId) {
-        DocumentReference post = database().collection("sightings").document(sightingId);
-        post.get().addOnCompleteListener(found -> {
-            SharedSighting sighting = found.isSuccessful() && found.getResult().exists()
-                    ? found.getResult().toObject(SharedSighting.class) : null;
+        sighting(sightingId).get().addOnCompleteListener(found -> {
+            SharedSighting sighting = found.isSuccessful() ? readOne(found.getResult()) : null;
             if (sighting == null) {
-                post.delete();
+                sighting(sightingId).removeValue();
             } else {
-                sighting.id = sightingId;
                 delete(sighting);
             }
         });
@@ -234,6 +285,6 @@ public final class SharedSightings {
                 FirebaseStorage.getInstance().getReference(path).delete();
             }
         }
-        return database().collection("sightings").document(sighting.id).delete();
+        return sighting(sighting.id).removeValue();
     }
 }

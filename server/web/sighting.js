@@ -1,7 +1,7 @@
 import shared from './generated/shared.js';
 
 // Builds a sighting exactly as the Android app writes it (SharedSighting.java, ShareWorker.java) and
-// as firestore.rules demands. Keep the three in step.
+// as database.rules.json demands. Keep the three in step.
 
 // The same birds as PublicPlace.java: their place is blurred to about 10 km.
 const SENSITIVE = new Set(shared.sensitive);
@@ -56,6 +56,7 @@ export function buildSighting(bird, place, user, now, { confidence = 1, source =
     audioUrl: null,
     reportCount: 0,
     hidden: false,
+    shownAt: now,
   };
 }
 

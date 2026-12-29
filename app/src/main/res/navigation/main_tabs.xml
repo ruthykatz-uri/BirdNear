@@ -15,6 +15,11 @@
         android:label="@string/tab_map"
         tools:layout="@layout/fragment_map" />
     <fragment
+        android:id="@+id/tab_alerts"
+        android:name="com.yourname.birdnear.ui.AlertsFragment"
+        android:label="@string/tab_alerts"
+        tools:layout="@layout/fragment_alerts" />
+    <fragment
         android:id="@+id/tab_sightings"
         android:name="com.yourname.birdnear.ui.SightingsFragment"
         android:label="@string/tab_sightings"

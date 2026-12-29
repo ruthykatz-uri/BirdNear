@@ -9,6 +9,10 @@
         android:icon="@drawable/tab_map"
         android:title="@string/tab_map" />
     <item
+        android:id="@+id/tab_alerts"
+        android:icon="@drawable/tab_alerts"
+        android:title="@string/tab_alerts" />
+    <item
         android:id="@+id/tab_sightings"
         android:icon="@drawable/tab_sightings"
         android:title="@string/tab_sightings" />
