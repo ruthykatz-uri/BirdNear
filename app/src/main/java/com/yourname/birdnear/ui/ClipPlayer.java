@@ -6,6 +6,8 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.yourname.birdnear.background.ListeningService;
+
 import java.io.File;
 import java.io.IOException;
 
@@ -30,6 +32,12 @@ class ClipPlayer {
             player.setDataSource(pathOrAddress);
             // "Async" prepares in the background, so the screen does not freeze on a slow network.
             player.setOnPreparedListener(MediaPlayer::start);
+            player.setOnCompletionListener(done -> ListeningService.setSoundPlaying(false));
+            player.setOnErrorListener((failed, what, extra) -> {
+                ListeningService.setSoundPlaying(false);
+                return true;
+            });
+            ListeningService.setSoundPlaying(true);
             player.prepareAsync();
         } catch (IOException e) {
             Log.w("ClipPlayer", "Could not play " + pathOrAddress, e);
@@ -42,6 +50,7 @@ class ClipPlayer {
         if (player != null) {
             player.release();
             player = null;
+            ListeningService.setSoundPlaying(false);
         }
     }
 }

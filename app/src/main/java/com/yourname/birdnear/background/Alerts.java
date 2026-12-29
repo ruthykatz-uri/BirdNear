@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
@@ -37,28 +38,45 @@ public final class Alerts {
     }
 
     /** Tells the user about a bird, unless it was told a short while ago. */
-    public static void birdNearby(Context context, String speciesCode, String name, String text) {
-        SharedPreferences told = context.getSharedPreferences("alerts_told", Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        if (now - told.getLong(speciesCode, 0) < QUIET) {
+    public static synchronized void birdNearby(Context context, String speciesCode, String name,
+            String text) {
+        if (wasTold(context, speciesCode)) {
             return;
         }
-        told.edit().putLong(speciesCode, now).apply();
-        show(context, NEARBY_CHANNEL, speciesCode.hashCode(),
-                context.getString(R.string.alert_title, name), text, speciesCode);
+        // A notification that could not be shown does not count.
+        if (show(context, NEARBY_CHANNEL, speciesCode.hashCode(),
+                context.getString(R.string.alert_title, name), text, speciesCode)) {
+            told(context).edit().putLong(speciesCode, System.currentTimeMillis()).apply();
+        }
     }
 
-    /** Shows a notification that opens the bird's page when tapped. */
-    public static void show(Context context, String channel, int id, String title, String text,
-            String speciesCode) {
+    /** True if the user already heard about this bird today. */
+    static boolean wasTold(Context context, String speciesCode) {
+        return System.currentTimeMillis() - told(context).getLong(speciesCode, 0) < QUIET;
+    }
+
+    private static SharedPreferences told(Context context) {
+        return context.getSharedPreferences("alerts_told", Context.MODE_PRIVATE);
+    }
+
+    /**
+     * Shows a notification that opens the bird's page when tapped.
+     *
+     * @param speciesCode null to open only the app
+     * @return false if the user does not allow notifications
+     */
+    public static boolean show(Context context, String channel, int id, String title, String text,
+            @Nullable String speciesCode) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context,
-                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            return;
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                || !manager.areNotificationsEnabled()) {
+            return false;
         }
         Intent open = new Intent(context, MainActivity.class)
                 .putExtra(MainActivity.EXTRA_SPECIES_CODE, speciesCode)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-        context.getSystemService(NotificationManager.class).notify(id,
+        manager.notify(id,
                 new NotificationCompat.Builder(context, channel)
                         .setSmallIcon(R.drawable.ic_mic)
                         .setContentTitle(title)
@@ -67,5 +85,6 @@ public final class Alerts {
                                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                         .setAutoCancel(true)
                         .build());
+        return true;
     }
 }

@@ -17,6 +17,7 @@ import androidx.work.WorkerParameters;
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
 import com.google.firebase.auth.FirebaseUser;
+import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.PhotoFiles;
 import com.yourname.birdnear.data.PublicPlace;
 import com.yourname.birdnear.data.SoundClips;
@@ -37,6 +38,7 @@ import java.util.concurrent.TimeUnit;
 public class ShareWorker extends Worker {
 
     private static final String SIGHTING_ID = "sightingId";
+    private static final String USER_ID = "userId";
     private static final int TRIES = 5;
 
     public ShareWorker(@NonNull Context context, @NonNull WorkerParameters parameters) {
@@ -46,7 +48,9 @@ public class ShareWorker extends Worker {
     /** Asks WorkManager to post a sighting as soon as there is internet. */
     public static void share(Context context, String sightingId) {
         OneTimeWorkRequest work = new OneTimeWorkRequest.Builder(ShareWorker.class)
-                .setInputData(new Data.Builder().putString(SIGHTING_ID, sightingId).build())
+                .setInputData(new Data.Builder().putString(SIGHTING_ID, sightingId)
+                        .putString(USER_ID, Account.user() == null ? null
+                                : Account.user().getUid()).build())
                 .setConstraints(new Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
@@ -64,6 +68,12 @@ public class ShareWorker extends Worker {
         if (id == null || user == null || !Account.isSignedInWithGoogle()) {
             return Result.failure();
         }
+        // The user may have changed their mind, or their account, while the phone was offline.
+        String author = getInputData().getString(USER_ID);
+        if (!new AppPreferences(context).isSharing()
+                || author != null && !author.equals(user.getUid())) {
+            return Result.failure();
+        }
         AppDatabase database = AppDatabase.getInstance(context);
         SightingEntity saved = database.sightingDao().find(id);
         if (saved == null) {
@@ -72,7 +82,7 @@ public class ShareWorker extends Worker {
         try {
             SharedSighting post = toPost(saved, database.speciesDao().find(saved.speciesCode));
             post.userId = user.getUid();
-            post.userName = shorten(user.getDisplayName());
+            post.userName = shorten(Account.name());
             SharedSightings.post(post, new PhotoFiles(context).get(id),
                     new SoundClips(context).get(id));
             database.sightingDao().markPublic(id);

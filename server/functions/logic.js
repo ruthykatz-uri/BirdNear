@@ -10,7 +10,9 @@ function usersToAlert(sighting, users) {
     return [];
   }
   return users.filter((user) => {
-    if (user.uid === sighting.userId || !user.alertsOn || !user.fcmToken || user.lat == null) {
+    if (user.uid === sighting.userId || !user.alertsOn
+        || typeof user.fcmToken !== 'string' || !user.fcmToken
+        || typeof user.lat !== 'number' || typeof user.lng !== 'number') {
       return false;
     }
     // An empty list of species means "tell me about every bird".

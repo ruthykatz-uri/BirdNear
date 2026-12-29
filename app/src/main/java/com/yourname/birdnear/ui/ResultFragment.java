@@ -60,7 +60,7 @@ public class ResultFragment extends Fragment {
         binding.title.setText(detection.fromOnline() ? R.string.result_online
                 : sure ? title : R.string.result_unsure);
         // Only when the phone itself is not sure is it worth asking the (paid) online AI.
-        boolean canAsk = !sure && !detection.fromOnline() && Cloud.isConfigured();
+        boolean canAsk = !sure && !detection.fromOnline() && Cloud.hasFunctions();
         binding.askOnlineButton.setVisibility(canAsk ? View.VISIBLE : View.GONE);
         binding.askOnlineButton.setOnClickListener(button -> viewModel.askOnline());
         viewModel.getState().observe(getViewLifecycleOwner(), state -> {
@@ -90,7 +90,8 @@ public class ResultFragment extends Fragment {
         for (Guess guess : guesses) {
             addRow(binding, guess);
         }
-        choose(savedInstanceState == null ? 0 : savedInstanceState.getInt(CHOSEN));
+        // Coming back from a bird's page there is no saved state, but the field still knows.
+        choose(savedInstanceState == null ? chosen : savedInstanceState.getInt(CHOSEN, chosen));
 
         binding.saveButton.setOnClickListener(button -> {
             viewModel.save(guesses.get(chosen));

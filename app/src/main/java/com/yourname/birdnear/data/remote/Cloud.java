@@ -30,6 +30,14 @@ public final class Cloud {
         return !BuildConfig.FIREBASE_EMULATOR_HOST.isEmpty();
     }
 
+    /**
+     * True if the functions in server/functions run. They need Firebase's paid plan, so it takes the
+     * line FIREBASE_FUNCTIONS=true in local.properties. What depends on them is hidden otherwise.
+     */
+    public static boolean hasFunctions() {
+        return started && (isEmulator() || BuildConfig.FIREBASE_FUNCTIONS.equals("true"));
+    }
+
     public static void start(Context context) {
         if (started || BuildConfig.FIREBASE_PROJECT_ID.isEmpty()) {
             return;

@@ -32,6 +32,9 @@ public interface SightingDao {
     @Query("SELECT * FROM sightings WHERE id = :id")
     SightingEntity find(String id);
 
+    @Query("DELETE FROM sightings WHERE id = :id")
+    void delete(String id);
+
     /** Remembers that the others can see this sighting. */
     @Query("UPDATE sightings SET isPublic = 1 WHERE id = :id")
     void markPublic(String id);

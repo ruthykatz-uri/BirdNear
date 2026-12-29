@@ -1,13 +1,28 @@
 # BirdNear for iPhone
 
-iPhone users open a web page (in `server/web`), report the birds they see, and those reports reach the
-Android app. There is nothing to install from the App Store, and no Apple developer account is needed.
+iPhone users open a web page (in `server/web`) that works like the Android app: naming a bird by sound
+or photo, the map, sightings, life list, bird pages, settings and alerts. There is nothing to install
+from the App Store, and no Apple developer account is needed.
 
-| On the iPhone page | Only in the Android app |
+| Different on iPhone | Why |
 | --- | --- |
-| Report a bird, chosen by name, with your place | Naming a bird by sound or photo |
-| See the last week's reports and how far they are | Map, life list, badges |
-| English and Hebrew, "Add to Home Screen" | Alerts on the phone itself |
+| "Always listen" works only while BirdNear is on the screen | A web page may not record in the background |
+| Alerts arrive only while BirdNear is open | A closed page gets no notifications here |
+| The first identification downloads about 45 MB, then works without internet | The models are not installed with an app |
+| "Take a photo" opens the iPhone's camera | |
+| The map is from OpenStreetMap, and "Directions" opens Apple Maps | Needs no key |
+
+## Keep it like the Android app
+
+After changing the Android app, run this in the `server` folder:
+
+```powershell
+npm run sync-web
+```
+
+It copies the texts, colours, bird lists, models and key numbers from the Android code. Changes to
+behaviour or screens are made by hand in `server/web` (see [CLAUDE.md](../CLAUDE.md)). `npm test` fails
+when the copies are out of date, and publishing runs the copy step by itself.
 
 ## Set it up (once)
 
@@ -40,18 +55,24 @@ npx firebase deploy --only "firestore,hosting" --project YOUR_PROJECT_ID
 ## Try it
 
 1. On Android: in Settings turn on alerts, allow notifications and location, and open the map once.
-2. On the iPhone: sign in with a **different** Google account (you are not alerted about your own
-   reports), choose a bird, tap "Use my location" and share.
+2. On the iPhone: in Settings sign in with a **different** Google account (you are not alerted about your
+   own reports) and turn on "Share my new sightings". Identify a bird and save it, with location allowed.
 3. On Android: close BirdNear and open it again. A notification appears, and the bird is in "My alerts".
+
+## Wrong or rude posts
+
+A post that three different signed-in users report is hidden from everyone but its owner. The database rules
+check the count, so this works on the free plan too.
 
 ## When do alerts arrive?
 
-- **Free plan:** when the Android app is opened, and about every 3 hours in the background. Only reports
-  from the last 24 hours and inside your alert distance count, at most three at a time.
-- **Within seconds:** needs the pay-as-you-go plan and the cloud functions (`npx firebase deploy`, see
+- **Free plan:** within seconds while the Android app is open, and about every 15 minutes in the
+  background (Android may wait longer to save battery). Only reports from the last 24 hours and inside
+  your alert distance count, at most three at a time.
+- **Within seconds, also when the app is closed:** needs the pay-as-you-go plan and the cloud functions (`npx firebase deploy`, see
   [LAUNCH.md](LAUNCH.md)). Set a budget alert first.
 
-On the free plan there is no Storage, so sharing a sighting **with a photo or sound** from Android does
-not work. Reports from the iPhone page have neither.
+On the free plan there is no Storage, so a shared sighting arrives **without its photo or sound**.
 
-`server/web/species.txt` is a copy of the app's list of birds. Copy it again if that list changes.
+The bird models are about 45 MB for each new iPhone, and Firebase's free hosting allows about 360 MB of
+downloads a day.

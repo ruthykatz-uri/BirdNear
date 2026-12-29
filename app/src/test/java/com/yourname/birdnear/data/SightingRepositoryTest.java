@@ -1,6 +1,7 @@
 package com.yourname.birdnear.data;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -77,6 +78,17 @@ public class SightingRepositoryTest {
 
         repository.saveHeardBird(hoopoe(), 2, null);
         assertEquals(2, sightings().size());
+    }
+
+    @Test
+    public void aDeletedBirdTakesItsSoundWithIt() {
+        repository.saveHeardBird(hoopoe(), 1, null);
+        SightingWithSpecies saved = onlySighting();
+
+        repository.delete(saved.sighting);
+
+        assertEquals(0, sightings().size());
+        assertFalse(soundClips.get(saved.sighting.id).exists());
     }
 
     private static Guess hoopoe() {

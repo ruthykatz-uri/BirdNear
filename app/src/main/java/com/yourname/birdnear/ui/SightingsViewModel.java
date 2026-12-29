@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 
 import com.yourname.birdnear.data.SightingRepository;
+import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 
 import java.util.List;
@@ -17,14 +18,20 @@ import java.util.List;
  */
 public class SightingsViewModel extends AndroidViewModel {
 
+    private final SightingRepository repository;
     private final LiveData<List<SightingWithSpecies>> sightings;
 
     public SightingsViewModel(@NonNull Application application) {
         super(application);
-        sightings = new SightingRepository(application).getMySightings();
+        repository = new SightingRepository(application);
+        sightings = repository.getMySightings();
     }
 
     public LiveData<List<SightingWithSpecies>> getSightings() {
         return sightings;
+    }
+
+    void delete(SightingEntity sighting) {
+        repository.delete(sighting);
     }
 }

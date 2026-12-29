@@ -15,6 +15,7 @@ import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.data.remote.Account;
+import com.yourname.birdnear.data.remote.SharedSightings;
 import com.yourname.birdnear.ml.Guess;
 
 import java.io.IOException;
@@ -74,6 +75,18 @@ public class SightingRepository {
             @Nullable Location location) {
         SightingEntity sighting = newSighting(guess, SightingSource.PHOTO, takenAt, location);
         save(sighting, guess.species(), () -> photoFiles.save(sighting.id, photo));
+    }
+
+    /** Removes a sighting with its sound and photo, and the post that the others see. */
+    public void delete(SightingEntity sighting) {
+        database.getTransactionExecutor().execute(() -> {
+            database.sightingDao().delete(sighting.id);
+            soundClips.get(sighting.id).delete();
+            photoFiles.get(sighting.id).delete();
+            if (sighting.isPublic && Account.isSignedInWithGoogle()) {
+                SharedSightings.delete(sighting.id);
+            }
+        });
     }
 
     private static SightingEntity newSighting(Guess guess, SightingSource source, long time,

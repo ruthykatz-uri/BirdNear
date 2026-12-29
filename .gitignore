@@ -6,6 +6,9 @@ build/
 
 # Settings of one computer only
 .firebase/
+# Copies made by server/sync-web.js
+server/web/models/
+server/web/vendor/
 local.properties
 .idea/
 *.iml

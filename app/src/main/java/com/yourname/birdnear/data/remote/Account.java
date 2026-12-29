@@ -21,6 +21,7 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.UserInfo;
 import com.google.firebase.functions.FirebaseFunctions;
 import com.yourname.birdnear.BuildConfig;
 
@@ -31,6 +32,9 @@ import java.util.function.Consumer;
  * sightings they sign in with Google.
  */
 public final class Account {
+
+    /** The anonymous sign-in that is under way, if there is one. */
+    private static Task<Void> signingIn;
 
     private Account() {
     }
@@ -45,20 +49,33 @@ public final class Account {
         return user != null && !user.isAnonymous();
     }
 
-    /** Signs in anonymously if nobody is signed in yet. */
-    public static Task<Void> ensureSignedIn() {
+    /**
+     * Signs in anonymously if nobody is signed in yet. Several parts of the app ask for this at the
+     * same moment when it starts. They share one sign-in, or each would create a user of its own.
+     */
+    public static synchronized Task<Void> ensureSignedIn() {
         if (user() != null) {
             return Tasks.forResult(null);
         }
-        return FirebaseAuth.getInstance().signInAnonymously().onSuccessTask(r -> Tasks.forResult(null));
+        if (signingIn == null || signingIn.isComplete()) {
+            signingIn = FirebaseAuth.getInstance().signInAnonymously()
+                    .onSuccessTask(r -> Tasks.forResult(null));
+        }
+        return signingIn;
     }
 
     /** Opens Google's sign-in sheet. {@code done} gets null on success, or what went wrong. */
     public static void signInWithGoogle(Activity activity, Consumer<Exception> done) {
+        askGoogle(activity, token -> finish(token, done), done);
+    }
+
+    /** Lets the user choose a Google account, and hands over Google's proof of who they are. */
+    private static void askGoogle(Activity activity, Consumer<String> token,
+            Consumer<Exception> failed) {
         if (Cloud.isEmulator()) {
             // The emulator accepts a made-up Google account, so sign-in can be tried without one.
-            finish("{\"sub\":\"test-user\",\"email\":\"tester@example.com\",\"name\":\"Tester\","
-                    + "\"email_verified\":true}", done);
+            token.accept("{\"sub\":\"test-user\",\"email\":\"tester@example.com\","
+                    + "\"name\":\"Tester\",\"email_verified\":true}");
             return;
         }
         GetCredentialRequest request = new GetCredentialRequest.Builder()
@@ -74,16 +91,16 @@ public final class Account {
                         if (credential instanceof CustomCredential
                                 && credential.getType().equals(
                                 GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
-                            finish(GoogleIdTokenCredential.createFrom(credential.getData())
-                                    .getIdToken(), done);
+                            token.accept(GoogleIdTokenCredential.createFrom(credential.getData())
+                                    .getIdToken());
                         } else {
-                            done.accept(new IllegalStateException("Not a Google account"));
+                            failed.accept(new IllegalStateException("Not a Google account"));
                         }
                     }
 
                     @Override
                     public void onError(GetCredentialException problem) {
-                        done.accept(problem);
+                        failed.accept(problem);
                     }
                 });
     }
@@ -103,10 +120,53 @@ public final class Account {
                 .addOnFailureListener(done::accept);
     }
 
-    /** Deletes the account and everything it shared, then continues as an anonymous user. */
-    public static Task<Void> delete() {
-        return FirebaseFunctions.getInstance().getHttpsCallable("deleteAccount").call()
-                .onSuccessTask(answer -> signOut());
+    /**
+     * The user's name, or null. An account that began as an anonymous one has no name of its own,
+     * only the one that Google gave.
+     */
+    @Nullable
+    public static String name() {
+        FirebaseUser user = user();
+        if (user == null) {
+            return null;
+        }
+        String name = user.getDisplayName();
+        for (UserInfo info : user.getProviderData()) {
+            if (name == null || name.isEmpty()) {
+                name = info.getDisplayName();
+            }
+        }
+        return name;
+    }
+
+    /**
+     * Deletes the account and everything it shared, then continues as an anonymous user. Firebase
+     * wants a fresh sign-in first, so Google's sheet opens. If the user closes it, or chooses another
+     * account, nothing is deleted.
+     *
+     * @param done gets null on success, or what went wrong
+     */
+    public static void delete(Activity activity, Consumer<Exception> done) {
+        FirebaseUser user = user();
+        if (user == null) {
+            done.accept(new IllegalStateException("Nobody is signed in"));
+            return;
+        }
+        if (Cloud.hasFunctions()) {
+            report(FirebaseFunctions.getInstance().getHttpsCallable("deleteAccount").call()
+                    .onSuccessTask(answer -> signOut()), done);
+            return;
+        }
+        askGoogle(activity, token -> report(
+                user.reauthenticate(GoogleAuthProvider.getCredential(token, null))
+                        .onSuccessTask(same -> SharedSightings.deleteAllOf(user.getUid()))
+                        // Last, so that if something above fails the user can try again.
+                        .onSuccessTask(deleted -> user.delete())
+                        .onSuccessTask(deleted -> signOut()), done), done);
+    }
+
+    private static void report(Task<Void> task, Consumer<Exception> done) {
+        task.addOnSuccessListener(result -> done.accept(null)).addOnFailureListener(done::accept);
     }
 
     /** Signs out, and continues as an anonymous user. */

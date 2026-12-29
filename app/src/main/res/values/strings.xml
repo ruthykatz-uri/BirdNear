@@ -70,7 +70,7 @@
     <string name="location_text">Your location is saved with each sighting, and it helps rule out birds that don’t live in your area. It is used only while you use the app.</string>
     <string name="location_button">Allow location</string>
     <string name="notifications_title">Notifications</string>
-    <string name="notifications_text">Get an alert when a bird is reported near you. You can turn alerts off at any time.</string>
+    <string name="notifications_text">Get an alert when a bird is reported near you. For this, the server keeps your place, rounded to about 1 km. You can turn alerts off at any time.</string>
     <string name="notifications_button">Allow notifications</string>
 
     <!-- Camera, bird pages and map -->
@@ -147,8 +147,8 @@
     <string name="unblock_all">Show blocked users again</string>
     <string name="privacy_title">Privacy policy</string>
     <string name="about_title">About and credits</string>
-    <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nRecent sightings nearby come from eBird, of the Cornell Lab of Ornithology.</string>
-    <string name="privacy_text">What the app does with your data\n\nSound and photos are identified on your phone. Nothing is sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nIf you turn on sharing, each new sighting is posted for all users: the bird, the time, your first name, a place rounded to about 1 km (10 km for rare birds), and its sound or photo. A recording may contain voices around you.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nIf you ask online, that one sound or photo is sent to our server and to Google Gemini to identify it.\n\nThe bird pages are loaded from Wikipedia, and the map from Google.\n\nYou can delete your shared sightings in the app. To delete your account and everything on the server, use \"Delete my account\" in the settings.</string>
+    <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.</string>
+    <string name="privacy_text">What the app does with your data\n\nSound and photos are identified on your phone. Nothing is sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nIf you turn on sharing, each new sighting is posted for all users: the bird, the time, your first name, and a place rounded to about 1 km (10 km for rare birds). Its sound and photo are not shared at the moment.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nThe bird pages are loaded from Wikipedia, and the map from Google.\n\nYou can delete your shared sightings in the app. To delete your account, everything you shared and the place kept for alerts, use \"Delete my account\" in the settings.</string>
 
     <!-- Shared sightings -->
     <string name="tab_mine">Mine</string>
@@ -157,13 +157,13 @@
     <string name="search_hint">Search by bird name</string>
     <string name="shared_empty_title">No sightings here yet</string>
     <string name="shared_empty_text">Sightings that users share will appear here.</string>
-    <string name="need_place">Open the Detect tab and allow location, so the app knows what is near you.</string>
+    <string name="need_place">Open the Map tab and tap the location button, so the app knows what is near you.</string>
     <string name="no_match">No bird with that name</string>
     <string name="seen_by">Shared by %1$s</string>
     <string name="about_here">Around %1$.2f, %2$.2f</string>
     <string name="report">Report</string>
     <string name="report_title">What is wrong with this post?</string>
-    <string name="report_sent">Thank you. The report was sent.</string>
+    <string name="report_sent">Thank you. The report was sent, and you will not see this post again.</string>
     <string name="sign_in_to_report">Sign in from the settings to report a post.</string>
     <string name="block_user">Hide everything from this user</string>
     <string name="delete_post">Delete my post</string>
@@ -203,7 +203,7 @@
     <!-- Rules and account -->
     <string name="rules_title">Community rules</string>
     <string name="rules_agree">I agree</string>
-    <string name="rules_text">Share only birds you really saw or heard yourself.\n\nNo pictures of people, and nothing rude, hurtful, sexual, violent or commercial.\n\nDo not record conversations.\n\nDo not disturb birds or nests to get a picture or a sound, and do not play recordings to attract them.\n\nRespect private property and the law.\n\nPosts that several users report are hidden, and accounts that break these rules can be removed.</string>
+    <string name="rules_text">Share only birds you really saw or heard yourself.\n\nNo pictures of people, and nothing rude, hurtful, sexual, violent or commercial.\n\nDo not record conversations.\n\nDo not disturb birds or nests to get a picture or a sound, and do not play recordings to attract them.\n\nRespect private property and the law.\n\nA post you report is no longer shown to you. Posts and accounts that break these rules can be removed.</string>
     <string name="delete_account">Delete my account</string>
     <string name="delete_account_question">This deletes your account and everything you shared. Sightings saved on this phone stay. It cannot be undone.</string>
     <string name="account_deleted">Your account was deleted.</string>
@@ -228,4 +228,10 @@
         <item quantity="one">%1$d sighting</item>
         <item quantity="other">%1$d sightings</item>
     </plurals>
+    <string name="notifications_needed">Alerts need permission to show notifications.</string>
+    <string name="listening_stopped">BirdNear stopped listening</string>
+    <string name="listening_stopped_battery">The battery is low.</string>
+    <string name="delete_sighting">Delete this sighting?</string>
+    <string name="delete_sighting_text">It is removed from this phone with its sound or photo. If you shared it with this account, it is removed for everyone too.</string>
+    <string name="delete">Delete</string>
 </resources>

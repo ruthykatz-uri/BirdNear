@@ -11,11 +11,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.PhotoFiles;
 import com.yourname.birdnear.data.SoundClips;
+import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.data.remote.SharedSighting;
@@ -51,7 +53,8 @@ public class SightingsFragment extends Fragment {
         binding = FragmentSightingsBinding.bind(view);
         mine = new SightingAdapter(new SoundClips(requireContext()),
                 new PhotoFiles(requireContext()), player::play,
-                code -> BirdInfoFragment.open(NavHostFragment.findNavController(this), code));
+                code -> BirdInfoFragment.open(NavHostFragment.findNavController(this), code),
+                this::askToDelete);
         shared = new SharedAdapter(sighting ->
                 SightingDetails.show(this, sighting, player, this::update));
         if (savedInstanceState != null) {
@@ -107,6 +110,16 @@ public class SightingsFragment extends Fragment {
         update();
     }
 
+    private void askToDelete(SightingEntity sighting) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.delete_sighting)
+                .setMessage(R.string.delete_sighting_text)
+                .setPositiveButton(R.string.delete, (dialog, which) ->
+                        new ViewModelProvider(this).get(SightingsViewModel.class).delete(sighting))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     /** Fills the list for the chosen tab and search text. */
     private void update() {
         if (binding == null) {
@@ -134,7 +147,8 @@ public class SightingsFragment extends Fragment {
             double[] place = preferences.getLastPlace();
             boolean nearOnly = tab == NEAR;
             List<SharedSighting> matching = nearOnly && place == null ? List.of()
-                    : SharedFilter.apply(everyone, preferences.getBlockedUsers(), 0,
+                    : SharedFilter.apply(SharedFilter.withoutReported(everyone,
+                            preferences.getReportedPosts()), preferences.getBlockedUsers(), 0,
                             nearOnly ? place : null, preferences.getAlertRadiusKm(), search);
             setAdapter(shared);
             shared.setSightings(matching);

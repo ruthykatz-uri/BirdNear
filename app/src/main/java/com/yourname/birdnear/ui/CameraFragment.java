@@ -80,7 +80,7 @@ public class CameraFragment extends Fragment {
         boolean allowed = hasCameraPermission();
         binding.noCamera.setVisibility(allowed ? View.GONE : View.VISIBLE);
         binding.shutterButton.setEnabled(allowed);
-        if (allowed) {
+        if (allowed && camera == null) {
             camera = new LifecycleCameraController(requireContext());
             camera.setEnabledUseCases(CameraController.IMAGE_CAPTURE);
             camera.bindToLifecycle(getViewLifecycleOwner());
@@ -88,7 +88,17 @@ public class CameraFragment extends Fragment {
         }
     }
 
+    /** The user may come back from the phone's settings, where they allowed the camera. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (camera == null && hasCameraPermission()) {
+            startCamera();
+        }
+    }
+
     private void takePhoto() {
+        viewModel.findLocation();
         binding.shutterButton.setEnabled(false);
         try {
             camera.takePicture(ContextCompat.getMainExecutor(requireContext()),
@@ -130,7 +140,7 @@ public class CameraFragment extends Fragment {
     private void show(DetectViewModel.State state) {
         boolean busy = state == DetectViewModel.State.IDENTIFYING;
         binding.progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        binding.shutterButton.setEnabled(!busy && hasCameraPermission());
+        binding.shutterButton.setEnabled(!busy && camera != null);
         binding.galleryButton.setEnabled(!busy);
         switch (state) {
             case FOUND -> {
@@ -158,5 +168,6 @@ public class CameraFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+        camera = null;
     }
 }

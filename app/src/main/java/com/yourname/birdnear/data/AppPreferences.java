@@ -77,10 +77,52 @@ public class AppPreferences {
                 .putLong("last_place_time", System.currentTimeMillis()).apply();
     }
 
-    /** The last place only if it is from the last two hours, otherwise null. */
+    /**
+     * The last place only if it is from the last half hour, otherwise null. The user may have walked
+     * away since, and a sighting must not be shared at a place where nobody saw it.
+     */
     public double[] getFreshPlace() {
         long age = System.currentTimeMillis() - preferences.getLong("last_place_time", 0);
-        return age < 2L * 60 * 60 * 1000 ? getLastPlace() : null;
+        return age >= 0 && age < 30L * 60 * 1000 ? getLastPlace() : null;
+    }
+
+    /** When the shared sightings were last checked for alerts, or 0. */
+    public long getLastAlertCheck() {
+        return preferences.getLong("last_alert_check", 0);
+    }
+
+    public void setLastAlertCheck(long time) {
+        preferences.edit().putLong("last_alert_check", time).apply();
+    }
+
+    /** When the sightings of a whole day were last checked for alerts, or 0. */
+    public long getLastFullCheck() {
+        return preferences.getLong("last_full_check", 0);
+    }
+
+    public void setLastFullCheck(long time) {
+        preferences.edit().putLong("last_full_check", time).apply();
+    }
+
+    /** The ids of posts this user reported. They are not shown to this user again. */
+    public java.util.Set<String> getReportedPosts() {
+        return new java.util.HashSet<>(
+                preferences.getStringSet("reported_posts", java.util.Set.of()));
+    }
+
+    public void addReportedPost(String sightingId) {
+        java.util.Set<String> reported = getReportedPosts();
+        reported.add(sightingId);
+        preferences.edit().putStringSet("reported_posts", reported).apply();
+    }
+
+    /** When eBird was last asked, or 0. */
+    public long getLastEbirdCheck() {
+        return preferences.getLong("last_ebird_check", 0);
+    }
+
+    public void setLastEbirdCheck(long time) {
+        preferences.edit().putLong("last_ebird_check", time).apply();
     }
 
     /** Always-on listening works between these two hours. Equal hours mean all day. */

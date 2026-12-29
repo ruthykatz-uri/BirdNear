@@ -5,6 +5,7 @@ import android.util.Log;
 
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -43,6 +44,10 @@ public final class UserProfile {
                         GeoFireUtils.getGeoHashForLocation(new GeoLocation(lat, lng)));
             }
             if (!alerts) {
+                // Without alerts the server has no use for the place and the address.
+                for (String field : new String[] {"lat", "lng", "geohash", "fcmToken"}) {
+                    profile.put(field, FieldValue.delete());
+                }
                 write(profile);
                 return;
             }

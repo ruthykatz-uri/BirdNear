@@ -15,7 +15,7 @@ you found, and can share sightings with other people.
 | Map: where you are, and where the birds of "My alerts" were last seen | A Google Maps key |
 | Accounts, sharing, Near me and World lists, reports | A Firebase project |
 | Push alerts, eBird sightings, "Ask online" | Firebase paid plan and keys |
-| iPhone web page: report birds, which reach the Android app ([docs/IPHONE.md](docs/IPHONE.md)) | A Firebase project |
+| iPhone web app that works like the Android app ([docs/IPHONE.md](docs/IPHONE.md)) | A Firebase project |
 
 Without the keys the app still runs. The parts that need them say "coming soon".
 

@@ -29,8 +29,8 @@ android {
         applicationId = 'com.ruthykatz.birdnear'
         minSdk = 26      // Android 8.0
         targetSdk = 36   // Android 16, the level Google Play asks for since August 31, 2026
-        versionCode = 5
-        versionName = "1.0"
+        versionCode = 7
+        versionName = "1.2"
 
         // The key is written into the app's manifest. Without one, the map tab shows a message.
         manifestPlaceholders = [mapsApiKey: mapsApiKey]
@@ -38,7 +38,8 @@ android {
 
         // The Firebase project, if there is one. See the README.
         ['FIREBASE_PROJECT_ID', 'FIREBASE_APP_ID', 'FIREBASE_API_KEY', 'FIREBASE_STORAGE_BUCKET',
-         'FIREBASE_SENDER_ID', 'FIREBASE_EMULATOR_HOST', 'GOOGLE_WEB_CLIENT_ID'].each {
+         'FIREBASE_SENDER_ID', 'FIREBASE_EMULATOR_HOST', 'FIREBASE_FUNCTIONS',
+         'GOOGLE_WEB_CLIENT_ID'].each {
             buildConfigField 'String', it, javaText(it)
         }
 

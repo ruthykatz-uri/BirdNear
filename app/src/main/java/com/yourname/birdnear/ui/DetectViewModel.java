@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Application;
 import android.graphics.Bitmap;
 import android.location.Location;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -31,6 +32,9 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Runs a listening session or identifies a photo, and keeps the result. The Detect, Camera and
@@ -49,6 +53,9 @@ public class DetectViewModel extends AndroidViewModel {
     private static final int MAX_WINDOWS = 10;
 
     private static final int GUESSES_TO_SHOW = 3;
+
+    /** An older place is not saved with a bird: the user may have moved since. */
+    private static final long OLDEST_PLACE_NANOS = TimeUnit.MINUTES.toNanos(10);
 
     private final MutableLiveData<State> state = new MutableLiveData<>(State.READY);
     private final MutableLiveData<Float> level = new MutableLiveData<>(0f);
@@ -72,6 +79,8 @@ public class DetectViewModel extends AndroidViewModel {
     private volatile Detection detection;
     @Nullable
     private Session session;
+    /** Counts what the user asked for. A late answer to an older question is ignored. */
+    private final AtomicInteger request = new AtomicInteger();
 
     /** One press on the Listen button. */
     private static class Session {
@@ -112,6 +121,8 @@ public class DetectViewModel extends AndroidViewModel {
         if (state.getValue() == State.LISTENING) {
             return;
         }
+        request.incrementAndGet();
+        findLocation();
         Session session = new Session();
         this.session = session;
         state.setValue(State.LISTENING);
@@ -133,6 +144,7 @@ public class DetectViewModel extends AndroidViewModel {
      */
     void identifyPhoto(PhotoSource source, boolean takenNow) {
         cancelListening();
+        int asked = request.incrementAndGet();
         state.setValue(State.IDENTIFYING);
         modelThread.execute(() -> {
             try {
@@ -145,16 +157,12 @@ public class DetectViewModel extends AndroidViewModel {
                 collector.add(imageClassifier.classify(photo, species.size()), null);
                 Location place = takenNow ? location : null;
                 List<Guess> guesses = collector.best(GUESSES_TO_SHOW, weights(place));
-                if (guesses.isEmpty()) {
-                    state.postValue(State.NOTHING_FOUND);
-                } else {
-                    detection = new Detection(guesses, System.currentTimeMillis(), place, photo,
-                            false);
-                    state.postValue(State.FOUND);
-                }
-            } catch (IOException e) {
+                answer(asked, guesses.isEmpty() ? null : new Detection(guesses,
+                        System.currentTimeMillis(), recent(place), photo, false));
+            } catch (IOException | RuntimeException | OutOfMemoryError e) {
+                // Besides a broken file: a picture the app may no longer read, or a huge one.
                 Log.e("DetectViewModel", "Could not identify the photo", e);
-                state.postValue(State.FAILED);
+                fail(asked);
             }
         });
     }
@@ -168,24 +176,44 @@ public class DetectViewModel extends AndroidViewModel {
         if (current == null || state.getValue() == State.IDENTIFYING) {
             return;
         }
+        int asked = request.incrementAndGet();
         state.setValue(State.IDENTIFYING);
         onlineThread.execute(() -> {
             try {
                 List<Guess> guesses = OnlineIdentifier.identify(getApplication(), current);
-                if (guesses.isEmpty()) {
-                    state.postValue(State.NOTHING_FOUND);
-                } else {
-                    detection = new Detection(guesses, current.time(), current.location(),
-                            current.photo(), true);
-                    state.postValue(State.FOUND);
-                }
+                answer(asked, guesses.isEmpty() ? null : new Detection(guesses, current.time(),
+                        current.location(), current.photo(), true));
             } catch (IOException | ExecutionException e) {
                 Log.w("DetectViewModel", "Could not ask online", e);
-                state.postValue(State.FAILED);
+                fail(asked);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         });
+    }
+
+    /** Shows the answer to a question, unless the user went on to something else meanwhile. */
+    private void answer(int asked, @Nullable Detection found) {
+        if (asked != request.get()) {
+            return;
+        }
+        if (found != null) {
+            detection = found;
+        }
+        state.postValue(found == null ? State.NOTHING_FOUND : State.FOUND);
+    }
+
+    private void fail(int asked) {
+        if (asked == request.get()) {
+            state.postValue(State.FAILED);
+        }
+    }
+
+    /** The place, or null if it was found too long ago. */
+    @Nullable
+    private static Location recent(@Nullable Location place) {
+        return place == null || SystemClock.elapsedRealtimeNanos()
+                - place.getElapsedRealtimeNanos() > OLDEST_PLACE_NANOS ? null : place;
     }
 
     /** A way to get a picture, which runs on a background thread. */
@@ -202,9 +230,12 @@ public class DetectViewModel extends AndroidViewModel {
 
     /** Stops without a result, for example when the user leaves the screen. */
     void cancelListening() {
-        if (state.getValue() == State.LISTENING && session != null) {
+        if (session != null) {
             session.cancelled = true;
             session.recorder.stop();
+            session = null;
+        }
+        if (state.getValue() == State.LISTENING) {
             state.setValue(State.READY);
         }
     }
@@ -240,11 +271,17 @@ public class DetectViewModel extends AndroidViewModel {
 
                 @Override
                 public void onWindow(short[] sound) {
-                    modelThread.execute(() -> identify(session, sound));
+                    if (!session.cancelled) {
+                        modelThread.execute(() -> identify(session, sound));
+                    }
                 }
             });
             // The model thread does its jobs in order, so this runs after the last window.
-            modelThread.execute(() -> finish(session));
+            if (!session.cancelled) {
+                modelThread.execute(() -> finish(session));
+            }
+        } catch (RejectedExecutionException e) {
+            Log.w("DetectViewModel", "The app was closed while it was listening", e);
         } catch (IOException e) {
             fail(session, e);
         }
@@ -283,7 +320,7 @@ public class DetectViewModel extends AndroidViewModel {
         if (guesses.isEmpty()) {
             state.postValue(State.NOTHING_FOUND);
         } else {
-            detection = new Detection(guesses, session.startedAt, location, null, false);
+            detection = new Detection(guesses, session.startedAt, recent(location), null, false);
             state.postValue(State.FOUND);
         }
     }

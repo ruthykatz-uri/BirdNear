@@ -78,7 +78,11 @@ final class SightingDetails {
         binding.deleteButton.setOnClickListener(button -> SharedSightings.delete(sighting)
                 .addOnSuccessListener(done -> sheet.dismiss())
                 .addOnFailureListener(e -> say(binding, R.string.action_failed)));
-        binding.reportButton.setOnClickListener(button -> report(context, binding, sighting));
+        binding.reportButton.setOnClickListener(button -> report(context, binding, sighting, () -> {
+            new AppPreferences(context).addReportedPost(sighting.id);
+            binding.reportButton.setVisibility(View.GONE);
+            changed.run();
+        }));
         binding.blockButton.setOnClickListener(button -> {
             new AppPreferences(context).block(sighting.userId);
             sheet.dismiss();
@@ -88,7 +92,7 @@ final class SightingDetails {
     }
 
     private static void report(Context context, SheetSightingBinding binding,
-            SharedSighting sighting) {
+            SharedSighting sighting, Runnable reported) {
         if (!Account.isSignedInWithGoogle()) {
             say(binding, R.string.sign_in_to_report);
             return;
@@ -98,7 +102,10 @@ final class SightingDetails {
                 .setTitle(R.string.report_title)
                 .setItems(R.array.report_reasons, (dialog, which) ->
                         SharedSightings.report(sighting.id, reasons[which])
-                                .addOnSuccessListener(done -> say(binding, R.string.report_sent))
+                                .addOnSuccessListener(done -> {
+                                    say(binding, R.string.report_sent);
+                                    reported.run();
+                                })
                                 // The server refuses a second report of the same post.
                                 .addOnFailureListener(e -> say(binding, R.string.action_failed)))
                 .show();
@@ -118,8 +125,18 @@ final class SightingDetails {
             ready.use(file);
             return;
         }
-        SharedSightings.download(path, file)
-                .addOnSuccessListener(done -> ready.use(file))
-                .addOnFailureListener(e -> Log.w("SightingDetails", "Could not download", e));
+        // It gets its real name only when it is complete.
+        File partial = new File(context.getCacheDir(),
+                "partial-" + java.util.UUID.randomUUID() + "-" + name);
+        SharedSightings.download(path, partial)
+                .addOnSuccessListener(done -> {
+                    if (partial.renameTo(file) || file.exists()) {
+                        ready.use(file);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    partial.delete();
+                    Log.w("SightingDetails", "Could not download", e);
+                });
     }
 }

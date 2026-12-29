@@ -1,8 +1,11 @@
 package com.yourname.birdnear.ui;
 
 import android.Manifest;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 
@@ -33,7 +36,7 @@ public class SettingsFragment extends Fragment {
     private FragmentSettingsBinding binding;
 
     private final ActivityResultLauncher<String> notificationQuestion = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), allowed -> { });
+            new ActivityResultContracts.RequestPermission(), this::notificationsAnswered);
 
     public SettingsFragment() {
         super(R.layout.fragment_settings);
@@ -65,10 +68,10 @@ public class SettingsFragment extends Fragment {
         binding.alerts.setChecked(preferences.areAlertsOn());
         binding.alerts.setOnCheckedChangeListener((button, on) -> {
             preferences.setAlertsOn(on);
+            alertsChanged();
             if (on && Build.VERSION.SDK_INT >= 33) {
                 notificationQuestion.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
-            alertsChanged();
         });
 
         binding.radius.setValue(preferences.getAlertRadiusKm());
@@ -91,7 +94,7 @@ public class SettingsFragment extends Fragment {
 
         int from = preferences.getListenFromHour();
         int to = preferences.getListenToHour();
-        binding.hours.setValues((float) from, to == from ? 24f : (float) to);
+        binding.hours.setValues((float) from, to == 0 || to == from ? 24f : (float) to);
         showHours(from, to);
         binding.hours.addOnChangeListener((slider, value, fromUser) -> {
             int start = Math.round(slider.getValues().get(0));
@@ -114,6 +117,20 @@ public class SettingsFragment extends Fragment {
         binding.aboutButton.setOnClickListener(button -> openText(R.string.about_title,
                 R.string.about_text));
         showAccount();
+    }
+
+    private void notificationsAnswered(boolean allowed) {
+        if (allowed) {
+            // Birds found while the question was open could not be announced yet.
+            NearbyCheckWorker.checkNow(requireContext(), true);
+        } else if (binding != null) {
+            binding.alerts.setChecked(false);
+            Snackbar.make(requireView(), R.string.notifications_needed, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.open_settings, button -> startActivity(
+                            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts(
+                                    "package", requireContext().getPackageName(), null))))
+                    .show();
+        }
     }
 
     /** Sharing starts only after the user read the rules and agreed to them. */
@@ -143,21 +160,24 @@ public class SettingsFragment extends Fragment {
 
     private void deleteAccount() {
         binding.deleteAccountButton.setEnabled(false);
+        // Nothing new may be posted while the old posts are being deleted.
+        boolean wasSharing = preferences.isSharing();
         preferences.setSharing(false);
-        preferences.setAlertsOn(false);
-        binding.share.setChecked(false);
-        binding.alerts.setChecked(false);
-        NearbyCheckWorker.schedule(requireContext());
-        Account.delete().addOnCompleteListener(task -> {
-            if (!task.isSuccessful()) {
-                Log.w("SettingsFragment", "The account was not deleted", task.getException());
+        Account.delete(requireActivity(), problem -> {
+            if (problem != null) {
+                Log.w("SettingsFragment", "The account was not deleted", problem);
+                preferences.setSharing(wasSharing);
+            } else {
+                preferences.setAlertsOn(false);
             }
             if (binding == null) {
                 return;
             }
+            binding.share.setChecked(preferences.isSharing());
+            binding.alerts.setChecked(preferences.areAlertsOn());
             binding.deleteAccountButton.setEnabled(true);
             showAccount();
-            Snackbar.make(requireView(), task.isSuccessful() ? R.string.account_deleted
+            Snackbar.make(requireView(), problem == null ? R.string.account_deleted
                     : R.string.account_not_deleted, Snackbar.LENGTH_LONG).show();
         });
     }
@@ -197,8 +217,8 @@ public class SettingsFragment extends Fragment {
         boolean signedIn = Account.isSignedInWithGoogle();
         FirebaseUser user = Account.user();
         binding.account.setText(signedIn && user != null
-                ? getString(R.string.signed_in_as, user.getDisplayName() != null
-                        ? user.getDisplayName() : user.getEmail())
+                ? getString(R.string.signed_in_as, Account.name() != null
+                        ? Account.name() : user.getEmail())
                 : getString(R.string.signed_out));
         binding.signInButton.setText(signedIn ? R.string.sign_out : R.string.sign_in);
         binding.share.setEnabled(signedIn);

@@ -19,7 +19,8 @@ public class AlertMessagingService extends FirebaseMessagingService {
         Map<String, String> data = message.getData();
         String code = data.get("speciesCode");
         AppPreferences preferences = new AppPreferences(this);
-        if (code == null || !preferences.areAlertsOn()) {
+        if (code == null || !preferences.areAlertsOn()
+                || preferences.getBlockedUsers().contains(data.get("userId"))) {
             return;
         }
         String name = data.get("nameEn");

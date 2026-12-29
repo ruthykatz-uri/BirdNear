@@ -67,7 +67,7 @@
     <string name="location_text">המיקום נשמר עם כל תצפית, ועוזר לפסול ציפורים שלא חיות באזור. האפליקציה ניגשת אליו רק בזמן השימוש בה.</string>
     <string name="location_button">לאפשר גישה למיקום</string>
     <string name="notifications_title">התראות</string>
-    <string name="notifications_text">מקבלים התראה כשמדווחים על ציפור בסביבה. אפשר לכבות את ההתראות בכל רגע.</string>
+    <string name="notifications_text">מקבלים התראה כשמדווחים על ציפור בסביבה. בשביל זה השרת שומר את המיקום שלך, מעוגל לכקילומטר. אפשר לכבות את ההתראות בכל רגע.</string>
     <string name="notifications_button">לאפשר התראות</string>
 
     <!-- Camera, bird pages and map -->
@@ -147,8 +147,8 @@
     <string name="unblock_all">להציג שוב משתמשים חסומים</string>
     <string name="privacy_title">מדיניות פרטיות</string>
     <string name="about_title">אודות וקרדיטים</string>
-    <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.\n\nתצפיות אחרונות בסביבה מגיעות מ-eBird של Cornell Lab of Ornithology.</string>
-    <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nקולות ותמונות מזוהים בטלפון עצמו. שום דבר לא נשלח לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך.\n\nכשהשיתוף מופעל, כל תצפית חדשה מתפרסמת לכל המשתמשים: הציפור, הזמן, השם הפרטי שלך, מיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות), והקול או התמונה. הקלטה עלולה לכלול קולות של אנשים בסביבה.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nבבקשה לזיהוי מקוון, אותו קול או תמונה נשלחים לשרת שלנו ול-Google Gemini.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google.\n\nאפשר למחוק תצפיות ששיתפת מתוך האפליקציה. למחיקת החשבון וכל מה שבשרת: \"מחיקת החשבון שלי\" בהגדרות.</string>
+    <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.</string>
+    <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nקולות ותמונות מזוהים בטלפון עצמו. שום דבר לא נשלח לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך.\n\nכשהשיתוף מופעל, כל תצפית חדשה מתפרסמת לכל המשתמשים: הציפור, הזמן, השם הפרטי שלך ומיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות). הקול והתמונה אינם משותפים כרגע.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google.\n\nאפשר למחוק תצפיות ששיתפת מתוך האפליקציה. למחיקת החשבון, כל מה ששיתפת והמיקום שנשמר להתראות: \"מחיקת החשבון שלי\" בהגדרות.</string>
 
     <!-- Shared sightings -->
     <string name="tab_mine">שלי</string>
@@ -157,13 +157,13 @@
     <string name="search_hint">חיפוש לפי שם ציפור</string>
     <string name="shared_empty_title">עדיין אין כאן תצפיות</string>
     <string name="shared_empty_text">תצפיות שמשתמשים משתפים יופיעו כאן.</string>
-    <string name="need_place">כדאי לפתוח את לשונית הזיהוי ולאשר גישה למיקום, כדי שהאפליקציה תדע מה קרוב אליך.</string>
+    <string name="need_place">כדאי לפתוח את לשונית המפה וללחוץ על כפתור המיקום, כדי שהאפליקציה תדע מה קרוב אליך.</string>
     <string name="no_match">אין ציפור בשם הזה</string>
     <string name="seen_by">שותף על ידי %1$s</string>
     <string name="about_here">בסביבות %1$.2f, %2$.2f</string>
     <string name="report">דיווח</string>
     <string name="report_title">מה לא בסדר בפרסום?</string>
-    <string name="report_sent">תודה. הדיווח נשלח.</string>
+    <string name="report_sent">תודה. הדיווח נשלח, והפוסט לא יוצג לך יותר.</string>
     <string name="sign_in_to_report">כדי לדווח צריך להתחבר דרך ההגדרות.</string>
     <string name="block_user">להסתיר את כל הפרסומים של המשתמש הזה</string>
     <string name="delete_post">מחיקת הפרסום שלי</string>
@@ -203,7 +203,7 @@
     <!-- Rules and account -->
     <string name="rules_title">כללי הקהילה</string>
     <string name="rules_agree">אני מסכים/ה</string>
-    <string name="rules_text">משתפים רק ציפורים שבאמת ראיתם או שמעתם בעצמכם.\n\nלא מעלים תמונות של אנשים, ולא תוכן גס, פוגעני, מיני, אלים או מסחרי.\n\nלא מקליטים שיחות.\n\nלא מפריעים לציפורים או לקנים כדי לצלם או להקליט, ולא משמיעים הקלטות כדי למשוך אותן.\n\nמכבדים שטח פרטי ואת החוק.\n\nפוסטים שכמה משתמשים מדווחים עליהם מוסתרים, וחשבונות שמפרים את הכללים עלולים להימחק.</string>
+    <string name="rules_text">משתפים רק ציפורים שבאמת ראיתם או שמעתם בעצמכם.\n\nלא מעלים תמונות של אנשים, ולא תוכן גס, פוגעני, מיני, אלים או מסחרי.\n\nלא מקליטים שיחות.\n\nלא מפריעים לציפורים או לקנים כדי לצלם או להקליט, ולא משמיעים הקלטות כדי למשוך אותן.\n\nמכבדים שטח פרטי ואת החוק.\n\nפוסט שדיווחת עליו לא יוצג לך יותר. פוסטים וחשבונות שמפרים את הכללים עלולים להימחק.</string>
     <string name="delete_account">מחיקת החשבון שלי</string>
     <string name="delete_account_question">החשבון וכל מה ששיתפת יימחקו. תצפיות שנשמרו בטלפון יישארו. אי אפשר לבטל את הפעולה.</string>
     <string name="account_deleted">החשבון נמחק.</string>
@@ -229,4 +229,10 @@
         <item quantity="two">%1$d תצפיות</item>
         <item quantity="other">%1$d תצפיות</item>
     </plurals>
+    <string name="notifications_needed">כדי לקבל התראות צריך לאשר לאפליקציה להציג אותן.</string>
+    <string name="listening_stopped">ההאזנה של BirdNear נעצרה</string>
+    <string name="listening_stopped_battery">הסוללה חלשה.</string>
+    <string name="delete_sighting">למחוק את התצפית?</string>
+    <string name="delete_sighting_text">היא תימחק מהטלפון עם הקול או התמונה שלה. אם שיתפת אותה מהחשבון הזה, היא תימחק גם אצל כולם.</string>
+    <string name="delete">מחיקה</string>
 </resources>

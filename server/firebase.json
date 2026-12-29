@@ -4,6 +4,7 @@
   "functions": { "source": "functions" },
   "hosting": {
     "public": "web",
+    "predeploy": ["node sync-web.js"],
     "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
   },
   "emulators": {

@@ -4,8 +4,8 @@ Do these in order. If you are under 18, a parent or coach has to open the accoun
 
 ## 1. Choose the app's ID (before anything else)
 
-In `app/build.gradle`, change `applicationId = 'com.yourname.birdnear'`, for example to
-`com.myteam.birdnear`. It can never change after the first upload.
+It is `com.ruthykatz.birdnear`, in `app/build.gradle`. The Google Maps key and the Firebase project
+are tied to it, and it can never change after the first upload.
 
 ## 2. Google Maps key
 
@@ -26,6 +26,8 @@ FIREBASE_API_KEY=
 FIREBASE_STORAGE_BUCKET=
 FIREBASE_SENDER_ID=
 GOOGLE_WEB_CLIENT_ID=
+# Only after the functions are deployed (paid plan). It shows "Ask online" and eBird's birds:
+FIREBASE_FUNCTIONS=true
 ```
 
 4. Cloud functions and Storage need the pay-as-you-go plan. Set a budget alert first.

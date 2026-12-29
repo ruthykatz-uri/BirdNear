@@ -147,6 +147,9 @@ public class DetectFragment extends Fragment {
         }
         pulses.clear();
         for (int i = 0; i < rings.length; i++) {
+            if (rings[i] == null) { // There are no rings when the phone lies sideways.
+                continue;
+            }
             rings[i].setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             if (!on) {
                 continue;

@@ -43,6 +43,8 @@ exports.onSightingCreated = onDocumentCreated('sightings/{sightingId}', async (e
     // The phone writes the notification itself, in its own language.
     data: {
       sightingId: event.params.sightingId,
+      // The phone drops posts of people its user blocked.
+      userId: sighting.userId,
       speciesCode: sighting.speciesCode,
       nameEn: sighting.nameEn || sighting.scientificName,
       nameHe: sighting.nameHe || '',
@@ -61,7 +63,10 @@ exports.onReport = onDocumentCreated('reports/{reportId}', async (event) => {
     if (!current.exists) {
       return;
     }
-    const count = (current.data().reportCount || 0) + 1;
+    // The phone that reports counts too, so count the reports themselves and never go back.
+    const reports = await transaction.get(
+      db.collection('reports').where('sightingId', '==', sighting.id));
+    const count = Math.max(current.data().reportCount || 0, reports.size);
     transaction.update(sighting, { reportCount: count, hidden: count >= logic.REPORTS_TO_HIDE });
   });
 });

@@ -16,6 +16,13 @@ final class SharedFilter {
     private SharedFilter() {
     }
 
+    /** The sightings without the posts this user reported. */
+    static List<SharedSighting> withoutReported(List<SharedSighting> all, Set<String> reported) {
+        List<SharedSighting> result = new ArrayList<>(all);
+        result.removeIf(sighting -> reported.contains(sighting.id));
+        return result;
+    }
+
     /**
      * @param blocked users whose posts are left out
      * @param since   only sightings after this time

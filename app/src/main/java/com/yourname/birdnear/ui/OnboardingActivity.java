@@ -1,5 +1,6 @@
 package com.yourname.birdnear.ui;
 
+import android.Manifest;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -31,6 +32,10 @@ public class OnboardingActivity extends AppCompatActivity {
             new ActivityResultContracts.RequestMultiplePermissions(), answers -> {
                 // Yes or no, we go on. No answers at all means the question was interrupted, so the
                 // user stays on the page and can try again.
+                if (Boolean.TRUE.equals(answers.get(Manifest.permission.POST_NOTIFICATIONS))) {
+                    // The page asked about alerts of birds nearby, so "yes" turns them on.
+                    new AppPreferences(this).setAlertsOn(true);
+                }
                 if (!answers.isEmpty()) {
                     goForward();
                 }

@@ -14,6 +14,7 @@
 - Bird pages are loaded from Wikipedia, and the map from Google.
 - Services used: Google Firebase, Google Maps, Google Gemini, eBird, Wikipedia.
 - You can delete your shared sightings, and your whole account, in the app's settings.
-- The iPhone web page reads your place only when you tap "Use my location", and shares the bird, the
-  time, your first name and a rounded place.
+- The iPhone web app identifies sound and photos on the iPhone too, and keeps your sightings in the
+  browser. It reads your place only while it is open. It shares the bird, the time, your first name and
+  a rounded place, and only if you turn sharing on. Its map is from OpenStreetMap.
 - The app has no ads and sells no data.

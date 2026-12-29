@@ -6,6 +6,7 @@ const { doc, getDoc, setDoc } = require('firebase/firestore');
 
 test('three reports hide a post', async () => {
   const env = await initializeTestEnvironment({ projectId: 'demo-birdnear' });
+  await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, 'sightings/r1'), { userId: 'a', reportCount: 0, hidden: false });

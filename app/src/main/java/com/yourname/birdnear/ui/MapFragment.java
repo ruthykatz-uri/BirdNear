@@ -233,7 +233,10 @@ public class MapFragment extends Fragment {
 
     private void padMap() {
         if (map != null && binding != null) {
-            map.setPadding(0, binding.filters.getHeight(), 0, binding.bottomPanel.getHeight());
+            // On a phone that lies sideways the cards would leave no map at all.
+            int top = binding.filters.getHeight();
+            int most = Math.max(0, binding.mapContainer.getHeight() / 2 - top);
+            map.setPadding(0, top, 0, Math.min(most, binding.bottomPanel.getHeight()));
         }
     }
 
@@ -338,16 +341,22 @@ public class MapFragment extends Fragment {
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(area.northeast, 15));
             return;
         }
-        map.moveCamera(CameraUpdateFactory.newLatLngBounds(area, 80));
+        try {
+            map.moveCamera(CameraUpdateFactory.newLatLngBounds(area, 80));
+        } catch (IllegalStateException e) { // The map is too small for that.
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(area.getCenter(), 10));
+        }
         if (map.getCameraPosition().zoom > 15) {
             map.moveCamera(CameraUpdateFactory.zoomTo(15));
         }
     }
 
     private List<LastSpotted.Spot> alertSpots() {
-        Set<String> blocked = new AppPreferences(requireContext()).getBlockedUsers();
+        AppPreferences preferences = new AppPreferences(requireContext());
+        Set<String> blocked = preferences.getBlockedUsers();
         List<SharedSighting> others = new ArrayList<>();
-        for (SharedSighting sighting : everyone) {
+        for (SharedSighting sighting : SharedFilter.withoutReported(everyone,
+                preferences.getReportedPosts())) {
             if (!sighting.hidden && !blocked.contains(sighting.userId)) {
                 others.add(sighting);
             }
@@ -377,6 +386,9 @@ public class MapFragment extends Fragment {
     }
 
     private void openLabel(String speciesCode) {
+        if (renderer == null) {
+            return; // The user left the tab meanwhile.
+        }
         for (Pin pin : shown) {
             if (speciesCode.equals(pin.alertCode) && renderer.getMarker(pin) != null) {
                 renderer.getMarker(pin).showInfoWindow();
@@ -422,7 +434,8 @@ public class MapFragment extends Fragment {
         if (nearOnly && place == null) {
             return pins;
         }
-        for (SharedSighting sighting : SharedFilter.apply(everyone, preferences.getBlockedUsers(),
+        for (SharedSighting sighting : SharedFilter.apply(SharedFilter.withoutReported(everyone,
+                preferences.getReportedPosts()), preferences.getBlockedUsers(),
                 since, nearOnly ? place : null, preferences.getAlertRadiusKm(), "")) {
             if (sighting.lat != null) {
                 pins.add(new Pin(new LatLng(sighting.lat, sighting.lng),

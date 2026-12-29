@@ -28,6 +28,10 @@ service cloud.firestore {
               && isRounded(s.lat) && isRounded(s.lng) && s.geohash.size() <= 6);
     }
 
+    function reportOf(sightingId) {
+      return /databases/$(database)/documents/reports/$(sightingId + '_' + request.auth.uid);
+    }
+
     function optionalText(value, longest) {
       return value == null || (value is string && value.size() <= longest);
     }
@@ -52,7 +56,7 @@ service cloud.firestore {
           && request.resource.data.reportCount == 0
           && request.resource.data.hidden == false
           && request.resource.data.speciesCode is string
-          && request.resource.data.speciesCode.size() <= 16
+          && request.resource.data.speciesCode.matches('^[a-z0-9]{3,12}$')
           && request.resource.data.scientificName is string
           && request.resource.data.scientificName.size() <= 100
           && optionalText(request.resource.data.nameEn, 100)
@@ -67,7 +71,18 @@ service cloud.firestore {
           && optionalFile(request.resource.data.photoUrl, '.jpg', sightingId)
           && optionalFile(request.resource.data.audioUrl, '.wav', sightingId);
 
-      // Nobody changes a post. The owner may remove it.
+      // Nobody edits a post. It only counts a new report, written in the same step by the same
+      // user, and is hidden when three users reported it (REPORTS_TO_HIDE in functions/logic.js).
+      allow update: if hasAccount()
+          && resource.data.hidden == false
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['reportCount', 'hidden'])
+          && request.resource.data.reportCount == resource.data.reportCount + 1
+          && request.resource.data.hidden == (request.resource.data.reportCount >= 3)
+          && !exists(reportOf(sightingId))
+          && existsAfter(reportOf(sightingId));
+
+      // The owner may remove it.
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
@@ -77,6 +92,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['sightingId', 'userId', 'reason', 'createdAt'])
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.sightingId is string
+          && request.resource.data.createdAt is int
           && reportId == request.resource.data.sightingId + '_' + request.auth.uid
           && request.resource.data.reason in ['wrong', 'abusive', 'sensitive']
           && exists(/databases/$(database)/documents/sightings/$(request.resource.data.sightingId));
@@ -90,6 +106,13 @@ service cloud.firestore {
               'displayName', 'createdAt', 'speciesCount', 'badges', 'alertRadiusKm', 'alertsOn',
               'alertSpecies', 'fcmToken', 'lat', 'lng', 'geohash', 'language'])
           && optionalText(request.resource.data.get('displayName', null), 40)
+          && optionalText(request.resource.data.get('fcmToken', null), 4096)
+          && optionalText(request.resource.data.get('geohash', null), 12)
+          && request.resource.data.get('alertsOn', false) is bool
+          && request.resource.data.get('lat', 0) is number
+          && request.resource.data.get('lng', 0) is number
+          && request.resource.data.get('alertSpecies', []) is list
+          && request.resource.data.get('alertSpecies', []).size() <= 500
           && request.resource.data.get('alertRadiusKm', 10) >= 1
           && request.resource.data.get('alertRadiusKm', 10) <= 50;
 

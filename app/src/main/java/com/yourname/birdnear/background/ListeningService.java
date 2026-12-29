@@ -50,13 +50,17 @@ public class ListeningService extends Service {
 
     private static final String STOP = "stop";
     private static final int NOTIFICATION_ID = 1;
-    /** Safety: the phone is never kept awake longer than this in one go. */
-    private static final long LONGEST_WAKE = 12L * 60 * 60 * 1000;
+    private static final int STOPPED_ID = 2;
+    /** Renewed in every round. If the service ever hangs, the phone sleeps again after this. */
+    private static final long LONGEST_WAKE = 10L * 60 * 1000;
 
     private static final MutableLiveData<Boolean> running = new MutableLiveData<>(false);
 
     /** True while another part of the app is using the microphone. */
     private static volatile boolean microphoneBusy;
+
+    /** True while the app plays a bird's sound, which must not count as a bird outside. */
+    private static volatile boolean soundPlaying;
 
     private volatile boolean stopped;
     private volatile AudioRecorder recorder;
@@ -69,6 +73,10 @@ public class ListeningService extends Service {
 
     public static void setMicrophoneBusy(boolean busy) {
         microphoneBusy = busy;
+    }
+
+    public static void setSoundPlaying(boolean playing) {
+        soundPlaying = playing;
     }
 
     public static void start(Context context) {
@@ -97,6 +105,7 @@ public class ListeningService extends Service {
         if (thread == null) {
             wakeLock = getSystemService(PowerManager.class)
                     .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "birdnear:listening");
+            wakeLock.setReferenceCounted(false);
             wakeLock.acquire(LONGEST_WAKE);
             running.setValue(true);
             thread = new Thread(this::listen);
@@ -111,15 +120,29 @@ public class ListeningService extends Service {
         Intent stop = new Intent(this, ListeningService.class).setAction(STOP);
         return new NotificationCompat.Builder(this, Alerts.LISTENING_CHANNEL)
                 .setSmallIcon(R.drawable.ic_mic)
-                .setContentTitle(getString(R.string.listening_notification_title))
-                .setContentText(getString(text))
+                .setContentTitle(text(R.string.listening_notification_title))
+                .setContentText(text(text))
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                .addAction(R.drawable.ic_stop, getString(R.string.stop_button),
+                .addAction(R.drawable.ic_stop, text(R.string.stop_button),
                         PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE))
                 .build();
+    }
+
+    /** A text in the language chosen in the settings, also on Android 12 and older. */
+    private String text(int id, Object... parts) {
+        return ContextCompat.getContextForLanguage(this).getString(id, parts);
+    }
+
+    /** Stops, and says so: the user may count on it while the phone is in a pocket. */
+    private void giveUp(int reason) {
+        if (!stopped) {
+            Alerts.show(this, Alerts.NEARBY_CHANNEL, STOPPED_ID,
+                    text(R.string.listening_stopped), text(reason), null);
+        }
+        stopSelf();
     }
 
     /** The loop of the service. It runs on its own thread until the service is stopped. */
@@ -132,8 +155,9 @@ public class ListeningService extends Service {
             SpeciesList species = new SpeciesList(this);
             boolean paused = false;
             while (!stopped) {
+                wakeLock.acquire(LONGEST_WAKE);
                 if (batteryIsTooLow()) {
-                    stopSelf();
+                    giveUp(R.string.listening_stopped_battery);
                     break;
                 }
                 boolean rightHour = ListeningRules.isListeningHour(LocalTime.now().getHour(),
@@ -145,7 +169,7 @@ public class ListeningService extends Service {
                             notification(paused ? R.string.listening_paused
                                     : R.string.listening_notification_text));
                 }
-                if (rightHour && !microphoneBusy) {
+                if (rightHour && !microphoneBusy && !soundPlaying) {
                     listenOnce(classifier, filter, species, preferences, repository, rules);
                 }
                 Thread.sleep(ListeningRules.PAUSE_MILLIS);
@@ -154,7 +178,12 @@ public class ListeningService extends Service {
             // The service is being stopped.
         } catch (IOException | SecurityException e) {
             Log.e("ListeningService", "Listening failed", e);
-            stopSelf();
+            giveUp(R.string.listening_failed);
+        } finally {
+            // onDestroy may have run while the loop was renewing it.
+            if (stopped) {
+                wakeLock.release();
+            }
         }
     }
 
@@ -177,14 +206,17 @@ public class ListeningService extends Service {
                 heard[0] = sound;
             }
         });
-        if (heard[0] == null || stopped) {
+        if (heard[0] == null || stopped || soundPlaying) {
             return;
         }
         GuessCollector collector = new GuessCollector(species);
         collector.add(classifier.classify(heard[0]), heard[0]);
         double[] place = preferences.getFreshPlace();
-        float[] weights = place == null ? null
-                : filter.weights(place[0], place[1], LocalDate.now());
+        // An older place is good enough to know which birds live in the area, but not to say where
+        // this one was.
+        double[] area = preferences.getLastPlace();
+        float[] weights = area == null ? null
+                : filter.weights(area[0], area[1], LocalDate.now());
         List<Guess> best = collector.best(1, weights);
         long now = System.currentTimeMillis();
         Log.d("ListeningService", "Heard: " + (best.isEmpty() ? "no bird"
@@ -206,9 +238,9 @@ public class ListeningService extends Service {
         AlertBirds.record(this, code, guess.species().nameEn,
                 place == null ? null : place[0], place == null ? null : place[1], now);
         Alerts.show(this, Alerts.NEARBY_CHANNEL, code.hashCode(),
-                getString(R.string.heard_title, guess.species().getName(
-                        getString(R.string.language_code))),
-                getString(R.string.heard_text), code);
+                text(R.string.heard_title, guess.species().getName(
+                        text(R.string.language_code))),
+                text(R.string.heard_text), code);
     }
 
     private boolean batteryIsTooLow() {

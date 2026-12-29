@@ -39,18 +39,21 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
     private final Consumer<File> playSound;
     private final PhotoFiles photoFiles;
     private final Consumer<String> openBird;
+    private final Consumer<SightingEntity> askToDelete;
     private List<SightingWithSpecies> sightings = List.of();
 
     /**
      * @param playSound what to do when the user taps the icon of a sighting that has a sound
      * @param openBird  what to do when the user taps a sighting; it gets the species code
+     * @param askToDelete what to do when the user holds a finger on a sighting
      */
     SightingAdapter(SoundClips soundClips, PhotoFiles photoFiles, Consumer<File> playSound,
-            Consumer<String> openBird) {
+            Consumer<String> openBird, Consumer<SightingEntity> askToDelete) {
         this.soundClips = soundClips;
         this.photoFiles = photoFiles;
         this.playSound = playSound;
         this.openBird = openBird;
+        this.askToDelete = askToDelete;
     }
 
     /** Replaces the whole list, so redrawing all of it is right and the warning can be ignored. */
@@ -80,6 +83,10 @@ class SightingAdapter extends RecyclerView.Adapter<SightingAdapter.RowHolder> {
         holder.show(item);
         holder.itemView.setOnClickListener(
                 view -> openBird.accept(item.sighting.speciesCode));
+        holder.itemView.setOnLongClickListener(view -> {
+            askToDelete.accept(item.sighting);
+            return true;
+        });
 
         File photo = photoFiles.get(item.sighting.id);
         if (photo.exists()) {

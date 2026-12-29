@@ -83,6 +83,25 @@ public class OnboardingActivityTest {
     }
 
     @Test
+    public void onlyAllowingNotificationsTurnsAlertsOn() {
+        shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.CAMERA,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.POST_NOTIFICATIONS);
+        Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        click(welcome, R.id.second_button);
+
+        click(welcome, R.id.main_button); // Microphone
+        assertFalse(new AppPreferences(app).areAlertsOn());
+        for (int i = 0; i < 10 && !welcome.isFinishing(); i++) {
+            click(welcome, R.id.main_button);
+        }
+
+        assertTrue(new AppPreferences(app).areAlertsOn());
+    }
+
+    @Test
     public void turningThePhoneKeepsThePage() {
         ActivityController<OnboardingActivity> controller =
                 Robolectric.buildActivity(OnboardingActivity.class).setup();

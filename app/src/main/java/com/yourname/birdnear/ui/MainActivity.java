@@ -14,8 +14,14 @@ import androidx.navigation.ui.NavigationUI;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.background.NearbyCheckWorker;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.remote.Cloud;
+import com.yourname.birdnear.data.remote.SharedSighting;
+import com.yourname.birdnear.data.remote.SharedSightings;
 import com.yourname.birdnear.data.remote.UserProfile;
 import com.yourname.birdnear.databinding.ActivityMainBinding;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * The main screen: a title on top, the four tabs at the bottom, and the chosen tab in between.
@@ -27,6 +33,9 @@ public class MainActivity extends AppCompatActivity {
 
     /** A notification puts the code of its bird here, to open the bird's page. */
     public static final String EXTRA_SPECIES_CODE = "speciesCode";
+
+    /** Posts that were already checked for an alert while the app runs. */
+    private static final Set<String> knownPosts = new HashSet<>();
 
     private NavController navController;
 
@@ -69,12 +78,31 @@ public class MainActivity extends AppCompatActivity {
         // Alerts that are on are scheduled again, in case the phone was restarted or updated.
         if (new AppPreferences(this).areAlertsOn()) {
             NearbyCheckWorker.schedule(this);
-            NearbyCheckWorker.checkNow(this);
+            if (savedInstanceState == null) { // Not when the phone is only turned.
+                NearbyCheckWorker.checkNow(this, false);
+            }
             UserProfile.publish(this);
         }
+        alertWhileOpen();
         if (savedInstanceState == null) {
             openBird(getIntent());
         }
+    }
+
+    /** While the app is on the screen, a bird that somebody shares is announced within seconds. */
+    private void alertWhileOpen() {
+        if (!Cloud.isConfigured()) {
+            return;
+        }
+        SharedSightings.watchRecent(15 * 60 * 1000).observe(this, sightings -> {
+            boolean news = false;
+            for (SharedSighting sighting : sightings) {
+                news |= knownPosts.add(sighting.id);
+            }
+            if (news && new AppPreferences(this).areAlertsOn()) {
+                NearbyCheckWorker.checkNow(this, false);
+            }
+        });
     }
 
     /** Android calls this when a notification is tapped while the app is already open. */

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { initializeTestEnvironment, assertSucceeds, assertFails } =
   require('@firebase/rules-unit-testing');
-const { doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where } =
+const { doc, getDoc, setDoc, updateDoc, writeBatch, deleteDoc, getDocs, collection, query, where } =
   require('firebase/firestore');
 const { ref, uploadBytes } = require('firebase/storage');
 
@@ -45,7 +45,7 @@ test('a post must be honest about its owner, place and files', async () => {
   const bad = [
     { userId: 'b' }, { lat: 32.123456 }, { lat: 200 }, { hidden: true }, { reportCount: -5 },
     { confidence: 2 }, { source: 'X' }, { extra: 1 }, { audioUrl: 'media/b/s1.wav' },
-    { userName: 'x'.repeat(41) }, { timestamp: Date.now() + 3600_000 },
+    { speciesCode: 'Buy now!' }, { userName: 'x'.repeat(41) }, { timestamp: Date.now() + 3600_000 },
   ];
   for (const change of bad) {
     await assertFails(setDoc(doc(db, 'sightings/s1'), post('a', change)));
@@ -76,15 +76,65 @@ test('each user reports a post once, as themselves', async () => {
     setDoc(doc(context.firestore(), 'sightings/s1'), post('a')));
   const db = account('b').firestore();
   const report = { sightingId: 's1', userId: 'b', reason: 'abusive', createdAt: Date.now() };
+  await assertFails(setDoc(doc(db, 'reports/s1_b'), { ...report, createdAt: 'x' }));
   await assertSucceeds(setDoc(doc(db, 'reports/s1_b'), report));
   await assertFails(setDoc(doc(db, 'reports/s1_b'), report));
   await assertFails(setDoc(doc(db, 'reports/s1_c'), { ...report, userId: 'c' }));
+});
+
+test('three reports hide a post, and nobody can cheat with the count', async () => {
+  await env.withSecurityRulesDisabled((context) =>
+    setDoc(doc(context.firestore(), 'sightings/s1'), post('a')));
+  const report = (context, uid, change, withReport = true) => {
+    const db = context.firestore();
+    const batch = writeBatch(db);
+    if (withReport) {
+      batch.set(doc(db, `reports/s1_${uid}`),
+        { sightingId: 's1', userId: uid, reason: 'wrong', createdAt: Date.now() });
+    }
+    batch.update(doc(db, 'sightings/s1'), change);
+    return batch.commit();
+  };
+  const first = { reportCount: 1, hidden: false };
+  await assertFails(report(account('b'), 'b', first, false));
+  await assertFails(report(anonymous('b'), 'b', first));
+  await assertFails(report(account('b'), 'b', { reportCount: 3, hidden: true }));
+  await assertFails(report(account('b'), 'b', { reportCount: 1, hidden: true }));
+  await assertFails(report(account('b'), 'b', { ...first, nameEn: 'Changed' }));
+  await assertSucceeds(report(account('b'), 'b', first));
+  await assertFails(report(account('b'), 'b', { reportCount: 2, hidden: false }));
+  await assertFails(report(account('b'), 'b', { reportCount: 2, hidden: false }, false));
+  await assertSucceeds(report(account('c'), 'c', { reportCount: 2, hidden: false }));
+  await assertFails(report(account('d'), 'd', { reportCount: 3, hidden: false }));
+  await assertSucceeds(report(account('d'), 'd', { reportCount: 3, hidden: true }));
+  await assertFails(getDoc(doc(account('b').firestore(), 'sightings/s1')));
+  await assertSucceeds(getDoc(doc(account('a').firestore(), 'sightings/s1')));
+});
+
+test('a user can find and delete everything they shared, without the functions', async () => {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'sightings/s1'), post('a'));
+    await setDoc(doc(context.firestore(), 'sightings/s2'), post('a', { hidden: true }));
+    await setDoc(doc(context.firestore(), 'users/a'), { alertRadiusKm: 10 });
+  });
+  const mine = (uid) => query(collection(account(uid).firestore(), 'sightings'),
+    where('userId', '==', 'a'));
+  await assertFails(getDocs(mine('b')));
+  const posts = await assertSucceeds(getDocs(mine('a')));
+  assert.strictEqual(posts.size, 2);
+  for (const found of posts.docs) {
+    await assertSucceeds(deleteDoc(found.ref));
+  }
+  await assertSucceeds(deleteDoc(doc(account('a').firestore(), 'users/a')));
 });
 
 test('a user document is private', async () => {
   const mine = doc(account('a').firestore(), 'users/a');
   await assertSucceeds(setDoc(mine, { displayName: 'Dana', alertRadiusKm: 10, fcmToken: 't' }));
   await assertFails(setDoc(mine, { alertRadiusKm: 500 }));
+  for (const change of [{ lat: 'x' }, { fcmToken: 5 }, { alertsOn: 'yes' }]) {
+    await assertFails(setDoc(mine, { alertRadiusKm: 10, ...change }));
+  }
   await assertFails(getDoc(doc(account('b').firestore(), 'users/a')));
 });
 

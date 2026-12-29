@@ -1,9 +1,10 @@
+import shared from './generated/shared.js';
+
 // Builds a sighting exactly as the Android app writes it (SharedSighting.java, ShareWorker.java) and
 // as firestore.rules demands. Keep the three in step.
 
 // The same birds as PublicPlace.java: their place is blurred to about 10 km.
-const SENSITIVE = new Set(['eurgri1', 'cinvul1', 'goleag', 'impeag1', 'whteag', 'osprey', 'perfal',
-  'leskes1', 'eueowl1', 'brfowl1']);
+const SENSITIVE = new Set(shared.sensitive);
 
 export function blur(degrees, speciesCode) {
   const steps = SENSITIVE.has(speciesCode) ? 10 : 100;
@@ -33,21 +34,22 @@ export function geohash(lat, lng, length = 5) {
   return hash;
 }
 
-export function buildSighting(bird, place, user, now) {
-  const lat = blur(place.lat, bird.code);
-  const lng = blur(place.lng, bird.code);
+/** @param place or null when the place is not known */
+export function buildSighting(bird, place, user, now, { confidence = 1, source = 'MANUAL' } = {}) {
+  const lat = place ? blur(place.lat, bird.code) : null;
+  const lng = place ? blur(place.lng, bird.code) : null;
   const firstName = (user.name || '').trim().split(/\s+/)[0].slice(0, 40);
   return {
     speciesCode: bird.code,
     scientificName: bird.scientific,
     nameEn: bird.en || null,
     nameHe: bird.he || null,
-    confidence: 1,
-    source: 'MANUAL',
+    confidence,
+    source,
     timestamp: now,
     lat,
     lng,
-    geohash: geohash(lat, lng),
+    geohash: place ? geohash(lat, lng) : null,
     userId: user.uid,
     userName: firstName || null,
     photoUrl: null,

@@ -24,5 +24,9 @@ test('the rules accept what the iPhone web page posts', async () => {
     await assertSucceeds(setDoc(doc(db, `sightings/${code}`),
       web.buildSighting(bird, place, user, Date.now())));
   }
+  // Heard by the iPhone when its place was not known.
+  const bird = { code: 'lesred1', scientific: 'Avis test', en: 'Test bird', he: '' };
+  await assertSucceeds(setDoc(doc(db, 'sightings/no-place'),
+    web.buildSighting(bird, null, user, Date.now(), { confidence: 0.7, source: 'SOUND' })));
   await env.cleanup();
 });
