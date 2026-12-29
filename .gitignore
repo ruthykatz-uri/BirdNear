@@ -5,6 +5,7 @@ build/
 *.aab
 
 # Settings of one computer only
+.firebase/
 local.properties
 .idea/
 *.iml
