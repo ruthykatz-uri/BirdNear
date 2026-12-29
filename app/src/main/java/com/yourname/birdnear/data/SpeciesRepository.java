@@ -57,17 +57,25 @@ public class SpeciesRepository {
         WikipediaClient.BirdPage page = wikipedia.find(bird.scientificName);
         if (page != null) {
             bird.description = page.textEn;
-            bird.descriptionHe = page.textHe;
-            bird.imageUrl = page.imageUrl;
-            bird.imageCredit = page.imageCredit;
-            bird.soundUrl = page.soundUrl;
-            bird.soundCredit = page.soundCredit;
+            // A part that failed this time does not erase what was saved before.
+            if (!page.partial || page.textHe != null) {
+                bird.descriptionHe = page.textHe;
+            }
+            if (!page.partial || page.imageUrl != null) {
+                bird.imageUrl = page.imageUrl;
+                bird.imageCredit = page.imageCredit;
+            }
+            if (!page.partial || page.soundUrl != null) {
+                bird.soundUrl = page.soundUrl;
+                bird.soundCredit = page.soundCredit;
+            }
             if (bird.nameHe == null && page.nameHe != null) {
                 // Wikipedia adds "(bird)" to some titles, which is not part of the name.
                 bird.nameHe = page.nameHe.replaceAll("\\s*\\(.*\\)", "");
             }
         }
-        bird.infoFetchedAt = System.currentTimeMillis();
+        // An incomplete page is asked for again the next time it is opened.
+        bird.infoFetchedAt = page != null && page.partial ? 0 : System.currentTimeMillis();
         try {
             database.runInTransaction(() -> {
                 database.speciesDao().insert(bird);

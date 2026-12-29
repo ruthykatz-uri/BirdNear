@@ -38,6 +38,8 @@ public class WikipediaClient {
         public String imageCredit;
         public String soundUrl;
         public String soundCredit;
+        /** True if some part could not be loaded, so it is worth asking again later. */
+        public boolean partial;
     }
 
     private final Fetcher fetcher;
@@ -66,18 +68,47 @@ public class WikipediaClient {
             JSONObject original = summary.optJSONObject("originalimage");
             if (image != null && original != null) {
                 page.imageUrl = image.optString("source");
-                String url = original.optString("source");
-                String file = URLDecoder.decode(
-                        url.substring(url.lastIndexOf('/') + 1).replace("+", "%2B"), "UTF-8");
-                page.imageCredit = credit(fileInfo("File:" + file));
+                String file = fileName(original.optString("source"));
+                try {
+                    page.imageCredit = credit(fileInfo("File:" + file));
+                } catch (IOException e) {
+                    // A picture is never shown without saying who made it.
+                    page.imageUrl = null;
+                    page.partial = true;
+                }
             }
 
-            addHebrew(page, title);
-            addSound(page, title);
+            // The text is the main thing. If another part fails, the page is still shown.
+            try {
+                addHebrew(page, title);
+            } catch (IOException e) {
+                page.partial = true;
+            }
+            try {
+                addSound(page, title);
+            } catch (IOException e) {
+                page.partial = true;
+            }
             return page;
         } catch (JSONException e) {
             throw new IOException("Wikipedia sent something unexpected", e);
         }
+    }
+
+    /**
+     * The name of the file inside a picture's address. The address may end with "?..." and may be a
+     * smaller copy, such as ".../thumb/1/12/Bird.jpg/640px-Bird.jpg".
+     */
+    static String fileName(String url) throws IOException {
+        int question = url.indexOf('?');
+        String[] parts = (question < 0 ? url : url.substring(0, question)).split("/");
+        String name = parts[parts.length - 1];
+        for (String part : parts) {
+            if (part.equals("thumb")) {
+                name = parts[parts.length - 2];
+            }
+        }
+        return URLDecoder.decode(name.replace("+", "%2B"), "UTF-8");
     }
 
     private void addHebrew(BirdPage page, String title) throws IOException, JSONException {

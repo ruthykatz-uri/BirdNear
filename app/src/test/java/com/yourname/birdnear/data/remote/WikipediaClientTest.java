@@ -2,6 +2,7 @@ package com.yourname.birdnear.data.remote;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -65,6 +66,27 @@ public class WikipediaClientTest {
         assertNull(page.textHe);
         assertNull(page.imageUrl);
         assertNull(page.soundUrl);
+    }
+
+    @Test
+    public void theFileNameIsFoundInRealAddresses() throws IOException {
+        assertEquals("Israel._Hoopoe_(1).jpg", WikipediaClient.fileName("https://upload.example/"
+                + "thumb/a/ab/Israel._Hoopoe_%281%29.jpg/3840px-Israel._Hoopoe_%281%29.jpg"
+                + "?utm_source=en.wikipedia.org"));
+        assertEquals("A+b.jpg", WikipediaClient.fileName("https://upload.example/a/ab/A+b.jpg?x=1"));
+    }
+
+    @Test
+    public void aRefusedPartDoesNotHideTheText() throws IOException {
+        WikipediaClient.BirdPage page = new WikipediaClient(url -> {
+            if (url.contains("rest_v1/page/summary")) {
+                return "{\"extract\":\"Text.\"}";
+            }
+            throw new IOException("429 Too Many Requests");
+        }).find("Some bird");
+
+        assertEquals("Text.", page.textEn);
+        assertTrue(page.partial);
     }
 
     private static String info(String url, String artist, String licence) {
