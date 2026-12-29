@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BirdNear</title>
+  <meta name="theme-color" content="#8C4E29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BirdNear">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>BirdNear</h1>
+    <button type="button" id="language" class="plain">עברית</button>
+  </header>
+
+  <p id="status" role="status" hidden></p>
+
+  <main>
+    <section id="page-report">
+      <h2 data-text="reportTitle"></h2>
+      <label for="search" data-text="birdLabel"></label>
+      <input id="search" type="search" autocomplete="off" autocorrect="off">
+      <ul id="matches"></ul>
+      <p id="chosen" hidden></p>
+
+      <button type="button" id="locate" class="second" data-text="useLocation"></button>
+      <p id="place" data-text="noPlace"></p>
+
+      <p class="note" data-text="shareNote"></p>
+      <button type="button" id="send" data-text="send" disabled></button>
+      <button type="button" id="signin" data-text="signIn" hidden></button>
+    </section>
+
+    <section id="page-nearby" hidden>
+      <h2 data-text="nearbyTitle"></h2>
+      <ul id="list"></ul>
+      <p id="empty" data-text="empty"></p>
+    </section>
+
+    <section id="page-about" hidden>
+      <h2 data-text="aboutTitle"></h2>
+      <p id="who"></p>
+      <button type="button" id="signout" class="second" data-text="signOut" hidden></button>
+      <h3 data-text="installTitle"></h3>
+      <p data-text="install"></p>
+      <h3 data-text="rulesTitle"></h3>
+      <p class="lines" data-text="rules"></p>
+      <h3 data-text="privacyTitle"></h3>
+      <p class="lines" data-text="privacy"></p>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" data-page="report" data-text="tabReport" aria-current="page"></button>
+    <button type="button" data-page="nearby" data-text="tabNearby"></button>
+    <button type="button" data-page="about" data-text="tabAbout"></button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -6,7 +6,9 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import androidx.work.Worker;
@@ -57,6 +59,21 @@ public class NearbyCheckWorker extends Worker {
                         .setConstraints(new Constraints.Builder()
                                 .setRequiredNetworkType(NetworkType.CONNECTED)
                                 .setRequiresBatteryNotLow(true).build())
+                        .build());
+    }
+
+    /**
+     * One check right now, when the app is opened. Without it, a bird that somebody else shared (from
+     * the iPhone web page, for example) could wait hours, unless the server sends push messages.
+     */
+    public static void checkNow(Context context) {
+        if (!Cloud.isConfigured()) {
+            return;
+        }
+        WorkManager.getInstance(context).enqueueUniqueWork(NAME + " now", ExistingWorkPolicy.KEEP,
+                new OneTimeWorkRequest.Builder(NearbyCheckWorker.class)
+                        .setConstraints(new Constraints.Builder()
+                                .setRequiredNetworkType(NetworkType.CONNECTED).build())
                         .build());
     }
 

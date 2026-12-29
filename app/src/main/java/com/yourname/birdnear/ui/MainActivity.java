@@ -69,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
         // Alerts that are on are scheduled again, in case the phone was restarted or updated.
         if (new AppPreferences(this).areAlertsOn()) {
             NearbyCheckWorker.schedule(this);
+            NearbyCheckWorker.checkNow(this);
             UserProfile.publish(this);
         }
         if (savedInstanceState == null) {
