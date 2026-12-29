@@ -2,6 +2,7 @@
   "name": "birdnear-server-tests",
   "private": true,
   "scripts": {
+    "emulators": "firebase emulators:start --project demo-birdnear",
     "test": "firebase emulators:exec --project demo-birdnear \"node --test --test-concurrency=1 test/*.test.js\""
   },
   "devDependencies": {

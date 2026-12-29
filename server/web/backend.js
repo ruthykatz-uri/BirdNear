@@ -24,6 +24,11 @@ export async function start(onUser) {
   const instance = app.initializeApp(config);
   auth = a.getAuth(instance);
   db = f.getFirestore(instance);
+  // On the developer's computer ("npm run emulators") use the local copies, never the real data.
+  if (location.hostname === 'localhost') {
+    a.connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+    f.connectFirestoreEmulator(db, 'localhost', 8080);
+  }
   a.onAuthStateChanged(auth, (user) => {
     if (user) {
       onUser({ uid: user.uid, name: user.displayName, anonymous: user.isAnonymous });
