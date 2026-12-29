@@ -12,7 +12,7 @@ you found, and can share sightings with other people.
 | My sightings, life list, badges | Nothing |
 | Always-on listening, with a Stop button | Nothing |
 | Bird pages from Wikipedia | Internet |
-| Map | A Google Maps key |
+| Map: where you are, and where the birds of "My alerts" were last seen | A Google Maps key |
 | Accounts, sharing, Near me and World lists, reports | A Firebase project |
 | Push alerts, eBird sightings, "Ask online" | Firebase paid plan and keys |
 

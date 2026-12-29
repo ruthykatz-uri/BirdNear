@@ -208,4 +208,25 @@
     <string name="delete_account_question">החשבון וכל מה ששיתפת יימחקו. תצפיות שנשמרו בטלפון יישארו. אי אפשר לבטל את הפעולה.</string>
     <string name="account_deleted">החשבון נמחק.</string>
     <string name="account_not_deleted">החשבון לא נמחק. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.</string>
+
+    <!-- My alerts on the map, and sharing -->
+    <string name="filter_alerts">ההתראות שלי</string>
+    <string name="my_location">הצגת המיקום שלי</string>
+    <string name="alerts_empty">אין עדיין התראות. פתחו את הדף של ציפור והקישו על \"הוספה להתראות שלי\". ציפורים שקיבלתם עליהן התראה נוספות לבד.</string>
+    <string name="directions">ניווט</string>
+    <string name="about_short">פרטים</string>
+    <string name="not_spotted">עוד לא נצפתה</string>
+    <string name="spotted">נצפתה כאן</string>
+    <string name="last_spotted">נצפתה לאחרונה %1$s</string>
+    <string name="metres_away">במרחק %1$d מ׳</string>
+    <string name="km_away">במרחק %1$.1f ק״מ</string>
+    <string name="add_alert">הוספה להתראות שלי</string>
+    <string name="in_alerts">בהתראות שלי ✓</string>
+    <string name="share">שיתוף</string>
+    <string name="share_text">תראו איזו ציפור: %1$s (%2$s). נמצאה עם BirdNear.</string>
+    <plurals name="sighting_count">
+        <item quantity="one">תצפית אחת</item>
+        <item quantity="two">%1$d תצפיות</item>
+        <item quantity="other">%1$d תצפיות</item>
+    </plurals>
 </resources>

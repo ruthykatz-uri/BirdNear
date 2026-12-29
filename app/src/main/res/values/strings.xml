@@ -208,4 +208,24 @@
     <string name="delete_account_question">This deletes your account and everything you shared. Sightings saved on this phone stay. It cannot be undone.</string>
     <string name="account_deleted">Your account was deleted.</string>
     <string name="account_not_deleted">The account was not deleted. Check the internet connection and try again.</string>
+
+    <!-- My alerts on the map, and sharing -->
+    <string name="filter_alerts">My alerts</string>
+    <string name="my_location">Show where I am</string>
+    <string name="alerts_empty">No alerts yet. Open a bird’s page and tap “Add to my alerts”. Birds you’re alerted about are added by themselves.</string>
+    <string name="directions">Directions</string>
+    <string name="about_short">About</string>
+    <string name="not_spotted">Not spotted yet</string>
+    <string name="spotted">Spotted here</string>
+    <string name="last_spotted">Last spotted %1$s</string>
+    <string name="metres_away">%1$d m away</string>
+    <string name="km_away">%1$.1f km away</string>
+    <string name="add_alert">Add to my alerts</string>
+    <string name="in_alerts">In my alerts ✓</string>
+    <string name="share">Share</string>
+    <string name="share_text">Look which bird: %1$s (%2$s). Found with BirdNear.</string>
+    <plurals name="sighting_count">
+        <item quantity="one">%1$d sighting</item>
+        <item quantity="other">%1$d sightings</item>
+    </plurals>
 </resources>

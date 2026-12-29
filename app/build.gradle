@@ -26,7 +26,7 @@ android {
     defaultConfig {
         // The app's permanent ID on Google Play. Replace "yourname" before you make the Google Maps
         // key or upload to Google Play: the key is tied to it, and it can never change afterwards.
-        applicationId = 'com.yourname.birdnear'
+        applicationId = 'com.ruthykatz.birdnear'
         minSdk = 26      // Android 8.0
         targetSdk = 36   // Android 16, the level Google Play asks for since August 31, 2026
         versionCode = 5
@@ -105,6 +105,8 @@ dependencies {
     implementation libs.camera.camera2
     implementation libs.camera.lifecycle
     implementation libs.camera.view
+    // The compiler needs this to read the annotations of the core library.
+    implementation libs.concurrent.futures
     implementation libs.core
     implementation libs.credentials
     implementation libs.credentials.play.services

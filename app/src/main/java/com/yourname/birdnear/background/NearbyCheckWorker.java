@@ -13,15 +13,22 @@ import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.AlertBirds;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.remote.Account;
 import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.data.remote.OnlineFunctions;
 import com.yourname.birdnear.data.remote.SharedSighting;
 import com.yourname.birdnear.data.remote.SharedSightings;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
@@ -73,23 +80,48 @@ public class NearbyCheckWorker extends Worker {
                         && !preferences.getBlockedUsers().contains(sighting.userId)
                         && System.currentTimeMillis() - sighting.timestamp < DAY) {
                     reports.add(new NearbyBirds.Report(sighting.speciesCode,
-                            sighting.name(language), sighting.lat, sighting.lng));
+                            sighting.name(language), sighting.lat, sighting.lng,
+                            sighting.timestamp));
                 }
             }
             for (OnlineFunctions.EbirdSighting sighting
                     : OnlineFunctions.ebirdNearby(place[0], place[1], radius, language)) {
                 reports.add(new NearbyBirds.Report(sighting.speciesCode, sighting.name,
-                        sighting.lat, sighting.lng));
+                        sighting.lat, sighting.lng, ebirdTime(sighting.observedAt)));
             }
         } catch (ExecutionException e) {
             Log.w("NearbyCheckWorker", "Could not read every source", e);
         } catch (InterruptedException e) {
             return Result.retry();
         }
-        for (NearbyBirds.Report report : NearbyBirds.pick(reports, place[0], place[1], radius)) {
+        // Birds already in "My alerts" get their newest place, however far it is.
+        for (NearbyBirds.Report report : reports) {
+            AlertBirds.spotted(context, report.speciesCode, report.lat, report.lng, report.seenAt);
+        }
+        Set<String> wanted = new HashSet<>(
+                AppDatabase.getInstance(context).alertBirdDao().codes());
+        for (NearbyBirds.Report report
+                : NearbyBirds.pick(reports, place[0], place[1], radius, wanted)) {
+            AlertBirds.record(context, report.speciesCode, report.name, report.lat, report.lng,
+                    report.seenAt);
             Alerts.birdNearby(context, report.speciesCode, report.name,
                     context.getString(R.string.alert_text, radius));
         }
         return Result.success();
+    }
+
+    /** eBird writes times as "2026-12-29 14:05", or only the date. 0 if neither can be read. */
+    static long ebirdTime(String text) {
+        if (text == null) {
+            return 0;
+        }
+        for (String pattern : new String[] {"yyyy-MM-dd HH:mm", "yyyy-MM-dd"}) {
+            try {
+                return new SimpleDateFormat(pattern, Locale.US).parse(text).getTime();
+            } catch (ParseException e) {
+                // Try the shorter form.
+            }
+        }
+        return 0;
     }
 }

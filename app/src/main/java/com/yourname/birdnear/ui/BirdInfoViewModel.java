@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.yourname.birdnear.data.AlertBirds;
 import com.yourname.birdnear.data.SpeciesRepository;
 import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SpeciesEntity;
@@ -43,6 +44,21 @@ public class BirdInfoViewModel extends AndroidViewModel {
 
     LiveData<Integer> getSightingCount(String speciesCode) {
         return AppDatabase.getInstance(getApplication()).sightingDao().watchCount(speciesCode);
+    }
+
+    LiveData<Boolean> isInAlerts(String speciesCode) {
+        return AppDatabase.getInstance(getApplication()).alertBirdDao().watchContains(speciesCode);
+    }
+
+    /** Adds the bird to "My alerts", or takes it out. */
+    void setInAlerts(SpeciesEntity bird, boolean on) {
+        thread.execute(() -> {
+            if (on) {
+                AlertBirds.record(getApplication(), bird.speciesCode, bird.nameEn, null, null, 0);
+            } else {
+                AppDatabase.getInstance(getApplication()).alertBirdDao().remove(bird.speciesCode);
+            }
+        });
     }
 
     /** Starts loading. Calling it again, for example after turning the phone, does nothing. */

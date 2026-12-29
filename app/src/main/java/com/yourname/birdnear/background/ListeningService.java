@@ -24,6 +24,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.AlertBirds;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.SightingRepository;
 import com.yourname.birdnear.ml.AudioClassifier;
@@ -201,6 +202,9 @@ public class ListeningService extends Service {
         }
         repository.saveHeardBird(guess, now, location);
         String code = guess.species().speciesCode;
+        // This is an alert too, so the bird and its place show up in "My alerts".
+        AlertBirds.record(this, code, guess.species().nameEn,
+                place == null ? null : place[0], place == null ? null : place[1], now);
         Alerts.show(this, Alerts.NEARBY_CHANNEL, code.hashCode(),
                 getString(R.string.heard_title, guess.species().getName(
                         getString(R.string.language_code))),

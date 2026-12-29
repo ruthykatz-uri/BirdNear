@@ -32,6 +32,8 @@ public final class OnlineFunctions {
         public String scientificName;
         public String name;
         public String place;
+        /** As eBird writes it, such as "2026-12-29 14:05". */
+        public String observedAt;
         public double lat;
         public double lng;
     }
@@ -70,6 +72,7 @@ public final class OnlineFunctions {
             sighting.scientificName = (String) found.get("scientificName");
             sighting.name = (String) found.get("nameEn");
             sighting.place = (String) found.get("place");
+            sighting.observedAt = (String) found.get("observedAt");
             sighting.lat = ((Number) found.get("lat")).doubleValue();
             sighting.lng = ((Number) found.get("lng")).doubleValue();
             sightings.add(sighting);

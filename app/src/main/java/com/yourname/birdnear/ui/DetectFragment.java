@@ -1,6 +1,10 @@
 package com.yourname.birdnear.ui;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -8,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateUtils;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -22,12 +27,18 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.background.ListeningService;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.databinding.FragmentDetectBinding;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * The first tab, with the Listen button. The Camera button arrives in week 3.
@@ -54,6 +65,8 @@ public class DetectFragment extends Fragment {
 
     private final ActivityResultLauncher<String> notificationQuestion = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), allowed -> { });
+
+    private final List<Animator> pulses = new ArrayList<>();
 
     public DetectFragment() {
         super(R.layout.fragment_detect);
@@ -103,6 +116,7 @@ public class DetectFragment extends Fragment {
         // Invisible, unlike gone, keeps the space, so the button does not jump.
         binding.soundWave.setVisibility(listening ? View.VISIBLE : View.INVISIBLE);
         binding.getRoot().setKeepScreenOn(listening);
+        pulse(listening, binding.ringOne, binding.ringTwo);
         if (!listening) {
             binding.soundWave.clear();
         }
@@ -110,6 +124,8 @@ public class DetectFragment extends Fragment {
         switch (state) {
             case FOUND -> {
                 viewModel.resultWasShown();
+                // A short buzz, so a user who is looking at the bird knows there is an answer.
+                binding.listenButton.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 NavHostFragment.findNavController(this).navigate(R.id.result);
             }
             case NOTHING_FOUND -> {
@@ -121,6 +137,30 @@ public class DetectFragment extends Fragment {
                 message(R.string.listening_failed).show();
             }
             default -> { }
+        }
+    }
+
+    /** Starts or stops the two rings around the button. */
+    private void pulse(boolean on, View... rings) {
+        for (Animator animator : pulses) {
+            animator.cancel();
+        }
+        pulses.clear();
+        for (int i = 0; i < rings.length; i++) {
+            rings[i].setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+            if (!on) {
+                continue;
+            }
+            rings[i].setAlpha(0f);
+            ObjectAnimator ring = ObjectAnimator.ofPropertyValuesHolder(rings[i],
+                    PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.25f),
+                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.25f),
+                    PropertyValuesHolder.ofFloat(View.ALPHA, 0.35f, 0f));
+            ring.setDuration(1800);
+            ring.setStartDelay(i * 900L);
+            ring.setRepeatCount(ValueAnimator.INFINITE);
+            ring.start();
+            pulses.add(ring);
         }
     }
 
@@ -136,6 +176,21 @@ public class DetectFragment extends Fragment {
                     TextView title = (TextView) inflater.inflate(R.layout.item_heading, list, false);
                     title.setText(R.string.recent);
                     list.addView(title);
+                    Set<String> species = new HashSet<>();
+                    for (SightingWithSpecies item : sightings) {
+                        species.add(item.sighting.speciesCode);
+                    }
+                    TextView totals = (TextView) inflater.inflate(R.layout.item_recent, list, false);
+                    totals.setText(getString(R.string.recent_line,
+                            getResources().getQuantityString(R.plurals.species_count,
+                                    species.size(), species.size()),
+                            getResources().getQuantityString(R.plurals.sighting_count,
+                                    sightings.size(), sightings.size())));
+                    totals.setTextColor(MaterialColors.getColor(list,
+                            com.google.android.material.R.attr.colorOnSurfaceVariant));
+                    totals.setClickable(false);
+                    totals.setBackground(null);
+                    list.addView(totals);
                     for (SightingWithSpecies item : sightings.subList(0,
                             Math.min(3, sightings.size()))) {
                         TextView line =
@@ -200,6 +255,10 @@ public class DetectFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        for (Animator animator : pulses) {
+            animator.cancel();
+        }
+        pulses.clear();
         hideMicrophoneMessage();
     }
 

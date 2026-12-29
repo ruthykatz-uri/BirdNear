@@ -17,8 +17,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
  */
 @Database(
         // Room writes the code that adds the new columns by itself, so no saved data is lost.
-        autoMigrations = @AutoMigration(from = 1, to = 2),
-        entities = {SightingEntity.class, SpeciesEntity.class}, version = 2)
+        autoMigrations = {@AutoMigration(from = 1, to = 2), @AutoMigration(from = 2, to = 3)},
+        entities = {SightingEntity.class, SpeciesEntity.class, AlertBird.class}, version = 3)
 public abstract class AppDatabase extends RoomDatabase {
 
     /** "static" means there is one copy for the whole app, not one per object. */
@@ -27,6 +27,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract SightingDao sightingDao();
 
     public abstract SpeciesDao speciesDao();
+
+    public abstract AlertBirdDao alertBirdDao();
 
     /**
      * Returns the database, opening it on the first call. Everyone shares the same object, because

@@ -1,5 +1,6 @@
 package com.yourname.birdnear.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -44,6 +45,17 @@ public class BirdInfoFragment extends Fragment {
             binding.yourSightings.setText(getResources()
                     .getQuantityString(R.plurals.your_sightings, count, count));
         });
+        viewModel.isInAlerts(code).observe(getViewLifecycleOwner(), on -> {
+            binding.alertButton.setText(on ? R.string.in_alerts : R.string.add_alert);
+            binding.alertButton.setTag(on);
+        });
+        binding.alertButton.setOnClickListener(button -> {
+            BirdInfoViewModel.Page page = viewModel.getPage().getValue();
+            if (page != null && page.bird() != null) {
+                viewModel.setInAlerts(page.bird(), !Boolean.TRUE.equals(button.getTag()));
+            }
+        });
+        binding.shareButton.setOnClickListener(button -> share(viewModel.getPage().getValue()));
         viewModel.load(code);
     }
 
@@ -54,6 +66,7 @@ public class BirdInfoFragment extends Fragment {
             binding.description.setText(R.string.no_text);
             return;
         }
+        binding.alertButton.setVisibility(View.VISIBLE);
         boolean hebrew = getString(R.string.language_code).equals("he");
         String name = bird.getName(getString(R.string.language_code));
         binding.birdName.setText(name);
@@ -89,6 +102,18 @@ public class BirdInfoFragment extends Fragment {
             binding.soundCredit.setText(getString(R.string.sound_by, bird.soundCredit));
         }
         binding.textCredit.setVisibility(text != null ? View.VISIBLE : View.GONE);
+    }
+
+    /** Sends the bird's names to any app the user picks. */
+    private void share(@Nullable BirdInfoViewModel.Page page) {
+        if (page == null || page.bird() == null) {
+            return;
+        }
+        SpeciesEntity bird = page.bird();
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(
+                Intent.EXTRA_TEXT, getString(R.string.share_text,
+                        bird.getName(getString(R.string.language_code)), bird.scientificName));
+        startActivity(Intent.createChooser(send, null));
     }
 
     @Override

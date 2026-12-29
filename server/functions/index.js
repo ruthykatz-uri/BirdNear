@@ -46,6 +46,8 @@ exports.onSightingCreated = onDocumentCreated('sightings/{sightingId}', async (e
       speciesCode: sighting.speciesCode,
       nameEn: sighting.nameEn || sighting.scientificName,
       nameHe: sighting.nameHe || '',
+      lat: String(sighting.lat),
+      lng: String(sighting.lng),
     },
     android: { priority: 'high' },
   }).catch((error) => logger.warn('Could not alert a user', error.code))));

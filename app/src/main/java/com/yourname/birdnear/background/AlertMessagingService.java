@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.AlertBirds;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.remote.UserProfile;
 
@@ -26,8 +27,19 @@ public class AlertMessagingService extends FirebaseMessagingService {
         if (getString(R.string.language_code).equals("he") && hebrew != null && !hebrew.isEmpty()) {
             name = hebrew;
         }
+        AlertBirds.record(this, code, name, number(data.get("lat")), number(data.get("lng")),
+                System.currentTimeMillis());
         Alerts.birdNearby(this, code, name,
                 getString(R.string.alert_text, preferences.getAlertRadiusKm()));
+    }
+
+    /** The place of the report. An older server does not send it. */
+    private static Double number(String text) {
+        try {
+            return text == null ? null : Double.valueOf(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** Google sometimes gives the phone a new address for push messages. */
