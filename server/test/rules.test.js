@@ -39,10 +39,16 @@ test.before(async () => {
 test.after(() => env.cleanup());
 test.beforeEach(() => env.clearDatabase());
 
-test('only a real account may post', async () => {
+test('everybody may post, but only a real account with a name', async () => {
   await assertSucceeds(account('a').database().ref('sightings/s1').set(post('a')));
-  await assertFails(anonymous('b').database().ref('sightings/s2')
-    .set(post('b', { audioUrl: null })));
+  const guest = anonymous('b').database();
+  await assertFails(guest.ref('sightings/s2').set(post('b', { audioUrl: null })));
+  await assertFails(guest.ref('sightings/s2').set(post('a', { audioUrl: null, userName: null })));
+  await assertSucceeds(guest.ref('sightings/s2')
+    .set(post('b', { audioUrl: null, userName: null })));
+  await assertFails(guest.ref('sightings/s1').remove());
+  await assertSucceeds(guest.ref('sightings').orderByChild('userId').equalTo('b').once('value'));
+  await assertSucceeds(guest.ref('sightings/s2').remove());
   await assertFails(env.unauthenticatedContext().database().ref('sightings/s3')
     .set(post('b', { audioUrl: null })));
 });

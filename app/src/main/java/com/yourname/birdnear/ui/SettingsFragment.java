@@ -1,6 +1,7 @@
 package com.yourname.birdnear.ui;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -23,6 +24,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.background.NearbyCheckWorker;
+import com.yourname.birdnear.background.ShareWorker;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.remote.Account;
 import com.yourname.birdnear.data.remote.Cloud;
@@ -56,7 +58,11 @@ public class SettingsFragment extends Fragment {
         binding.share.setChecked(preferences.isSharing());
         binding.share.setOnCheckedChangeListener((button, on) -> {
             if (on && !preferences.isSharing()) {
-                agreeToRules();
+                ShareNotice.show(requireActivity(), () -> {
+                    if (binding != null) {
+                        binding.share.setChecked(preferences.isSharing());
+                    }
+                });
             } else {
                 preferences.setSharing(on);
             }
@@ -137,22 +143,6 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    /** Sharing starts only after the user read the rules and agreed to them. */
-    private void agreeToRules() {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.rules_title)
-                .setMessage(R.string.rules_text)
-                .setPositiveButton(R.string.rules_agree, (dialog, which) ->
-                        preferences.setSharing(true))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setOnDismissListener(dialog -> {
-                    if (binding != null) {
-                        binding.share.setChecked(preferences.isSharing());
-                    }
-                })
-                .show();
-    }
-
     private void confirmDeletion() {
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.delete_account)
@@ -225,18 +215,16 @@ public class SettingsFragment extends Fragment {
                         ? Account.name() : user.getEmail())
                 : getString(R.string.signed_out));
         binding.signInButton.setText(signedIn ? R.string.sign_out : R.string.sign_in);
-        binding.share.setEnabled(signedIn);
-        binding.deleteAccountButton.setVisibility(signedIn ? View.VISIBLE : View.GONE);
     }
 
     private void signInOrOut() {
         binding.signInButton.setEnabled(false);
         if (Account.isSignedInWithGoogle()) {
-            preferences.setSharing(false);
-            binding.share.setChecked(false);
             Account.signOut().addOnCompleteListener(task -> signInFinished(null));
         } else {
-            Account.signInWithGoogle(requireActivity(), this::signInFinished);
+            Context app = requireContext().getApplicationContext();
+            Account.signInWithGoogle(requireActivity(),
+                    ids -> ids.forEach(id -> ShareWorker.share(app, id)), this::signInFinished);
         }
     }
 

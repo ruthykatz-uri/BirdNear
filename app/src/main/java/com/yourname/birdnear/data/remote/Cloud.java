@@ -72,5 +72,6 @@ public final class Cloud {
         // Keeps the last list for when there is no internet, and changes until there is.
         database.setPersistenceEnabled(true);
         started = true;
+        new Thread(SharedSightings::birds).start();
     }
 }

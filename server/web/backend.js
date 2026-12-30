@@ -74,17 +74,40 @@ export function currentUser() {
   return { uid: user.uid, name, email: user.email, anonymous: user.isAnonymous };
 }
 
-// Safari allows the sign-in window only straight from a tap: do not add an "await" before these.
-export function signIn() {
+/** @returns the ids of the deleted posts */
+async function deleteAllOf(uid) {
+  const posts = await r.get(
+    r.query(r.ref(db, 'sightings'), r.orderByChild('userId'), r.equalTo(uid)));
+  const ids = Object.keys(posts.val() ?? {});
+  await Promise.all(ids.map((id) => r.remove(sightingAt(id))));
+  await r.remove(r.ref(db, `users/${uid}`));
+  return ids;
+}
+
+/**
+ * Safari allows the sign-in window only straight from a tap: do not add an "await" before these.
+ *
+ * "Linking" keeps the anonymous user's id. If this Google account has an id of its own, we sign in to
+ * that one. Nobody could ever delete the posts of the anonymous user again, so they are taken back
+ * first, and shared again by the new user.
+ *
+ * @param takenBack gets the ids of those posts
+ */
+export function signIn(takenBack) {
   const google = new a.GoogleAuthProvider();
   const current = auth.currentUser;
-  // "Linking" keeps the anonymous user's id. A Google account with an id of its own signs in to that.
-  return (current?.isAnonymous ? a.linkWithPopup(current, google).catch((error) => {
-    const credential = a.GoogleAuthProvider.credentialFromError(error);
+  return (current?.isAnonymous ? a.linkWithPopup(current, google).catch(async (error) => {
+    const credential = error.code === 'auth/credential-already-in-use'
+      && a.GoogleAuthProvider.credentialFromError(error);
     if (!credential) {
       throw error;
     }
-    return a.signInWithCredential(auth, credential);
+    const ids = await deleteAllOf(current.uid);
+    try {
+      await a.signInWithCredential(auth, credential);
+    } finally {
+      takenBack(ids);
+    }
   }) : a.signInWithPopup(auth, google)).then(() => auth.currentUser.getIdToken(true));
 }
 
@@ -98,12 +121,15 @@ export function deleteAccount(hasFunctions) {
   if (hasFunctions) {
     return call('deleteAccount').then(signOut);
   }
+  if (user.isAnonymous) {
+    // Firebase may refuse to delete an old anonymous user. It is empty by now, and nobody can use it
+    // any more.
+    return deleteAllOf(user.uid).then(() => a.deleteUser(user)
+      .catch(() => a.signOut(auth)));
+  }
   // Firebase wants a fresh sign-in first, so Google's window opens.
   return a.reauthenticateWithPopup(user, new a.GoogleAuthProvider()).then(async () => {
-    const posts = await r.get(
-      r.query(r.ref(db, 'sightings'), r.orderByChild('userId'), r.equalTo(user.uid)));
-    await Promise.all(Object.keys(posts.val() ?? {}).map((id) => r.remove(sightingAt(id))));
-    await r.remove(r.ref(db, `users/${user.uid}`));
+    await deleteAllOf(user.uid);
     // Last, so that if something above fails the user can try again.
     await a.deleteUser(user);
   });

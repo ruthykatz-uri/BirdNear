@@ -19,17 +19,19 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.UserInfo;
 import com.google.firebase.functions.FirebaseFunctions;
 import com.yourname.birdnear.BuildConfig;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Who is using the app. Everybody starts as an anonymous user, which needs nothing from them. To post
- * sightings they sign in with Google.
+ * Who is using the app. Everybody starts as an anonymous user, which needs nothing from them, and may
+ * share sightings. Signing in with Google adds their name, and lets them report posts.
  */
 public final class Account {
 
@@ -64,9 +66,15 @@ public final class Account {
         return signingIn;
     }
 
-    /** Opens Google's sign-in sheet. {@code done} gets null on success, or what went wrong. */
-    public static void signInWithGoogle(Activity activity, Consumer<Exception> done) {
-        askGoogle(activity, token -> finish(token, done), done);
+    /**
+     * Opens Google's sign-in sheet.
+     *
+     * @param takenBack gets the ids of posts that have to be shared again, see {@link #finish}
+     * @param done      gets null on success, or what went wrong
+     */
+    public static void signInWithGoogle(Activity activity, Consumer<List<String>> takenBack,
+            Consumer<Exception> done) {
+        askGoogle(activity, token -> finish(token, takenBack, done), done);
     }
 
     /** Lets the user choose a Google account, and hands over Google's proof of who they are. */
@@ -105,16 +113,23 @@ public final class Account {
                 });
     }
 
-    private static void finish(String token, Consumer<Exception> done) {
+    /**
+     * "Linking" keeps the anonymous user's id, so nothing they did is lost. If this Google account
+     * already has an id of its own, we sign in to that one. Nobody could ever delete the posts of the
+     * anonymous user again, so they are taken back first, and shared again by the new user.
+     */
+    private static void finish(String token, Consumer<List<String>> takenBack,
+            Consumer<Exception> done) {
         FirebaseAuth auth = FirebaseAuth.getInstance();
         com.google.firebase.auth.AuthCredential google = GoogleAuthProvider.getCredential(token, null);
         FirebaseUser current = auth.getCurrentUser();
-        // "Linking" keeps the anonymous user's id, so nothing they did is lost. If this Google
-        // account already has an id of its own, sign in to that one.
         Task<AuthResult> task = current == null ? auth.signInWithCredential(google)
-                : current.linkWithCredential(google)
-                        .continueWithTask(link -> link.isSuccessful() ? link
-                                : auth.signInWithCredential(google));
+                : current.linkWithCredential(google).continueWithTask(link ->
+                        !(link.getException() instanceof FirebaseAuthUserCollisionException) ? link
+                                : SharedSightings.deleteAllOf(current.getUid()).onSuccessTask(ids ->
+                                        auth.signInWithCredential(google)
+                                                .addOnCompleteListener(
+                                                        result -> takenBack.accept(ids))));
         task.addOnSuccessListener(result -> result.getUser().getIdToken(true)
                         .addOnCompleteListener(refreshed -> done.accept(null)))
                 .addOnFailureListener(done::accept);
@@ -136,13 +151,13 @@ public final class Account {
                 name = info.getDisplayName();
             }
         }
-        return name;
+        return name == null || name.isEmpty() ? null : name; // An anonymous user's name is empty.
     }
 
     /**
-     * Deletes the account and everything it shared, then continues as an anonymous user. Firebase
-     * wants a fresh sign-in first, so Google's sheet opens. If the user closes it, or chooses another
-     * account, nothing is deleted.
+     * Deletes the account and everything it shared, then continues as a new anonymous user. For a
+     * Google account Firebase wants a fresh sign-in first, so Google's sheet opens. If the user closes
+     * it, or chooses another account, nothing is deleted.
      *
      * @param done gets null on success, or what went wrong
      */
@@ -155,6 +170,13 @@ public final class Account {
         if (Cloud.hasFunctions()) {
             report(FirebaseFunctions.getInstance().getHttpsCallable("deleteAccount").call()
                     .onSuccessTask(answer -> signOut()), done);
+            return;
+        }
+        if (user.isAnonymous()) {
+            report(SharedSightings.deleteAllOf(user.getUid())
+                    // Firebase may refuse to delete an old anonymous user. It is empty by now, and
+                    // nobody can use it any more.
+                    .onSuccessTask(deleted -> user.delete().continueWithTask(any -> signOut())), done);
             return;
         }
         askGoogle(activity, token -> report(

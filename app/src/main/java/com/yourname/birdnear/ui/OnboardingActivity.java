@@ -75,27 +75,34 @@ public class OnboardingActivity extends AppCompatActivity {
         OnboardingPage page = pages.get(position);
         binding.progress.setProgressCompat(position + 1, true);
         binding.mainButton.setText(page.button());
-        binding.secondButton.setText(page.asksPermission() ? R.string.not_now : R.string.skip);
+        binding.secondButton.setText(page.asksPermission() || page.isAboutSharing()
+                ? R.string.not_now : R.string.skip);
         goBackOnePage.setEnabled(position > 0);
     }
 
-    /** "Next" on a slide, "Allow" on a permission page. */
+    /** "Next" on a slide, "I agree" on the page about sharing, "Allow" on a permission page. */
     private void onMainButton() {
         OnboardingPage page = currentPage();
         if (page.asksPermission()) {
             permissionQuestion.launch(page.permissions());
         } else {
+            if (page.isAboutSharing()) {
+                new AppPreferences(this).setSharing(true);
+            }
             goForward();
         }
     }
 
-    /** "Skip" on a slide jumps to the permissions. "Not now" on a permission page goes on. */
+    /** "Skip" on a slide jumps to the first page that asks something. "Not now" goes on. */
     private void onSecondButton() {
         if (currentPage().asksPermission()) {
             goForward();
+        } else if (currentPage().isAboutSharing()) {
+            new AppPreferences(this).setSharing(false);
+            goForward();
         } else {
             int position = 0;
-            while (!pages.get(position).asksPermission()) {
+            while (!pages.get(position).isAboutSharing() && !pages.get(position).asksPermission()) {
                 position++;
             }
             // "false" means without sliding: a slide over several pages can miss on a slow phone.

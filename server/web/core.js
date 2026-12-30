@@ -66,6 +66,17 @@ export function filterShared(all, { reported, blocked, since = 0, near = null, r
     && matches(wanted, s.nameEn, s.nameHe, s.scientificName));
 }
 
+/**
+ * SharedSightings.useOwnNames: anybody can post, and could write anything as the name of a bird. So
+ * the names that the user sees come from the app's own list. Birds that are not in it are left out.
+ */
+export function useOwnNames(list, byCode) {
+  return list.filter((s) => byCode.has(s.speciesCode)).map((s) => {
+    const bird = byCode.get(s.speciesCode);
+    return { ...s, scientificName: bird.scientific, nameEn: bird.en, nameHe: bird.he };
+  });
+}
+
 /** SharedFilter.fromOthers: the Alerts tab. */
 export function fromOthers(all, myId, filter) {
   return filterShared(all, filter).filter((s) => !myId || s.userId !== myId);

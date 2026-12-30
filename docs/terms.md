@@ -10,7 +10,7 @@ BirdNear is free. It names birds with computer models that can be wrong. Do not 
 
 Share only birds you really saw or heard yourself. No pictures of people, and nothing rude, hurtful, sexual, violent or commercial. Do not record conversations.
 
-What you post is shown to everyone who uses BirdNear. Post only what is yours to share. You keep your rights in it, and you let BirdNear show it to other users until you delete it.
+Once you agree to sharing, every bird you save is posted by itself until you turn sharing off in the settings. What you post is shown to everyone who uses BirdNear. Post only what is yours to share. You keep your rights in it, and you let BirdNear show it to other users until you delete it.
 
 ## Birds and places
 
@@ -26,4 +26,4 @@ BirdNear comes as it is. It may change or stop. As far as the law allows, the de
 
 ## Contact
 
-[add your e-mail address here before publishing].
+Write to the developer e-mail address shown on BirdNear’s Google Play page, or use https://github.com/ruthykatz-uri/BirdNear/issues (public).

@@ -27,6 +27,7 @@ const PATHS = {
   camera: 'M9 4 7.200 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.200L15 4zm3 13a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z',
   bell: 'M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.100-1.600-5.600-4.500-6.300V4a1.500 1.500 0 0 0-3 0v.700C7.600 5.400 6 7.900 6 11v5l-2 2v1h16v-1z',
   play: 'M8 5v14l11-7z',
+  share: 'M18 16.080c-0.760 0-1.440 0.300-1.960 0.770L8.910 12.700c0.050-0.230 0.090-0.460 0.090-0.700s-0.040-0.470-0.090-0.700l7.050-4.110C16.500 7.690 17.210 8 18 8c1.660 0 3-1.340 3-3s-1.340-3-3-3-3 1.340-3 3c0 0.240 0.040 0.470 0.090 0.700L8.040 9.810C7.500 9.310 6.790 9 6 9c-1.660 0-3 1.340-3 3s1.340 3 3 3c0.790 0 1.500-0.310 2.040-0.810l7.120 4.160c-0.050 0.210-0.080 0.430-0.080 0.650 0 1.610 1.310 2.920 2.920 2.920s2.920-1.310 2.920-2.920-1.310-2.920-2.920-2.920z',
   info: 'M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z',
   delete: 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.500l-1-1h-5l-1 1H5v2h14z',
   back: 'M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z',
@@ -67,8 +68,12 @@ export function message(text, { action, label, forever = false } = {}) {
   }
 }
 
-/** A dialog or a panel from the bottom. @returns a function that closes it */
-export function dialog(content, { sheet = false, closed } = {}) {
+/**
+ * A dialog or a panel from the bottom.
+ * @param must true if only its own buttons close it
+ * @returns a function that closes it
+ */
+export function dialog(content, { sheet = false, must = false, closed } = {}) {
   const box = el('dialog', { class: sheet ? 'sheet' : '' }, content);
   box.addEventListener('close', () => {
     const bar = box.querySelector('#message');
@@ -79,9 +84,11 @@ export function dialog(content, { sheet = false, closed } = {}) {
     closed?.();
   });
   // A tap outside closes it.
-  box.addEventListener('click', (event) => event.target === box && box.close());
+  box.addEventListener('click', (event) => event.target === box && !must && box.close());
+  box.addEventListener('cancel', (event) => must && event.preventDefault());
   document.body.append(box);
   box.showModal();
+  box.scrollTop = 0; // A long text would open at its end, where the first button is.
   return () => box.close();
 }
 
@@ -147,4 +154,5 @@ export function watch(action) {
 }
 export const changed = () => watchers.forEach((action) => action());
 
+/** With Google. Everybody else has an anonymous account. */
 export const signedIn = () => Boolean(state.user && !state.user.anonymous);

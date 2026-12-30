@@ -3,6 +3,7 @@ package com.yourname.birdnear.ui;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.Manifest;
@@ -19,6 +20,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.remote.Cloud;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -32,7 +34,8 @@ import java.time.Duration;
 @RunWith(RobolectricTestRunner.class)
 public class OnboardingActivityTest {
 
-    private static final int MICROPHONE_PAGE = 3;
+    /** The page about sharing comes first, if this copy of the app has a server. */
+    private static final int FIRST_QUESTION = 3;
 
     private final Application app = ApplicationProvider.getApplicationContext();
 
@@ -49,12 +52,13 @@ public class OnboardingActivityTest {
         Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
 
         click(welcome, R.id.second_button); // Skip the slides
-        assertEquals(MICROPHONE_PAGE, page(welcome));
+        assertEquals(FIRST_QUESTION, page(welcome));
         while (!welcome.isFinishing()) {
             click(welcome, R.id.second_button); // Not now
         }
 
         assertTrue(new AppPreferences(app).isOnboardingDone());
+        assertFalse(new AppPreferences(app).isSharing());
         assertEquals(MainActivity.class.getName(), nextScreen(welcome));
     }
 
@@ -67,18 +71,34 @@ public class OnboardingActivityTest {
         click(welcome, R.id.second_button);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10));
 
-        assertEquals(MICROPHONE_PAGE, pageOnScreen(welcome));
+        assertEquals(FIRST_QUESTION, pageOnScreen(welcome));
+    }
+
+    @Test
+    public void birdsAreSharedOnlyAfterAgreeing() {
+        Cloud.start(app);
+        assumeTrue(Cloud.isConfigured());
+        Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
+        click(welcome, R.id.second_button);
+        TextView button = welcome.findViewById(R.id.main_button);
+        assertEquals(app.getString(R.string.rules_agree), button.getText().toString());
+        assertFalse(new AppPreferences(app).isSharing());
+
+        click(welcome, R.id.main_button);
+
+        assertTrue(new AppPreferences(app).isSharing());
+        assertEquals(FIRST_QUESTION + 1, page(welcome));
     }
 
     @Test
     public void allowingGoesToTheNextPage() {
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
         Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
-        click(welcome, R.id.second_button);
+        int microphone = skipToMicrophone(welcome);
 
         click(welcome, R.id.main_button);
 
-        assertEquals(MICROPHONE_PAGE + 1, page(welcome));
+        assertEquals(microphone + 1, page(welcome));
         assertFalse(new AppPreferences(app).isOnboardingDone());
     }
 
@@ -90,7 +110,7 @@ public class OnboardingActivityTest {
                 Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.POST_NOTIFICATIONS);
         Activity welcome = Robolectric.buildActivity(OnboardingActivity.class).setup().get();
-        click(welcome, R.id.second_button);
+        skipToMicrophone(welcome);
 
         click(welcome, R.id.main_button); // Microphone
         assertFalse(new AppPreferences(app).areAlertsOn());
@@ -105,13 +125,22 @@ public class OnboardingActivityTest {
     public void turningThePhoneKeepsThePage() {
         ActivityController<OnboardingActivity> controller =
                 Robolectric.buildActivity(OnboardingActivity.class).setup();
-        click(controller.get(), R.id.second_button);
+        int microphone = skipToMicrophone(controller.get());
 
         controller.recreate();
 
-        assertEquals(MICROPHONE_PAGE, page(controller.get()));
+        assertEquals(microphone, page(controller.get()));
         TextView button = controller.get().findViewById(R.id.main_button);
         assertEquals(app.getString(R.string.microphone_button), button.getText().toString());
+    }
+
+    /** @return the number of the page about the microphone */
+    private static int skipToMicrophone(Activity welcome) {
+        click(welcome, R.id.second_button);
+        if (Cloud.isConfigured()) {
+            click(welcome, R.id.second_button); // Not sharing
+        }
+        return page(welcome);
     }
 
     private static void click(Activity activity, int viewId) {

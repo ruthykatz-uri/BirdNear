@@ -45,15 +45,4 @@ BirdNear מגלה אילו ציפורים נמצאות סביבך.
 
 **Terms of use:** `https://birdnear.firebaseapp.com/terms.html`
 
-**Data safety form** (check against docs/privacy.md before sending):
-
-- Approximate location: collected only with sharing or alerts; optional. Shared with other users when sharing is on.
-- Name and e-mail address: collected only when signing in with Google; the first name is shown with shared posts.
-- User IDs: an anonymous ID is created for reading shared sightings.
-- Device or other IDs: the notification address, only with alerts.
-- Audio and photos: not collected at the moment (sharing them is not switched on; "Ask online" is hidden).
-- Data is encrypted in transit. Users can delete their data. No ads, nothing sold.
-
-**Content rating:** answer that users can share content and their approximate location with others.
-
-**Target audience:** 13 and over.
+The answers for the Play Console forms are in [PLAY-CONSOLE.md](PLAY-CONSOLE.md).

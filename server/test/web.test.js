@@ -28,7 +28,23 @@ test('the rules accept what the iPhone web page posts', async () => {
   const bird = { code: 'lesred1', scientific: 'Avis test', en: 'Test bird', he: '' };
   await assertSucceeds(db.ref('sightings/no-place').set(
     web.buildSighting(bird, null, user, Date.now(), { confidence: 0.7, source: 'SOUND' })));
+  // Somebody who never signed in: no name.
+  const guest = env.authenticatedContext('g', { firebase: { sign_in_provider: 'anonymous' } })
+    .database();
+  await assertSucceeds(guest.ref('sightings/guest').set(
+    web.buildSighting(bird, place, { uid: 'g', name: null, anonymous: true }, Date.now())));
   await env.cleanup();
+});
+
+test('the iPhone page shows its own bird names, not what the author wrote', async () => {
+  const { useOwnNames } = await import(
+    pathToFileURL(path.join(__dirname, '..', 'web', 'core.js')));
+  const byCode = new Map([['hoopoe', { code: 'hoopoe', scientific: 'Upupa epops',
+    en: 'Eurasian Hoopoe', he: 'דוכיפת' }]]);
+  const post = { speciesCode: 'hoopoe', scientificName: 'x', nameEn: 'Something rude', userId: 'a' };
+  assert.deepStrictEqual(useOwnNames([post, { ...post, speciesCode: 'madeup' }], byCode),
+    [{ speciesCode: 'hoopoe', scientificName: 'Upupa epops', nameEn: 'Eurasian Hoopoe',
+      nameHe: 'דוכיפת', userId: 'a' }]);
 });
 
 test('the Alerts tab of the iPhone page shows what others shared', async () => {

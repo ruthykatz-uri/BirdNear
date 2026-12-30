@@ -7,6 +7,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.remote.Cloud;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,12 @@ record OnboardingPage(
         return permissions.length > 0;
     }
 
-    /** All the pages in order: three slides, then one page for each permission. */
+    /** Its button is "I agree". From then on every saved bird is shared by itself. */
+    boolean isAboutSharing() {
+        return title == R.string.share_notice_title;
+    }
+
+    /** All the pages in order: three slides, sharing, then one page for each permission. */
     static List<OnboardingPage> createAll() {
         List<OnboardingPage> pages = new ArrayList<>();
         pages.add(new OnboardingPage(R.drawable.welcome_bird,
@@ -37,6 +43,11 @@ record OnboardingPage(
                 R.string.welcome_photo_title, R.string.welcome_photo_text, R.string.next));
         pages.add(new OnboardingPage(R.drawable.ic_map,
                 R.string.welcome_map_title, R.string.welcome_map_text, R.string.next));
+        // Without a server there is nobody to share with.
+        if (Cloud.isConfigured()) {
+            pages.add(new OnboardingPage(R.drawable.ic_share,
+                    R.string.share_notice_title, R.string.share_notice_text, R.string.rules_agree));
+        }
 
         pages.add(new OnboardingPage(R.drawable.ic_mic,
                 R.string.microphone_title, R.string.microphone_text, R.string.microphone_button,

@@ -14,6 +14,15 @@ import org.robolectric.RobolectricTestRunner;
 @RunWith(RobolectricTestRunner.class)
 public class ShareWorkerTest {
 
+    /** The server refuses a post with a name from somebody who never signed in, also an empty one. */
+    @Test
+    public void onlyTheFirstNameIsSharedAndAnEmptyOneIsNone() {
+        assertEquals("Dana", ShareWorker.shorten("Dana Levi"));
+        assertNull(ShareWorker.shorten(null));
+        assertNull(ShareWorker.shorten(""));
+        assertNull(ShareWorker.shorten("  "));
+    }
+
     @Test
     public void thePlaceOfAPostIsRoundedToAKilometre() {
         SharedSighting post = ShareWorker.toPost(sighting("hoopoe"), null);

@@ -15,6 +15,7 @@ import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.data.remote.Account;
+import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.data.remote.SharedSightings;
 import com.yourname.birdnear.ml.Guess;
 
@@ -40,7 +41,7 @@ public class SightingRepository {
         this(AppDatabase.getInstance(context), new SoundClips(context), new PhotoFiles(context));
         Context app = context.getApplicationContext();
         afterSave = sightingId -> {
-            if (new AppPreferences(app).isSharing() && Account.isSignedInWithGoogle()) {
+            if (new AppPreferences(app).isSharing() && Cloud.isConfigured()) {
                 ShareWorker.share(app, sightingId);
             }
         };
@@ -83,7 +84,7 @@ public class SightingRepository {
             database.sightingDao().delete(sighting.id);
             soundClips.get(sighting.id).delete();
             photoFiles.get(sighting.id).delete();
-            if (sighting.isPublic && Account.isSignedInWithGoogle()) {
+            if (sighting.isPublic && Account.user() != null) {
                 SharedSightings.delete(sighting.id);
             }
         });

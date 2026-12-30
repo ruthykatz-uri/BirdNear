@@ -2,6 +2,7 @@ package com.yourname.birdnear.ui;
 
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.ImageView;
 import android.view.ViewGroup;
 
@@ -54,6 +55,9 @@ class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.PageHolde
         icon.setImageResource(page.icon());
         holder.binding.title.setText(page.title());
         holder.binding.text.setText(page.text());
+        holder.binding.rulesButton.setVisibility(page.isAboutSharing() ? View.VISIBLE : View.GONE);
+        holder.binding.rulesButton.setOnClickListener(button ->
+                ShareNotice.showRules(button.getContext(), () -> { }));
     }
 
     static class PageHolder extends RecyclerView.ViewHolder {

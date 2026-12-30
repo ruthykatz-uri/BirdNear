@@ -9,9 +9,9 @@
       ".indexOn": ["shownAt", "userId"],
       "$id": {
         ".read": "auth != null && (data.child('hidden').val() != true || data.child('userId').val() == auth.uid)",
-        // Posting needs a real account, not the anonymous one the app starts with. Nobody edits a
-        // post, and only its owner removes it.
-        ".write": "auth != null && ((!data.exists() && newData.exists() && auth.token.firebase.sign_in_provider != 'anonymous' && newData.child('userId').val() == auth.uid && newData.child('reportCount').val() == 0 && newData.child('hidden').val() == false && newData.child('shownAt').val() == newData.child('timestamp').val()) || (data.exists() && !newData.exists() && data.child('userId').val() == auth.uid))",
+        // Everybody may post, also with the anonymous account the app starts with, but then without a
+        // name. Nobody edits a post, and only its owner removes it.
+        ".write": "auth != null && ((!data.exists() && newData.exists() && (auth.token.firebase.sign_in_provider != 'anonymous' || !newData.hasChild('userName')) && newData.child('userId').val() == auth.uid && newData.child('reportCount').val() == 0 && newData.child('hidden').val() == false && newData.child('shownAt').val() == newData.child('timestamp').val()) || (data.exists() && !newData.exists() && data.child('userId').val() == auth.uid))",
         ".validate": "newData.hasChildren(['speciesCode', 'scientificName', 'confidence', 'source', 'timestamp', 'userId', 'reportCount', 'hidden']) && newData.hasChild('lat') == newData.hasChild('lng') && newData.hasChild('lat') == newData.hasChild('geohash')",
         "speciesCode": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{3,12}$/)" },
         "scientificName": { ".validate": "newData.isString() && newData.val().length <= 100" },

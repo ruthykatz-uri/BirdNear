@@ -25,11 +25,16 @@ export const prefs = {
 };
 for (const key of Object.keys(prefs)) {
   const fallback = prefs[key];
+  // A new name whenever the rules change, so that sharing stops until the user agrees again.
+  const name = key === 'share' ? 'share_terms' : key;
   Object.defineProperty(prefs, key, {
-    get: () => get(key, fallback),
-    set: (value) => set(key, value),
+    get: () => get(name, fallback),
+    set: (value) => set(name, value),
   });
 }
+
+/** True after "I agree" or "Not now". From then on only the switch in the settings changes it. */
+export const wasAskedToShare = () => localStorage.getItem('birdnear.share_terms') !== null;
 
 /** The last place only if it is from the last half hour. */
 export function freshPlace() {

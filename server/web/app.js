@@ -1,12 +1,14 @@
 // MainActivity: the five tabs, the top bar, and what runs while the app is open.
 import * as backend from './backend.js';
-import { prefs } from './store.js';
+import { prefs, wasAskedToShare } from './store.js';
+import { useOwnNames } from './core.js';
+import { loadSpecies } from './species.js';
 import { register, show, tab, go, back } from './router.js';
 import { detectScreen, cameraScreen, resultScreen } from './detect.js';
 import { mapScreen } from './map.js';
 import { alertsScreen, sightingsScreen, lifeListScreen } from './sightings.js';
 import { birdScreen } from './bird.js';
-import { settingsScreen, textScreen, welcome } from './settings.js';
+import { settingsScreen, shareNotice, textScreen, welcome } from './settings.js';
 import { checkNearby } from './alerts.js';
 import { sharePending } from './sharing.js';
 import { findPlace } from './place.js';
@@ -42,8 +44,8 @@ let stopWatching;
 function onUser(user) {
   state.user = user;
   stopWatching?.();
-  stopWatching = backend.watchNewest((list) => {
-    state.everyone = list;
+  stopWatching = backend.watchNewest(async (list) => {
+    state.everyone = useOwnNames(list, (await loadSpecies()).byCode);
     changed();
     checkNearby();
   }, (error) => console.warn(error));
@@ -62,6 +64,10 @@ async function connect() {
 
 async function start() {
   show();
+  // Whoever used the page before sharing was automatic did not see the welcome page about it.
+  if (!wasAskedToShare()) {
+    shareNotice(() => {});
+  }
   if (prefs.alerts) {
     findPlace().then(checkNearby);
   }

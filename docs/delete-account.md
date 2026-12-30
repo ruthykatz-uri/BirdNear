@@ -4,11 +4,13 @@ Last updated: 30 December 2026
 
 ## In the app
 
-Open BirdNear, tap the settings button, then “Delete my account” and confirm with your Google account. This removes your account, everything you shared and the place kept for alerts.
+Open BirdNear, tap the settings button, then “Delete my account”. If you signed in with Google, confirm with that account. This removes your account, or the anonymous ID if you did not sign in, with everything you shared and the place kept for alerts.
 
 ## Without the app
 
-Write to [add your e-mail address here before publishing] from the e-mail address of your Google account and ask for your BirdNear account to be deleted. It will be done within 30 days.
+You do not need to install anything: open https://birdnear.web.app in any browser, sign in with the same Google account, open the settings and tap “Delete my account”. It is deleted at once. Without a Google account this works only in the app you shared from.
+
+If you cannot sign in, write to the developer e-mail address shown on BirdNear’s Google Play page from the e-mail address of your Google account and ask for your BirdNear account to be deleted. It will be done within 30 days.
 
 ## What is kept
 

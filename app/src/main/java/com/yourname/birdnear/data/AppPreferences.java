@@ -8,7 +8,8 @@ public class AppPreferences {
 
     private static final String FILE_NAME = "birdnear_settings";
     private static final String ONBOARDING_DONE = "onboarding_done";
-    private static final String SHARE = "share_sightings";
+    // A new name whenever the rules change, so that sharing stops until the user agrees again.
+    private static final String SHARE = "share_sightings_terms";
     private static final String ALERTS = "alerts_on";
     private static final String RADIUS = "alert_radius_km";
     private static final String THRESHOLD = "confidence_percent";
@@ -29,9 +30,14 @@ public class AppPreferences {
         preferences.edit().putBoolean(ONBOARDING_DONE, true).apply();
     }
 
-    /** True if new sightings are posted for everyone to see. Off until the user turns it on. */
+    /** True if new sightings are posted for everyone to see. Off until the user agrees to it. */
     public boolean isSharing() {
         return preferences.getBoolean(SHARE, false);
+    }
+
+    /** True after "I agree" or "Not now". From then on only the switch in the settings changes it. */
+    public boolean wasAskedToShare() {
+        return preferences.contains(SHARE);
     }
 
     public void setSharing(boolean on) {

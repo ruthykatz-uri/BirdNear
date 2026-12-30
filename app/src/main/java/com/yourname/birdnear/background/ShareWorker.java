@@ -16,6 +16,7 @@ import androidx.work.WorkerParameters;
 
 import com.firebase.geofire.GeoFireUtils;
 import com.firebase.geofire.GeoLocation;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseUser;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.PhotoFiles;
@@ -25,6 +26,7 @@ import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.data.remote.Account;
+import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.data.remote.SharedSighting;
 import com.yourname.birdnear.data.remote.SharedSightings;
 
@@ -64,9 +66,21 @@ public class ShareWorker extends Worker {
     public Result doWork() {
         Context context = getApplicationContext();
         String id = getInputData().getString(SIGHTING_ID);
-        FirebaseUser user = Account.user();
-        if (id == null || user == null || !Account.isSignedInWithGoogle()) {
+        if (id == null || !Cloud.isConfigured()) {
             return Result.failure();
+        }
+        FirebaseUser user;
+        try {
+            Tasks.await(Account.ensureSignedIn());
+            user = Account.user();
+        } catch (ExecutionException e) {
+            Log.w("ShareWorker", "Could not get a user to share as", e);
+            return getRunAttemptCount() < TRIES ? Result.retry() : Result.failure();
+        } catch (InterruptedException e) {
+            return Result.retry();
+        }
+        if (user == null) {
+            return Result.retry(); // Signed out just now. A new anonymous user is on its way.
         }
         // The user may have changed their mind, or their account, while the phone was offline.
         String author = getInputData().getString(USER_ID);
@@ -82,7 +96,7 @@ public class ShareWorker extends Worker {
         try {
             SharedSighting post = toPost(saved, database.speciesDao().find(saved.speciesCode));
             post.userId = user.getUid();
-            post.userName = shorten(Account.name());
+            post.userName = shorten(Account.name()); // Null for somebody who never signed in.
             SharedSightings.post(post, new PhotoFiles(context).get(id),
                     new SoundClips(context).get(id));
             database.sightingDao().markPublic(id);
@@ -117,8 +131,8 @@ public class ShareWorker extends Worker {
         return post;
     }
 
-    private static String shorten(String name) {
-        if (name == null) {
+    static String shorten(String name) {
+        if (name == null || name.trim().isEmpty()) {
             return null;
         }
         // Only the first name is shown to strangers.

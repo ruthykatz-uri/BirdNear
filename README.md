@@ -1,7 +1,7 @@
 # BirdNear
 
 A free Android app, written in Java, that names birds by their sound or a photo, keeps a list of what
-you found, and can share sightings with other people.
+you found, and shares each saved bird with everyone who uses it, after you agreed to that once.
 
 ## What works
 

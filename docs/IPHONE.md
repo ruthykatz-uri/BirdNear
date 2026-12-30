@@ -55,8 +55,9 @@ npx firebase deploy --only "database,hosting" --project YOUR_PROJECT_ID
 ## Try it
 
 1. On Android: in Settings turn on alerts, allow notifications and location, and open the map once.
-2. On the iPhone: in Settings sign in with a **different** Google account (you are not alerted about your
-   own reports) and turn on "Share my new sightings". Identify a bird and save it, with location allowed.
+2. On the iPhone: tap "I agree" on the welcome page about sharing. Signing in is not needed. If you do sign
+   in, use a **different** Google account (you are not alerted about your own reports). Identify a bird and
+   save it, with location allowed.
 3. On Android: close BirdNear and open it again. A notification appears, and the bird is in "My alerts".
    The bird is also in the Alerts tab, which shows what other users shared even when notifications are off.
 

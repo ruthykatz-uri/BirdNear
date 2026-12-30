@@ -4,15 +4,43 @@ import * as backend from './backend.js';
 import { prefs } from './store.js';
 import { findPlace } from './place.js';
 import { checkNearby } from './alerts.js';
-import { sharePending } from './sharing.js';
+import { shareAgain, sharePending } from './sharing.js';
 import { t } from './texts.js';
-import { el, icon, button, message, confirmBox, state, watch, changed, signedIn } from './ui.js';
+import { el, icon, button, message, confirmBox, dialog, state, watch, changed, signedIn } from './ui.js';
 import { go, show } from './router.js';
 
 async function alertsOn() {
   prefs.alerts = true;
   await findPlace();
   checkNearby();
+}
+
+function showRules(closed) {
+  const close = dialog(el('div', { class: 'box' }, el('h2', {}, t('rules_title')),
+    el('p', {}, t('rules_text')),
+    el('div', { class: 'row end' }, button('OK', () => close(), 'link'))), { closed });
+}
+
+/**
+ * ShareNotice: says what is shared, and asks for "I agree" once. From then on every saved bird is
+ * shared by itself. The welcome screens have a page with the same text.
+ * @param answered runs after "I agree" or "Not now"
+ */
+export function shareNotice(answered) {
+  const answer = (agreed) => () => {
+    prefs.share = agreed;
+    close();
+    answered();
+  };
+  const close = dialog(el('div', { class: 'box' }, el('h2', {}, t('share_notice_title')),
+    el('p', { class: 'lines' }, t('share_notice_text')),
+    el('div', { class: 'row end' },
+      button(t('rules_title'), () => {
+        close();
+        showRules(() => shareNotice(answered));
+      }, 'link'),
+      button(t('not_now'), answer(false), 'link'),
+      button(t('rules_agree'), answer(true), 'link'))), { must: true });
 }
 
 export function settingsScreen(root) {
@@ -24,10 +52,12 @@ export function settingsScreen(root) {
       sign.disabled = true;
       let action;
       if (user) {
-        prefs.share = false;
         action = backend.signOut();
       } else {
-        action = backend.signIn();
+        action = backend.signIn((ids) => {
+          state.user = backend.currentUser();
+          shareAgain(ids);
+        });
       }
       action.then(() => {
         state.user = backend.currentUser();
@@ -40,21 +70,20 @@ export function settingsScreen(root) {
     });
 
     const share = el('input', { type: 'checkbox', role: 'switch', checked: prefs.share,
-      disabled: !user, onchange: () => {
+      onchange: () => {
         if (!share.checked) {
           prefs.share = false;
           return;
         }
-        // Sharing starts only after the user read the rules and agreed to them.
+        // Sharing starts only after the user read what is shared and agreed to it.
         share.checked = false;
-        confirmBox(t('rules_title'), t('rules_text'), t('rules_agree'), () => {
-          prefs.share = true;
-          share.checked = true;
+        shareNotice(() => {
+          share.checked = prefs.share;
           sharePending();
         });
       } });
 
-    const remove = user && button(t('delete_account'), () => confirmBox(t('delete_account'),
+    const remove = button(t('delete_account'), () => confirmBox(t('delete_account'),
       t('delete_account_question'), t('delete_account'), () => {
         // Nothing new may be posted while the old posts are being deleted.
         const wasSharing = prefs.share;
@@ -176,6 +205,11 @@ export function textScreen(root, { title, text }) {
 export function welcome(done) {
   const pages = [
     ['mic', 'welcome_sound'], ['camera', 'welcome_photo'], ['map', 'welcome_map'],
+    ['share', 'share_notice', () => {
+      prefs.share = true;
+    }, () => {
+      prefs.share = false;
+    }],
     ['mic', 'microphone', async () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
@@ -185,7 +219,7 @@ export function welcome(done) {
     ['info', 'notifications', alertsOn],
   ];
   const root = document.getElementById('welcome');
-  const firstPermission = pages.findIndex((page) => page[2]);
+  const firstQuestion = pages.findIndex((page) => page[2]);
   const draw = (i) => {
     if (i >= pages.length) {
       prefs.onboardingDone = true;
@@ -193,14 +227,16 @@ export function welcome(done) {
       done();
       return;
     }
-    const [name, key, ask] = pages[i];
+    const [name, key, ask, refuse] = pages[i];
+    const sharing = key === 'share_notice';
     root.replaceChildren(el('progress', { max: pages.length, value: i + 1 }),
       el('div', { class: 'middle' }, key === 'welcome_sound'
         // The same bird as on the first welcome page of the Android app.
         ? el('img', { class: 'bird', src: 'icon-180.png', alt: '' })
         : el('span', { class: 'big' }, icon(name)),
-        el('h2', {}, t(`${key}_title`)), el('p', {}, t(`${key}_text`))),
-      button(t(ask ? `${key}_button` : 'next'), async () => {
+        el('h2', {}, t(`${key}_title`)), el('p', { class: 'lines' }, t(`${key}_text`)),
+        sharing && button(t('rules_title'), () => showRules(), 'link')),
+      button(t(sharing ? 'rules_agree' : ask ? `${key}_button` : 'next'), async () => {
         try {
           await ask?.();
         } catch (error) {
@@ -208,7 +244,10 @@ export function welcome(done) {
         }
         draw(i + 1);
       }),
-      button(t(ask ? 'not_now' : 'skip'), () => draw(ask ? i + 1 : firstPermission), 'link'));
+      button(t(ask ? 'not_now' : 'skip'), () => {
+        refuse?.();
+        draw(ask ? i + 1 : firstQuestion);
+      }, 'link'));
   };
   root.hidden = false;
   draw(0);

@@ -84,6 +84,10 @@ public class MainActivity extends AppCompatActivity {
             UserProfile.publish(this);
         }
         alertWhileOpen();
+        // Whoever installed the app before sharing was automatic did not see the welcome page about it.
+        if (Cloud.isConfigured() && !new AppPreferences(this).wasAskedToShare()) {
+            ShareNotice.show(this, () -> { });
+        }
         if (savedInstanceState == null) {
             openBird(getIntent());
         }

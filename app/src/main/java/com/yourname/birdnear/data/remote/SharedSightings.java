@@ -10,6 +10,7 @@ import androidx.lifecycle.LiveData;
 
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseException;
@@ -19,8 +20,12 @@ import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageException;
 import com.google.firebase.storage.StorageMetadata;
+import com.yourname.birdnear.data.local.SpeciesEntity;
+import com.yourname.birdnear.ml.SpeciesList;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -39,6 +44,9 @@ public final class SharedSightings {
     /** How often a report is tried when others report the same post at the same moment. */
     private static final int REPORT_TRIES = 4;
     private static final long TRY_AGAIN_MILLIS = 10_000;
+
+    /** Every bird the app knows, by its code. */
+    private static Map<String, SpeciesEntity> birds;
 
     private SharedSightings() {
     }
@@ -150,7 +158,7 @@ public final class SharedSightings {
             if (sighting != null) {
                 sighting.id = snapshot.getKey();
             }
-            return sighting;
+            return sighting != null && useOwnNames(sighting, birds()) ? sighting : null;
         } catch (DatabaseException e) {
             Log.w("SharedSightings", "A post could not be read", e);
             return null;
@@ -158,8 +166,44 @@ public final class SharedSightings {
     }
 
     /**
+     * Anybody can post, and could write anything as the name of a bird. So the names that the user
+     * sees come from the app's own list.
+     *
+     * @return false if the app does not know such a bird
+     */
+    static boolean useOwnNames(SharedSighting sighting, Map<String, SpeciesEntity> birds) {
+        SpeciesEntity bird = birds.get(sighting.speciesCode);
+        if (bird == null) {
+            return false;
+        }
+        sighting.scientificName = bird.scientificName;
+        sighting.nameEn = bird.nameEn;
+        sighting.nameHe = bird.nameHe;
+        return true;
+    }
+
+    /** Reads the list the first time. {@link Cloud} asks for it early, on another thread. */
+    static synchronized Map<String, SpeciesEntity> birds() {
+        if (birds == null) {
+            Map<String, SpeciesEntity> read = new HashMap<>();
+            try {
+                SpeciesList list = new SpeciesList(FirebaseApp.getInstance().getApplicationContext());
+                for (int i = 0; i < list.size(); i++) {
+                    if (list.getBird(i) != null) {
+                        read.put(list.getBird(i).speciesCode, list.getBird(i));
+                    }
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e); // It is a part of the app, so it is always there.
+            }
+            birds = read;
+        }
+        return birds;
+    }
+
+    /**
      * Posts a sighting, with its photo and sound if they exist. It waits until the server has it, so
-     * call it on a background thread. Only signed-in users may post.
+     * call it on a background thread.
      *
      * <p>A Firebase project on the free plan has no room for files. The bird is then posted without
      * them, because that is what the others need for their alerts.
@@ -224,15 +268,17 @@ public final class SharedSightings {
     }
 
     /** Removes everything a user posted, and their private profile. Needs internet. */
-    static Task<Void> deleteAllOf(String userId) {
+    static Task<List<String>> deleteAllOf(String userId) {
         return database().child("sightings").orderByChild("userId").equalTo(userId).get()
                 .onSuccessTask(posts -> {
+                    List<String> ids = new ArrayList<>();
                     List<Task<Void>> deletions = new ArrayList<>();
                     for (DataSnapshot post : posts.getChildren()) {
+                        ids.add(post.getKey());
                         deletions.add(post.getRef().removeValue());
                     }
                     deletions.add(database().child("users").child(userId).removeValue());
-                    return Tasks.whenAll(deletions);
+                    return Tasks.whenAll(deletions).onSuccessTask(done -> Tasks.forResult(ids));
                 });
     }
 

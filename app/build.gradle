@@ -29,8 +29,8 @@ android {
         applicationId = 'com.ruthykatz.birdnear'
         minSdk = 26      // Android 8.0
         targetSdk = 36   // Android 16, the level Google Play asks for since August 31, 2026
-        versionCode = 10
-        versionName = "1.5"
+        versionCode = 11
+        versionName = "1.6"
 
         // The key is written into the app's manifest. Without one, the map tab shows a message.
         manifestPlaceholders = [mapsApiKey: mapsApiKey]
