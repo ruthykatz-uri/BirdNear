@@ -27,7 +27,7 @@ import java.io.File;
 
 /**
  * A panel that slides up with one shared sighting: who, when and where, its photo or sound, and the
- * buttons to report it, to block its author, or to delete it if it is the user's own.
+ * buttons to report it or its author, to block them, or to delete it if it is the user's own.
  */
 final class SightingDetails {
 
@@ -87,17 +87,14 @@ final class SightingDetails {
             new AppPreferences(context).block(sighting.userId);
             sheet.dismiss();
             changed.run();
+            Snackbar.make(screen.requireView(), R.string.user_blocked, Snackbar.LENGTH_LONG).show();
         });
         sheet.show();
     }
 
     private static void report(Context context, SheetSightingBinding binding,
             SharedSighting sighting, Runnable reported) {
-        if (!Account.isSignedInWithGoogle()) {
-            say(binding, R.string.sign_in_to_report);
-            return;
-        }
-        String[] reasons = {"wrong", "abusive", "sensitive"};
+        String[] reasons = {"wrong", "abusive", "sensitive", "user"};
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.report_title)
                 .setItems(R.array.report_reasons, (dialog, which) ->

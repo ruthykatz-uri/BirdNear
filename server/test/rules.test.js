@@ -155,6 +155,21 @@ test('three reports hide a post, and nobody can cheat with the count', async () 
   await assertSucceeds(account('a').database().ref('sightings/s1').once('value'));
 });
 
+test('without a Google account a report is kept, but does not count', async () => {
+  await save({ 'sightings/s1': post('a'), 'sightings/s2': hiddenPost('a') });
+  const guest = anonymous('b');
+  await assertFails(report(guest, 'b', { reportCount: 1 }));
+  await assertFails(report(guest, 'b', { hidden: true, shownAt: null }));
+  await assertFails(report(guest, 'c', {}));
+  await assertSucceeds(report(guest, 'b', {}, { reason: 'user' }));
+  await assertFails(report(guest, 'b', {}));
+  await assertFails(guest.database().ref('reports/s2_b')
+    .set({ sightingId: 's2', userId: 'b', reason: 'user', createdAt: 1 }));
+  await assertFails(guest.database().ref('reports/none_b')
+    .set({ sightingId: 'none', userId: 'b', reason: 'user', createdAt: 1 }));
+  await assertSucceeds(report(account('c'), 'c', { reportCount: 1 }, { reason: 'user' }));
+});
+
 test('a user can find and delete everything they shared, without the functions', async () => {
   await save({ 'sightings/s1': post('a'), 'sightings/s2': hiddenPost('a'),
     'sightings/s3': post('c'), 'users/a': { alertRadiusKm: 10 } });

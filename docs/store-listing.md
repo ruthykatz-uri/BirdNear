@@ -2,47 +2,86 @@
 
 **Name:** BirdNear
 
-**Short description (English):** Hear a bird? Find out which one. Free, and works without internet.
-
-**Short description (Hebrew):** שומעים ציפור? מגלים איזו. חינם, וגם בלי אינטרנט.
-
-**Full description (English):**
-
-BirdNear names the birds around you.
-
-- Tap Listen and hold up your phone: the app names the bird that is singing.
-- Or photograph it, and see the closest matches.
-- It works on your phone, without internet.
-- Keep a life list and collect badges.
-- See on a map where birds were last spotted, and follow the birds you care about.
-- Get an alert when somebody near you reports a bird. Sharing is your choice.
-- Turn on "Always listen" for a morning in the garden, with a Stop button always in reach.
-- In English and Hebrew.
-
-Free, with no ads. Bird sounds are identified by BirdNET (Cornell Lab of Ornithology and Chemnitz
-University of Technology). The app can make mistakes: if it is not sure, neither should you be.
-
-**Full description (Hebrew):**
-
-BirdNear מגלה אילו ציפורים נמצאות סביבך.
-
-- לוחצים על האזנה, והאפליקציה אומרת איזו ציפור שרה.
-- או מצלמים אותה ורואים את ההתאמות הקרובות.
-- הזיהוי קורה בטלפון, גם בלי אינטרנט.
-- שומרים רשימת חיים ואוספים תגים.
-- רואים במפה איפה ציפורים נראו לאחרונה, ועוקבים אחרי הציפורים שמעניינות אתכם.
-- מקבלים התראה כשמישהו בסביבה מדווח על ציפור. השיתוף הוא לבחירתכם.
-- אפשר להפעיל האזנה רציפה, עם כפתור עצירה בהישג יד.
-- בעברית ובאנגלית.
-
-חינם ובלי פרסומות. זיהוי הקולות נעשה על ידי BirdNET.
-
 **Category:** Education
 
-**Privacy policy:** `https://birdnear.firebaseapp.com/privacy.html` (works after the next publish)
+**Privacy policy:** `https://birdnear.firebaseapp.com/privacy.html`
 
-**Account deletion page:** `https://birdnear.firebaseapp.com/delete-account.html`
+## Pictures (folder `store`)
 
-**Terms of use:** `https://birdnear.firebaseapp.com/terms.html`
+| Where | File |
+|---|---|
+| App icon | `icon-512.png` |
+| Feature graphic | `feature-graphic-1024x500.png` |
+| Phone screenshots, English | `en-1` to `en-6` |
+| Phone screenshots, Hebrew | `he-1` to `he-6` |
+| Video for the microphone form, not for the store page | `always-listen-demo.mp4` |
 
-The answers for the Play Console forms are in [PLAY-CONSOLE.md](PLAY-CONSOLE.md).
+Photo credits are printed on the pictures. Leave them there: the licence (CC BY 2.0) asks for it.
+
+## English
+
+**Short description:** Hear a bird? Find out which one. Free, no ads, and works without internet.
+
+**Full description:**
+
+Hear a bird and wonder which one it is? Hold up your phone, and BirdNear names it.
+
+NAME A BIRD
+- By its song: tap Listen, and see which bird is singing.
+- By a photo: take a picture or choose one, and see the closest matches.
+- Both work on your phone, without internet.
+
+KEEP WHAT YOU FIND
+- Your own list and map of every bird you saved.
+- A life list with badges, from your first bird to your hundredth species.
+- Read about each bird and hear its sound, from Wikipedia.
+
+SEE WHAT OTHERS SPOT
+- Birds that people near you share, live. No account needed.
+- Follow the birds you care about, and get an alert when one is seen nearby.
+- Sharing starts only after you agree, and one switch turns it off. Others see the place rounded to
+  about a kilometre, and more for rare birds.
+
+ALWAYS LISTEN
+- Leave it on for a morning in the garden. It listens with the screen off and saves the birds it hears,
+  with a Stop button always in reach.
+
+Free, with no ads. In English and Hebrew. The map, alerts and bird pages need internet.
+
+Bird sounds are identified by BirdNET, by the Cornell Lab of Ornithology and Chemnitz University of
+Technology. BirdNear is an independent app and is not made or endorsed by them. The app can make
+mistakes: if it is not sure, neither should you be.
+
+**What's new:** The first version on Google Play. Name birds by song or photo, keep your own list, and see what others spot nearby.
+
+## Hebrew
+
+**Short description:** שומעים ציפור? מגלים איזו. חינם, בלי פרסומות, וגם בלי אינטרנט.
+
+**Full description:**
+
+שומעים ציפור ולא יודעים איזו? מרימים את הטלפון, ו-BirdNear אומרת מי זאת.
+
+מזהים ציפור
+- לפי השירה: לוחצים על האזנה ורואים איזו ציפור שרה.
+- לפי תמונה: מצלמים או בוחרים תמונה, ורואים את ההתאמות הקרובות.
+- הזיהוי קורה בטלפון, בלי אינטרנט.
+
+שומרים מה שמצאתם
+- רשימה ומפה אישיות של כל ציפור ששמרתם.
+- רשימת חיים עם תגים, מהציפור הראשונה ועד המין המאה.
+- קוראים על כל ציפור ושומעים אותה, מתוך ויקיפדיה.
+
+רואים מה אחרים מצאו
+- ציפורים שאנשים בסביבה משתפים, בזמן אמת. לא צריך חשבון.
+- עוקבים אחרי הציפורים שמעניינות אתכם, ומקבלים התראה כשרואים אחת קרוב.
+- השיתוף מתחיל רק אחרי הסכמה, ומתג אחד מכבה אותו. אחרים רואים מיקום מעוגל לכקילומטר, ובציפורים נדירות אף יותר.
+
+האזנה רציפה
+- משאירים דלוק לבוקר בגינה. האפליקציה מקשיבה גם כשהמסך כבוי ושומרת את הציפורים ששמעה, עם כפתור עצירה בהישג יד.
+
+חינם ובלי פרסומות. בעברית ובאנגלית. המפה, ההתראות ודפי הציפורים צריכים אינטרנט.
+
+קולות הציפורים מזוהים על ידי BirdNET, של ה-Cornell Lab of Ornithology ואוניברסיטת Chemnitz. BirdNear היא אפליקציה עצמאית, והם לא יצרו אותה ולא ממליצים עליה. האפליקציה עלולה לטעות: אם היא לא בטוחה, גם אתם לא צריכים להיות.
+
+**What's new:** הגרסה הראשונה ב-Google Play. מזהים ציפורים לפי שירה או תמונה, שומרים רשימה אישית ורואים מה אחרים מצאו בסביבה.

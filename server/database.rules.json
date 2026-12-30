@@ -50,12 +50,13 @@
     "reports": {
       ".indexOn": ["sightingId", "userId"],
       "$id": {
-        // It must raise the post's count in the same step, and hide it when it is the third.
-        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.child('userId').val() == auth.uid && newData.child('sightingId').isString() && $id == newData.child('sightingId').val() + '_' + auth.uid && root.child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == false && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() == root.child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() + 1 && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() >= 3) && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/shownAt').exists() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() < 3)",
+        // With a Google account it must raise the post's count in the same step, and hide it when it is
+        // the third. Anybody can get a new anonymous account at any time, so theirs may not count.
+        ".write": "auth != null && !data.exists() && newData.child('userId').val() == auth.uid && newData.child('sightingId').isString() && $id == newData.child('sightingId').val() + '_' + auth.uid && root.child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == false && (auth.token.firebase.sign_in_provider == 'anonymous' ? newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() == root.child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() : (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() == root.child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() + 1 && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() >= 3) && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/shownAt').exists() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() < 3)))",
         ".validate": "newData.hasChildren(['sightingId', 'userId', 'reason', 'createdAt'])",
         "sightingId": { ".validate": true },
         "userId": { ".validate": true },
-        "reason": { ".validate": "newData.isString() && newData.val().matches(/^(wrong|abusive|sensitive)$/)" },
+        "reason": { ".validate": "newData.isString() && newData.val().matches(/^(wrong|abusive|sensitive|user)$/)" },
         "createdAt": { ".validate": "newData.isNumber()" },
         "$other": { ".validate": false }
       }

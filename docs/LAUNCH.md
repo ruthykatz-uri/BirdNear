@@ -1,5 +1,8 @@
 # From this project to Google Play
 
+For BirdNear itself, steps 1 to 4 are done. What is left is in [BEFORE-PUBLISHING.md](BEFORE-PUBLISHING.md).
+This page is for setting everything up from zero.
+
 Do these in order. If you are under 18, a parent or coach has to open the accounts.
 
 ## 1. Choose the app's ID (before anything else)

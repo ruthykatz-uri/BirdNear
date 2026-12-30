@@ -282,9 +282,16 @@ public final class SharedSightings {
                 });
     }
 
-    /** Flags a post, and hides it from everyone when three users did. The rules check the count. */
+    /**
+     * Flags a post or the person who shared it. A post is hidden from everyone when three users with
+     * a Google account flagged it. The rules check the count.
+     *
+     * <p>Anybody can get a new anonymous account at any time and could hide every post that way. So a
+     * report without a Google account is kept for the developer to read, but does not count.
+     */
     public static Task<Void> report(String sightingId, String reason) {
-        return report(sightingId, reason, REPORT_TRIES);
+        return Account.ensureSignedIn()
+                .onSuccessTask(ready -> report(sightingId, reason, REPORT_TRIES));
     }
 
     private static Task<Void> report(String sightingId, String reason, int tries) {
@@ -301,10 +308,12 @@ public final class SharedSightings {
             // All of these are saved together, or none of them.
             Map<String, Object> changes = new HashMap<>();
             changes.put("reports/" + sightingId + "_" + user, report);
-            changes.put(post + "/reportCount", count);
-            if (count >= REPORTS_TO_HIDE) {
-                changes.put(post + "/hidden", true);
-                changes.put(post + "/shownAt", null);
+            if (Account.isSignedInWithGoogle()) {
+                changes.put(post + "/reportCount", count);
+                if (count >= REPORTS_TO_HIDE) {
+                    changes.put(post + "/hidden", true);
+                    changes.put(post + "/shownAt", null);
+                }
             }
             return database().updateChildren(changes);
         }).continueWithTask(saved -> saved.isSuccessful() || tries <= 1 ? saved

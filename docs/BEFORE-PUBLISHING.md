@@ -1,44 +1,62 @@
 # Before publishing on Google Play
 
-Only the owner can do these. In this order:
+The app, the store file, the texts, the pictures and the form answers are ready. What is left needs you,
+because Google wants the owner to do it.
 
-1. **Put the web pages online** (they are needed for the forms):
+The server is ready for version 1.7: its database rules and web pages went live on 30 December 2026.
 
-   ```powershell
-   cd C:\Users\amirh\BirdNear\server; npx firebase deploy --only hosting
-   ```
+What is left, in this order:
 
-2. **Make your signing key and the file for Google.** You choose the password and type it yourself:
+1. **Open a Google Play developer account** at https://play.google.com/console/signup. It costs money
+   once, and Google checks who you are, which can take some days. The owner must be 18 or older. If you
+   are younger, a parent has to open it.
+2. **Create the app** and fill in the forms. Every answer is in [PLAY-CONSOLE.md](PLAY-CONSOLE.md), and
+   the texts and pictures are in [store-listing.md](store-listing.md).
+3. **Upload** `release-1.7/BirdNear-1.7-google-play.aab` to **Closed testing**, and keep "Play
+   App Signing" on.
+4. **Register Google's signature**, or Google sign-in and the map fail in the store version. In Play
+   Console, under *App integrity*, copy the SHA-1 and SHA-256 of the **app signing key**:
+   - Firebase console, Project settings, the Android app, *Add fingerprint*: both, and those of your
+     upload key (`tools/make-release.ps1` prints them).
+   - Google Cloud, the project that holds the Maps key: allow `com.ruthykatz.birdnear` with the same
+     SHA-1 values.
+5. **Install it from the test link on a real phone** and try recording, playback, camera, Google
+   sign-in, the map, sharing, reporting and account deletion.
+6. **Get 12 testers for 14 days in a row**, if your account is a personal one opened after 13 November
+   2023 ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465)).
+   Everything for them is in [TESTERS.md](TESTERS.md). Then apply for production.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File C:\Users\amirh\BirdNear\tools\make-release.ps1
-   ```
+## The signing key
 
-   Keep the key file and the password somewhere safe, with a copy. Never send them to anybody.
+The store file is signed with the key in `BirdNear-keys` in your user folder. Keep that file and its
+password somewhere safe, with a copy, and never send them to anybody. To build the store file again:
 
-3. **Open a Google Play developer account** (a one-time fee) and create the app.
-4. **Upload** `app/build/outputs/bundle/release/app-release.aab` to **Closed testing** and keep
-   "Play App Signing" on.
-5. **Register Google's signature**, or Google sign-in and the map fail in the store version. In Play
-   Console, under *App integrity*, copy the SHA-1 and SHA-256 of the **app signing key**, and those of
-   your upload key (step 2 prints them):
-   - Firebase console, Project settings, the Android app, *Add fingerprint*: all four.
-   - Google Cloud, the project that holds the Maps key: restrict it to `com.ruthykatz.birdnear` with
-     the two SHA-1 values, plus the debug one if you still test with your own builds.
-6. **Fill in the forms**: [PLAY-CONSOLE.md](PLAY-CONSOLE.md).
-7. **Test** on a real phone, from the store's test link: recording, playback, camera, Google sign-in,
-   sharing, reporting, alerts, account deletion.
-8. **Testers.** A personal account opened after 13 November 2023 needs at least 12 testers signed up
-   for 14 days in a row
-   ([Google's page](https://support.google.com/googleplay/android-developer/answer/14151465)). Then
-   apply for production access.
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Users\amirh\BirdNear\tools\make-release.ps1
+```
 
-People who installed BirdNear from GitHub must uninstall it before installing from Google Play, and
-lose the birds saved on their phone.
+The new file is then `app/build/outputs/bundle/release/app-release.aab`.
 
-Later:
+To make a new key with a new password, before the first upload only:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Users\amirh\BirdNear\tools\make-release.ps1 -NewKey
+```
+
+## Good to know
+
+- People who installed BirdNear from GitHub must uninstall it before installing from Google Play, and
+  lose the birds saved on their phone.
+- BirdNET's licence is for non-commercial use. BirdNear must stay free, without ads or payments. Whether
+  a free app counts is not written on their pages, so ask them for a yes in writing. A message you can send to
+  `ccb-birdnet@cornell.edu`:
+
+  > Hello, I made BirdNear, a free Android app without ads or payments that names birds by their sound.
+  > It uses the BirdNET 2.4 models on the phone, credits you and links to the CC BY-NC-SA 4.0 licence,
+  > and says that it is independent and not endorsed by you. May I publish it on Google Play like this,
+  > and is the name BirdNear fine with you? Thank you!
 
 - The old Firestore database still serves version 1.2. When nobody uses 1.2 any more, delete its data
   and close its rules.
-- If you turn on Firebase Storage or the cloud functions, sound and photos will leave the phone:
-  update the privacy texts first.
+- If you turn on Firebase Storage or the cloud functions, sound and photos will leave the phone: update
+  the privacy texts and the Data safety form first.

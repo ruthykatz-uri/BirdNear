@@ -20,7 +20,8 @@ you found, and shares each saved bird with everyone who uses it, after you agree
 
 Without the keys the app still runs. The parts that need them say "coming soon".
 
-The steps to add the keys and to publish are in [docs/LAUNCH.md](docs/LAUNCH.md).
+The steps to add the keys are in [docs/LAUNCH.md](docs/LAUNCH.md), and what is left before Google Play is in
+[docs/BEFORE-PUBLISHING.md](docs/BEFORE-PUBLISHING.md).
 
 ## Run it
 

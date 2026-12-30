@@ -1,5 +1,8 @@
 # Makes your own signing key (once) and builds the file that Google Play takes.
 # Run it yourself: it asks for a password, which stays on this computer.
+# With -NewKey it puts the key you have aside and makes a new one. Do that only before your first upload
+# to Google Play: afterwards Google knows the old key.
+param([switch]$NewKey)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $properties = Join-Path $repo 'local.properties'
@@ -8,6 +11,20 @@ $keytool = Join-Path $env:JAVA_HOME 'bin\keytool.exe'
 $alias = 'upload'
 
 $line = Get-Content $properties | Where-Object { $_ -like 'KEYSTORE_FILE=*' } | Select-Object -First 1
+if ($line -and $NewKey) {
+    $old = $line.Substring('KEYSTORE_FILE='.Length)
+    Write-Host "This puts your key aside: $old"
+    if ((Read-Host 'Did you never upload a file made with it to Google Play? Type NEW to go on') -cne 'NEW') {
+        throw 'Nothing was changed.'
+    }
+    if (Test-Path $old) {
+        Rename-Item $old ('upload-old-{0:yyyyMMdd-HHmmss}.jks' -f (Get-Date))
+    }
+    $kept = [string[]]([System.IO.File]::ReadAllLines($properties) |
+        Where-Object { $_ -notmatch '^(KEYSTORE_FILE|KEYSTORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)=' })
+    [System.IO.File]::WriteAllLines($properties, $kept)
+    $line = $null
+}
 if ($line) {
     $store = $line.Substring('KEYSTORE_FILE='.Length)
     Write-Host "Using the key that is already set up: $store"
@@ -54,7 +71,7 @@ try {
 
 Write-Host ''
 Write-Host 'The file for Google Play:' (Join-Path $repo 'app\build\outputs\bundle\release\app-release.aab')
-Write-Host 'Your upload key''s fingerprints (step 5 in docs\BEFORE-PUBLISHING.md):'
+Write-Host 'Your upload key''s fingerprints (step 4 in docs\BEFORE-PUBLISHING.md):'
 $password = (Get-Content $properties | Where-Object { $_ -like 'KEYSTORE_PASSWORD=*' } |
     Select-Object -First 1).Substring('KEYSTORE_PASSWORD='.Length)
 $env:BIRDNEAR_KEY_PASSWORD = $password

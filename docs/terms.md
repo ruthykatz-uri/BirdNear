@@ -6,6 +6,8 @@ Last updated: 30 December 2026
 
 BirdNear is free. It names birds with computer models that can be wrong. Do not rely on it for anything where a mistake would cause harm.
 
+BirdNear is an independent app. It is not made or endorsed by the BirdNET team, the Cornell Lab of Ornithology or Chemnitz University of Technology.
+
 ## What you share
 
 Share only birds you really saw or heard yourself. No pictures of people, and nothing rude, hurtful, sexual, violent or commercial. Do not record conversations.
@@ -18,7 +20,7 @@ Do not disturb birds or nests, and do not play recordings to attract them. Respe
 
 ## Reporting and removal
 
-You can report a post and block its author in the app. Posts and accounts that break these rules can be removed.
+You can report a post or the person who shared it, and block that person, on the post itself. You do not need an account for it. Posts and accounts that break these rules can be removed.
 
 ## No warranty
 

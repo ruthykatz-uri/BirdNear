@@ -24,6 +24,10 @@ Bird pages are loaded from Wikipedia. The map comes from Google (Android) or Ope
 
 Versions with an “Ask online” button send that one sound or photo to our server and to Google Gemini, and show birds reported to eBird nearby.
 
+## How it is protected
+
+Everything is sent encrypted. The server lets other users see only shared sightings: never your e-mail address, your notification address or the place kept for alerts. Nobody else can change your posts, and only you and the developer can delete them.
+
 ## How long it is kept, and deleting it
 
 Shared sightings are kept until you delete them or your account. You can delete them in the app. “Delete my account” in the settings removes your account, or the anonymous ID if you did not sign in, with everything you shared and the place kept for alerts. If you remove the app or clear its data without signing in, nobody can tell any more which shared sightings are yours, so delete them first.

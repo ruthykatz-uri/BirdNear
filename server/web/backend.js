@@ -194,17 +194,24 @@ export async function remove(id) {
   await r.remove(sightingAt(id));
 }
 
-export async function report(sightingId, userId, reason, tries = 4) {
+/**
+ * Anybody can get a new anonymous account at any time. So a report without a Google account is kept for
+ * the developer to read, but does not count towards hiding the post.
+ */
+export async function report(sightingId, reason, tries = 4) {
+  const { uid: userId, isAnonymous } = auth.currentUser;
   const count = ((await r.get(r.child(sightingAt(sightingId), 'reportCount'))).val() || 0) + 1;
   const post = `sightings/${sightingId}`;
   // All of these are saved together, or none of them. The rules check the count.
   const changes = {
     [`reports/${sightingId}_${userId}`]: { sightingId, userId, reason, createdAt: Date.now() },
-    [`${post}/reportCount`]: count,
   };
-  if (count >= shared.reportsToHide) {
-    changes[`${post}/hidden`] = true;
-    changes[`${post}/shownAt`] = null;
+  if (!isAnonymous) {
+    changes[`${post}/reportCount`] = count;
+    if (count >= shared.reportsToHide) {
+      changes[`${post}/hidden`] = true;
+      changes[`${post}/shownAt`] = null;
+    }
   }
   try {
     await r.update(r.ref(db), changes);
@@ -213,7 +220,7 @@ export async function report(sightingId, userId, reason, tries = 4) {
       throw error;
     }
     // Somebody else may have reported it in between, so count again.
-    await report(sightingId, userId, reason, tries - 1);
+    await report(sightingId, reason, tries - 1);
   }
 }
 

@@ -8,7 +8,7 @@ import { distanceKm } from './sighting.js';
 import { deleteSighting } from './sharing.js';
 import { t, q, birdName, language } from './texts.js';
 import { el, icon, button, iconButton, emptyState, message, dialog, confirmBox, choices, play,
-  stopPlaying, dateTime, ago, state, watch, changed, signedIn } from './ui.js';
+  stopPlaying, dateTime, ago, state, watch, changed } from './ui.js';
 import { go } from './router.js';
 
 export const nameOf = (s) =>
@@ -148,13 +148,9 @@ export function sharedDetails(sighting) {
     sighting.userName && t('seen_by', sighting.userName),
     sighting.lat != null && t('about_here', sighting.lat, sighting.lng)].filter(Boolean);
   const report = () => {
-    if (!signedIn()) {
-      message(t('sign_in_to_report'));
-      return;
-    }
-    const reasons = ['wrong', 'abusive', 'sensitive'];
+    const reasons = ['wrong', 'abusive', 'sensitive', 'user'];
     choices(t('report_title'), t('report_reasons'), (i) =>
-      backend.report(sighting.id, state.user.uid, reasons[i]).then(() => {
+      backend.report(sighting.id, reasons[i]).then(() => {
         prefs.reported = [...prefs.reported, sighting.id];
         reportButton.hidden = true;
         message(t('report_sent'));
@@ -176,6 +172,7 @@ export function sharedDetails(sighting) {
         prefs.blocked = [...prefs.blocked, sighting.userId];
         close();
         changed();
+        message(t('user_blocked'));
       }, 'tonal')]), { sheet: true });
   const show = (path, tag, attributes) => path && backend.fileUrl(path)
     .then((src) => media.append(el(tag, { ...attributes, src })), (error) => console.warn(error));
