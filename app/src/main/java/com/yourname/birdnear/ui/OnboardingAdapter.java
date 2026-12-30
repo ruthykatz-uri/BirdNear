@@ -1,11 +1,15 @@
 package com.yourname.birdnear.ui;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
+import android.widget.ImageView;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.color.MaterialColors;
+import com.yourname.birdnear.R;
 import com.yourname.birdnear.databinding.ItemOnboardingPageBinding;
 
 import java.util.List;
@@ -34,7 +38,20 @@ class OnboardingAdapter extends RecyclerView.Adapter<OnboardingAdapter.PageHolde
     @Override
     public void onBindViewHolder(@NonNull PageHolder holder, int position) {
         OnboardingPage page = pages.get(position);
-        holder.binding.icon.setImageResource(page.icon());
+        ImageView icon = holder.binding.icon;
+        // The bird is a whole picture with its own colours. The others are line drawings, which get
+        // one colour and room around them.
+        boolean picture = page.icon() == R.drawable.welcome_bird;
+        int padding = picture ? 0
+                : Math.round(40 * icon.getResources().getDisplayMetrics().density);
+        icon.setPadding(padding, padding, padding, padding);
+        if (picture) {
+            icon.setImageTintList(null);
+        } else {
+            icon.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(icon,
+                    com.google.android.material.R.attr.colorOnSecondaryContainer)));
+        }
+        icon.setImageResource(page.icon());
         holder.binding.title.setText(page.title());
         holder.binding.text.setText(page.text());
     }

@@ -6,7 +6,7 @@ import { distanceKm } from './sighting.js';
 import { findPlace } from './place.js';
 import { loadSpecies } from './species.js';
 import { t, birdName } from './texts.js';
-import { el, button, iconButton, dateTime, ago, state, watch } from './ui.js';
+import { el, button, iconButton, dateTime, ago, state, watch, message } from './ui.js';
 import { go } from './router.js';
 import { sharedDetails, nameOf } from './sightings.js';
 
@@ -28,6 +28,10 @@ export function mapScreen(root) {
   const locate = iconButton('locate', t('my_location'), () => showMyLocation(true), 'locate');
   root.append(box, el('div', { class: 'filters' }, sources, times),
     el('div', { class: 'bottom' }, locate, cards));
+
+  if (!navigator.onLine) {
+    message(t('map_no_internet'));
+  }
 
   const map = L.map(box, { zoomControl: false, maxZoom: 19 }).setView([31.8, 35], 7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

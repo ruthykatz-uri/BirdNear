@@ -135,6 +135,9 @@ public class MapFragment extends Fragment {
         }
         binding.emptyState.setVisibility(View.GONE);
         cameraPlaced = false;
+        if (!Internet.isOn(requireContext())) {
+            Snackbar.make(view, R.string.map_no_internet, Snackbar.LENGTH_LONG).show();
+        }
         cards = new AlertCardAdapter(new AlertCardAdapter.Actions() {
             @Override
             public void show(LastSpotted.Spot spot) {

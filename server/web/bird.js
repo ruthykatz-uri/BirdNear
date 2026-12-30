@@ -11,6 +11,18 @@ export function playable(url) {
   return match ? `${match[1]}/transcoded/${match[2]}/${match[3]}/${match[3]}.mp3` : url;
 }
 
+/** CommonsPage.java: where a picture or sound of Wikimedia Commons shows its author and licence. */
+export function commonsPage(url) {
+  const match = /\/wikipedia\/commons\/(?:(?:thumb|transcoded)\/)?\w\/\w\w\/([^/?]+)/.exec(url);
+  return match ? `https://commons.wikimedia.org/wiki/File:${match[1]}` : null;
+}
+
+function credit(text, url) {
+  const page = commonsPage(url);
+  return el('p', { class: 'note' }, page
+    ? el('a', { href: page, target: '_blank', rel: 'noopener' }, text) : text);
+}
+
 export function birdScreen(root, { code }) {
   let gone = false;
 
@@ -25,6 +37,7 @@ export function birdScreen(root, { code }) {
     let info = await wiki.saved(bird);
     let inAlerts = Boolean(await store.one('alerts', code));
 
+    let load;
     const draw = (loading, offline) => {
       if (gone) {
         return;
@@ -42,7 +55,7 @@ export function birdScreen(root, { code }) {
       }, 'tonal');
       root.replaceChildren(...[
         info.imageUrl && el('img', { class: 'photo', src: info.imageUrl, alt: t('photo_of', name) }),
-        info.imageUrl && el('p', { class: 'note' }, t('picture_by', info.imageCredit)),
+        info.imageUrl && credit(t('picture_by', info.imageCredit), info.imageUrl),
         el('h2', {}, name),
         other && other !== name && el('p', {}, other),
         el('p', { class: 'note' }, el('em', { dir: 'ltr' }, bird.scientific)),
@@ -51,9 +64,10 @@ export function birdScreen(root, { code }) {
         button(t('share'), () => share(name, bird.scientific), 'tonal'),
         info.soundUrl && button([icon('play'), ' ', t('play_song')],
           () => play(playable(info.soundUrl))),
-        info.soundUrl && el('p', { class: 'note' }, t('sound_by', info.soundCredit)),
+        info.soundUrl && credit(t('sound_by', info.soundCredit), info.soundUrl),
         el('p', { class: 'lines', dir: 'auto' },
           text || t(offline ? 'text_offline' : loading ? 'loading' : 'no_text')),
+        offline && !text && button(t('try_again'), () => load(), 'tonal'),
         text && el('p', { class: 'note' }, t('text_credit')),
       ].filter(Boolean));
     };
@@ -62,14 +76,17 @@ export function birdScreen(root, { code }) {
       draw(false, false);
       return;
     }
-    draw(true, false);
-    try {
-      info = await wiki.fetchInfo(bird);
-      draw(false, false);
-    } catch (error) {
-      console.info('Wikipedia is not reachable', error);
-      draw(false, true);
-    }
+    load = async () => {
+      draw(true, false);
+      try {
+        info = await wiki.fetchInfo(bird);
+        draw(false, false);
+      } catch (error) {
+        console.info('Wikipedia is not reachable', error);
+        draw(false, true);
+      }
+    };
+    await load();
   })();
 
   return () => {

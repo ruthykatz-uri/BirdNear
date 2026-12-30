@@ -156,6 +156,7 @@ export function detectScreen(root) {
   root.append(title, text, el('div', { class: 'stage' }, rings, listen), wave,
     button([icon('camera'), ' ', t('open_camera')], () => go('camera'), 'tonal'),
     el('label', { class: 'switch' }, t('always_listen'), always),
+    el('p', { class: 'note' }, t('always_listen_hint')),
     el('p', { class: 'note', 'data-paused': '' }), recent);
 
   const drawRecent = async () => {

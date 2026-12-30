@@ -48,7 +48,7 @@ export function alertsScreen(root) {
       el('span', {}, new Intl.NumberFormat(language(), { style: 'percent' })
         .format(s.confidence))))
       : [emptyState(t('others_empty_title'), t(!state.online ? 'online_not_set_up'
-        : nearbyOnly && !place ? 'need_place' : 'others_empty_text'))]));
+        : !navigator.onLine ? 'no_internet' : nearbyOnly && !place ? 'need_place' : 'others_empty_text'))]));
   };
   draw();
   const unwatch = watch(draw);

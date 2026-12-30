@@ -68,7 +68,8 @@ public class SightingRepositoryTest {
         ByteBuffer bytes = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
         assertEquals(44 + 6, file.length);
         assertEquals(48_000, bytes.getInt(24));
-        assertEquals(-2, bytes.getShort(46));
+        // A quiet sound is saved 8 times louder, see WavFile.
+        assertEquals(-16, bytes.getShort(46));
     }
 
     @Test

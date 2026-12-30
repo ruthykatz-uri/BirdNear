@@ -14,7 +14,7 @@
             android:id="@+id/picture"
             android:layout_width="match_parent"
             android:layout_height="240dp"
-            android:scaleType="centerCrop"
+            android:scaleType="fitCenter"
             android:visibility="gone"
             app:shapeAppearance="?attr/shapeAppearanceCornerMedium" />
 
@@ -114,6 +114,15 @@
             android:textAlignment="viewStart"
             android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/retry_button"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/try_again"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/text_credit"

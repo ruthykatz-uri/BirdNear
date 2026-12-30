@@ -195,7 +195,10 @@ export function welcome(done) {
     }
     const [name, key, ask] = pages[i];
     root.replaceChildren(el('progress', { max: pages.length, value: i + 1 }),
-      el('div', { class: 'middle' }, el('span', { class: 'big' }, icon(name)),
+      el('div', { class: 'middle' }, key === 'welcome_sound'
+        // The same bird as on the first welcome page of the Android app.
+        ? el('img', { class: 'bird', src: 'icon-180.png', alt: '' })
+        : el('span', { class: 'big' }, icon(name)),
         el('h2', {}, t(`${key}_title`)), el('p', {}, t(`${key}_text`))),
       button(t(ask ? `${key}_button` : 'next'), async () => {
         try {

@@ -99,6 +99,8 @@ const shared = {
   defaultThreshold: number('data/AppPreferences.java', /getInt\(THRESHOLD, (\d+)\)/, 'the threshold'),
   mostAlerts: number('background/NearbyBirds.java', /MOST_ALERTS = (\d+)/, 'MOST_ALERTS'),
   listeningPauseMs: number('background/ListeningRules.java', /PAUSE_MILLIS = ([\d_]+)/, 'the pause'),
+  leastSureToSave: Number(found(java('background/ListeningRules.java'), /LEAST_SURE_TO_SAVE = ([\d.]+)f/,
+    'LEAST_SURE_TO_SAVE')),
   newestShared: number('data/remote/SharedSightings.java', /NEWEST = (\d+)/, 'NEWEST'),
   reportsToHide: number('data/remote/SharedSightings.java', /REPORTS_TO_HIDE = (\d+)/, 'REPORTS_TO_HIDE'),
   modelVersion,

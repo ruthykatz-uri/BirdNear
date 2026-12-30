@@ -104,24 +104,36 @@
             <TextView
                 style="@style/SettingsTitle"
                 android:text="@string/language_title" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/language_system"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/language_system" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/language_english"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/language_english" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/language_hebrew"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/language_hebrew" />
+            <RadioGroup
+                android:id="@+id/language"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/language_system"
+                    android:textDirection="locale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/language_system" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/language_english"
+                    android:textDirection="locale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/language_english" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/language_hebrew"
+                    android:textDirection="locale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/language_hebrew" />
+            </RadioGroup>
+
             <TextView
                 style="@style/SettingsTitle"
                 android:text="@string/more_title" />

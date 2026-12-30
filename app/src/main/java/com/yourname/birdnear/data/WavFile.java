@@ -12,7 +12,21 @@ final class WavFile {
 
     private static final int HEADER_LENGTH = 44;
 
+    /** The loudest a saved sound is made: just under the largest number a "short" holds. */
+    private static final int TARGET_PEAK = 29_000;
+    /** A quiet sound is made at most this much louder, so that silence does not become noise. */
+    private static final float MOST_GAIN = 8;
+
     private WavFile() {
+    }
+
+    /** How many times louder to make a sound, so that it can be heard. Never quieter. */
+    static float gain(short[] sound) {
+        int peak = 1;
+        for (short number : sound) {
+            peak = Math.max(peak, Math.abs(number));
+        }
+        return Math.max(1, Math.min(MOST_GAIN, (float) TARGET_PEAK / peak));
     }
 
     static void write(File file, short[] sound, int samplesPerSecond) throws IOException {
@@ -28,8 +42,9 @@ final class WavFile {
         bytes.putShort((short) 2);              // Bytes per number
         bytes.putShort((short) 16);             // Bits per number
         bytes.put(text("data")).putInt(soundBytes);
+        float gain = gain(sound);
         for (short number : sound) {
-            bytes.putShort(number);
+            bytes.putShort((short) Math.round(number * gain));
         }
         Files.write(file.toPath(), bytes.array());
     }

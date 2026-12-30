@@ -103,6 +103,10 @@ public class SettingsFragment extends Fragment {
             showHours(start % 24, end % 24);
         });
 
+        String chosen = AppCompatDelegate.getApplicationLocales().toLanguageTags();
+        // Android writes Hebrew as "he" or as the older "iw".
+        binding.language.check(chosen.isEmpty() ? R.id.language_system
+                : chosen.startsWith("en") ? R.id.language_english : R.id.language_hebrew);
         binding.languageSystem.setOnClickListener(button -> setLanguage(""));
         binding.languageEnglish.setOnClickListener(button -> setLanguage("en"));
         binding.languageHebrew.setOnClickListener(button -> setLanguage("iw"));

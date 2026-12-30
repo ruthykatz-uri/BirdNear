@@ -87,7 +87,7 @@ async function heard(sound) {
   const place = freshPlace();
   const [best] = collector.best(1, area ? await placeWeights(area.lat, area.lng) : null);
   const now = Date.now();
-  if (!best || best.confidence * 100 < prefs.threshold
+  if (!best || best.confidence < Math.max(prefs.threshold / 100, shared.leastSureToSave)
       || now - (lastSaved.get(best.bird.code) ?? 0) < HOUR) {
     return;
   }

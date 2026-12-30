@@ -1,8 +1,12 @@
 package com.yourname.birdnear.ui;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Paint;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -11,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.databinding.FragmentBirdInfoBinding;
@@ -55,6 +60,7 @@ public class BirdInfoFragment extends Fragment {
                 viewModel.setInAlerts(page.bird(), !Boolean.TRUE.equals(button.getTag()));
             }
         });
+        binding.retryButton.setOnClickListener(button -> viewModel.retry());
         binding.shareButton.setOnClickListener(button -> share(viewModel.getPage().getValue()));
         viewModel.load(code);
     }
@@ -92,16 +98,38 @@ public class BirdInfoFragment extends Fragment {
             binding.picture.setContentDescription(getString(R.string.photo_of, name));
             Glide.with(this).load(bird.imageUrl).into(binding.picture);
             binding.imageCredit.setText(getString(R.string.picture_by, bird.imageCredit));
+            linkToSource(binding.imageCredit, bird.imageUrl);
         }
 
         boolean hasSound = bird.soundUrl != null;
         binding.soundButton.setVisibility(hasSound ? View.VISIBLE : View.GONE);
         binding.soundCredit.setVisibility(hasSound ? View.VISIBLE : View.GONE);
         if (hasSound) {
-            binding.soundButton.setOnClickListener(button -> player.play(bird.soundUrl));
+            binding.soundButton.setOnClickListener(button -> player.play(bird.soundUrl,
+                    () -> Snackbar.make(button, R.string.action_failed, Snackbar.LENGTH_LONG)
+                            .show()));
             binding.soundCredit.setText(getString(R.string.sound_by, bird.soundCredit));
+            linkToSource(binding.soundCredit, bird.soundUrl);
         }
         binding.textCredit.setVisibility(text != null ? View.VISIBLE : View.GONE);
+        binding.retryButton.setVisibility(
+                page.offline() && text == null ? View.VISIBLE : View.GONE);
+    }
+
+    /** The licences ask for a way to the original: its page on Wikimedia Commons. */
+    private void linkToSource(TextView credit, String fileUrl) {
+        String page = CommonsPage.of(fileUrl);
+        if (page == null) {
+            return;
+        }
+        credit.setPaintFlags(credit.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        credit.setOnClickListener(view -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(page)));
+            } catch (ActivityNotFoundException e) {
+                Snackbar.make(view, R.string.action_failed, Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     /** Sends the bird's names to any app the user picks. */

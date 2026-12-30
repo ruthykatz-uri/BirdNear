@@ -1,0 +1,29 @@
+# BirdNear terms of use
+
+Last updated: 30 December 2026
+
+## Using BirdNear
+
+BirdNear is free. It names birds with computer models that can be wrong. Do not rely on it for anything where a mistake would cause harm.
+
+## What you share
+
+Share only birds you really saw or heard yourself. No pictures of people, and nothing rude, hurtful, sexual, violent or commercial. Do not record conversations.
+
+What you post is shown to everyone who uses BirdNear. Post only what is yours to share. You keep your rights in it, and you let BirdNear show it to other users until you delete it.
+
+## Birds and places
+
+Do not disturb birds or nests, and do not play recordings to attract them. Respect private property and the law.
+
+## Reporting and removal
+
+You can report a post and block its author in the app. Posts and accounts that break these rules can be removed.
+
+## No warranty
+
+BirdNear comes as it is. It may change or stop. As far as the law allows, the developer is not liable for loss caused by using it.
+
+## Contact
+
+[add your e-mail address here before publishing].

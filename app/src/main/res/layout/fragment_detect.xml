@@ -103,6 +103,15 @@
         android:text="@string/always_listen"
         app:switchPadding="12dp" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="360dp"
+            android:gravity="center"
+            android:text="@string/always_listen_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
     <LinearLayout
         android:id="@+id/recent"
         android:layout_width="match_parent"

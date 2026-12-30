@@ -125,6 +125,13 @@ export function wav(samples, rate) {
   view.setUint16(34, 16, true);
   text(36, 'data');
   view.setUint32(40, samples.length * 2, true);
-  samples.forEach((x, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  // WavFile.gain: a quiet recording is made louder, so that it can be heard.
+  let peak = 1 / 32767;
+  for (const x of samples) {
+    peak = Math.max(peak, Math.abs(x));
+  }
+  const gain = Math.max(1, Math.min(8, 29000 / 32767 / peak));
+  samples.forEach((x, i) =>
+    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x * gain)) * 32767, true));
   return new Blob([view.buffer], { type: 'audio/wav' });
 }

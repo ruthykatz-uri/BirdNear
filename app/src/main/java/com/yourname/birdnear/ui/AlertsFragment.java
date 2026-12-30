@@ -74,6 +74,7 @@ public class AlertsFragment extends Fragment {
 
         binding.emptyState.setVisibility(alerts.isEmpty() ? View.VISIBLE : View.GONE);
         binding.emptyText.setText(!Cloud.isConfigured() ? R.string.online_not_set_up
+                : !Internet.isOn(requireContext()) ? R.string.no_internet
                 : nearOnly && place == null ? R.string.need_place : R.string.others_empty_text);
     }
 

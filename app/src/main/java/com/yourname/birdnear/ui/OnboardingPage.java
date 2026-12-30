@@ -31,7 +31,7 @@ record OnboardingPage(
     /** All the pages in order: three slides, then one page for each permission. */
     static List<OnboardingPage> createAll() {
         List<OnboardingPage> pages = new ArrayList<>();
-        pages.add(new OnboardingPage(R.drawable.ic_mic,
+        pages.add(new OnboardingPage(R.drawable.welcome_bird,
                 R.string.welcome_sound_title, R.string.welcome_sound_text, R.string.next));
         pages.add(new OnboardingPage(R.drawable.ic_camera,
                 R.string.welcome_photo_title, R.string.welcome_photo_text, R.string.next));

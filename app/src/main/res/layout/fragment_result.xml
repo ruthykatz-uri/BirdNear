@@ -33,11 +33,13 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/photo"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="16dp"
+                android:adjustViewBounds="true"
                 android:importantForAccessibility="no"
-                android:scaleType="centerCrop"
+                android:maxHeight="320dp"
                 android:visibility="gone"
                 app:shapeAppearance="?attr/shapeAppearanceCornerMedium" />
 

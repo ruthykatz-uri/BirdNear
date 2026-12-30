@@ -67,6 +67,17 @@ public class BirdInfoViewModel extends AndroidViewModel {
             return;
         }
         speciesCode = code;
+        fetch(code);
+    }
+
+    /** Asks Wikipedia again, after it could not be reached. */
+    void retry() {
+        if (speciesCode != null) {
+            fetch(speciesCode);
+        }
+    }
+
+    private void fetch(String code) {
         thread.execute(() -> {
             try {
                 SpeciesEntity bird = repository.getSaved(code);

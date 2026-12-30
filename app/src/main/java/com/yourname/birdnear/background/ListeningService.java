@@ -221,7 +221,8 @@ public class ListeningService extends Service {
         long now = System.currentTimeMillis();
         Log.d("ListeningService", "Heard: " + (best.isEmpty() ? "no bird"
                 : best.get(0).species().nameEn + " " + best.get(0).confidence()));
-        if (best.isEmpty() || best.get(0).confidence() < preferences.getThreshold()
+        if (best.isEmpty() || best.get(0).confidence() < Math.max(preferences.getThreshold(),
+                ListeningRules.LEAST_SURE_TO_SAVE)
                 || !rules.shouldSave(best.get(0).species().speciesCode, now)) {
             return;
         }

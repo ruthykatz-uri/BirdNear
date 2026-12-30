@@ -9,6 +9,12 @@ final class ListeningRules {
     /** It listens for 3 seconds out of every 10, to save the battery. */
     static final long PAUSE_MILLIS = 7_000;
 
+    /**
+     * Nobody looks at what is heard in the background before it is saved, so it has to be surer than
+     * on the screen: plain hiss can score just over one half.
+     */
+    static final float LEAST_SURE_TO_SAVE = 0.6f;
+
     static final int LOWEST_BATTERY_PERCENT = 20;
 
     /** A bird that keeps singing is saved once an hour, not every 10 seconds. */

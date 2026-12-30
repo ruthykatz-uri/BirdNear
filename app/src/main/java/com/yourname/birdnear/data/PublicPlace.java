@@ -21,7 +21,36 @@ public final class PublicPlace {
             "perfal",   // Peregrine falcon
             "leskes1",  // Lesser kestrel
             "eueowl1",  // Eurasian eagle-owl
-            "brfowl1"); // Brown fish owl
+            "brfowl1",  // Brown fish owl
+            "spaeag1",  // Spanish eagle
+            "steeag1",  // Steppe eagle
+            "grseag1",  // Greater spotted eagle
+            "leseag1",  // Lesser spotted eagle
+            "stseag",   // Steller's sea eagle
+            "hareag1",  // Harpy eagle
+            "grpeag1",  // Philippine eagle
+            "gyrfal",   // Gyrfalcon
+            "redkit1",  // Red kite
+            "norgos",   // Northern goshawk
+            "norhar1",  // Hen harrier
+            "snoowl1",  // Snowy owl
+            "grgowl",   // Great grey owl
+            "spoowl",   // Spotted owl
+            "blfowl1",  // Blakiston's fish owl
+            "waldra1",  // Northern bald ibis
+            "blasto1",  // Black stork
+            "whocra",   // Whooping crane
+            "reccra1",  // Red-crowned crane
+            "grccra1",  // Grey crowned crane
+            "litbus1",  // Little bustard
+            "wescap1",  // Western capercaillie
+            "corcra",   // Corn crake
+            "hyamac1",  // Hyacinth macaw
+            "bltmac1",  // Blue-throated macaw
+            "palcoc1",  // Palm cockatoo
+            "yehpar",   // Yellow-headed parrot
+            "grepar",   // Grey parrot
+            "sthbul1"); // Straw-headed bulbul
 
     private PublicPlace() {
     }

@@ -12,7 +12,8 @@
     android:layout_height="wrap_content"
     android:gravity="center"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="4dp">
 
     <ImageButton
         android:id="@+id/listen_button"
@@ -45,19 +46,19 @@
             android:id="@+id/text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:breakStrategy="balanced"
             android:textAlignment="viewStart"
-            android:maxWidth="360dp"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:maxWidth="440dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="@string/detect_text" />
 
         <com.yourname.birdnear.ui.SoundWaveView
             android:id="@+id/sound_wave"
             android:layout_width="240dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
             android:importantForAccessibility="no" />
 
         <com.google.android.material.button.MaterialButton
@@ -65,8 +66,8 @@
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="56dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="48dp"
             android:text="@string/open_camera"
             app:icon="@drawable/ic_camera" />
 
@@ -74,10 +75,18 @@
             android:id="@+id/always_listen"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:minHeight="48dp"
             android:text="@string/always_listen"
             app:switchPadding="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="520dp"
+            android:textAlignment="viewStart"
+            android:text="@string/always_listen_hint"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 </LinearLayout>
 

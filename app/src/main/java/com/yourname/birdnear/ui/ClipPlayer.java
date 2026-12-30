@@ -23,6 +23,11 @@ class ClipPlayer {
 
     /** Plays a sound file, or a sound on the internet. */
     void play(String pathOrAddress) {
+        play(pathOrAddress, () -> { });
+    }
+
+    /** The same, and {@code failed} runs if the sound cannot be played. */
+    void play(String pathOrAddress, Runnable onFailure) {
         stop();
         MediaPlayer player = new MediaPlayer();
         this.player = player;
@@ -35,6 +40,7 @@ class ClipPlayer {
             player.setOnCompletionListener(done -> ListeningService.setSoundPlaying(false));
             player.setOnErrorListener((failed, what, extra) -> {
                 ListeningService.setSoundPlaying(false);
+                onFailure.run();
                 return true;
             });
             ListeningService.setSoundPlaying(true);
@@ -42,6 +48,7 @@ class ClipPlayer {
         } catch (IOException e) {
             Log.w("ClipPlayer", "Could not play " + pathOrAddress, e);
             stop();
+            onFailure.run();
         }
     }
 

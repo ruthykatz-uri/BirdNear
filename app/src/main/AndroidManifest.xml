@@ -3,6 +3,8 @@
 
     <!-- What the app may ask the user for. The questions themselves are in OnboardingActivity. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Only to say "no internet" on the screens that need it. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
