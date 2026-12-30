@@ -24,6 +24,20 @@ final class SharedFilter {
     }
 
     /**
+     * The Alerts tab: what other users shared.
+     *
+     * @param myId the user who looks, or null when nobody is signed in yet
+     * @param near {lat, lng} to show only sightings close to it, or null for everywhere
+     */
+    static List<SharedSighting> fromOthers(List<SharedSighting> all, @Nullable String myId,
+            Set<String> reported, Set<String> blocked, @Nullable double[] near, int radiusKm) {
+        List<SharedSighting> result = apply(withoutReported(all, reported), blocked, 0, near,
+                radiusKm, "");
+        result.removeIf(sighting -> myId != null && myId.equals(sighting.userId));
+        return result;
+    }
+
+    /**
      * @param blocked users whose posts are left out
      * @param since   only sightings after this time
      * @param near    {lat, lng} to show only sightings close to it, or null for everywhere

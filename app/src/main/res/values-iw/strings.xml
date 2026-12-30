@@ -5,6 +5,7 @@
     <!-- Bottom bar -->
     <string name="tab_detect">זיהוי</string>
     <string name="tab_map">מפה</string>
+    <string name="tab_alerts">התראות</string>
     <string name="tab_sightings">תצפיות</string>
     <string name="tab_life_list">רשימת חיים</string>
 
@@ -121,7 +122,7 @@
     <string name="channel_nearby">ציפורים בסביבה</string>
     <string name="channel_listening">האזנה רציפה</string>
     <string name="alert_title">%1$s בסביבה</string>
-    <string name="alert_text">דווח במרחק של עד %1$d ק&quot;מ ממך</string>
+    <string name="alert_text">דווח במרחק של עד %1$d ק״מ ממך</string>
 
     <!-- Settings -->
     <string name="settings_screen">הגדרות</string>
@@ -136,7 +137,7 @@
     <string name="share_note">כל מי שמשתמש באפליקציה יראה אותן, עם השם הפרטי שלך. המיקום מעוגל לכקילומטר, ובציפורים נדירות אף יותר.</string>
     <string name="alerts_title">התראות בסביבה</string>
     <string name="alerts_switch">להודיע לי על ציפורים שדווחו בסביבה</string>
-    <string name="alert_radius">במרחק של עד %1$d ק&quot;מ</string>
+    <string name="alert_radius">במרחק של עד %1$d ק״מ</string>
     <string name="identify_title">זיהוי</string>
     <string name="threshold">לעצור את ההאזנה בוודאות של %1$d%%</string>
     <string name="language_title">שפה</string>
@@ -158,6 +159,8 @@
     <string name="shared_empty_title">עדיין אין כאן תצפיות</string>
     <string name="shared_empty_text">תצפיות שמשתמשים משתפים יופיעו כאן.</string>
     <string name="need_place">כדאי לפתוח את לשונית המפה וללחוץ על כפתור המיקום, כדי שהאפליקציה תדע מה קרוב אליך.</string>
+    <string name="others_empty_title">אין עדיין התראות</string>
+    <string name="others_empty_text">ציפורים שאנשים אחרים משתפים יופיעו כאן ברגע שידווחו.</string>
     <string name="no_match">אין ציפור בשם הזה</string>
     <string name="seen_by">שותף על ידי %1$s</string>
     <string name="about_here">בסביבות %1$.2f, %2$.2f</string>

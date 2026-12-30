@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/area"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/area_world"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/filter_world" />
+
+        <!-- Its text is the distance chosen in the settings. -->
+        <com.google.android.material.chip.Chip
+            android:id="@+id/area_nearby"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Within 10 km" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/alerts_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingVertical="8dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_sighting" />
+
+        <!-- Shown instead of the list when there is nothing in it. -->
+        <LinearLayout
+            android:id="@+id/empty_state"
+            style="@style/EmptyState"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/EmptyStateIcon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_notifications" />
+
+            <TextView
+                style="@style/EmptyStateTitle"
+                android:text="@string/others_empty_title" />
+
+            <TextView
+                android:id="@+id/empty_text"
+                style="@style/EmptyStateText"
+                android:text="@string/others_empty_text" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

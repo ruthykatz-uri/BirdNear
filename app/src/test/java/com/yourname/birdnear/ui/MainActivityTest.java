@@ -31,6 +31,7 @@ public class MainActivityTest {
     public void everyTabShowsItsOwnTitle() {
         assertEquals("Detect", titleOfTab(R.id.tab_detect));
         assertEquals("Map", titleOfTab(R.id.tab_map));
+        assertEquals("Alerts", titleOfTab(R.id.tab_alerts));
         assertEquals("Sightings", titleOfTab(R.id.tab_sightings));
         assertEquals("Life list", titleOfTab(R.id.tab_life_list));
     }
@@ -39,6 +40,7 @@ public class MainActivityTest {
     @Config(qualifiers = "iw")
     public void tabsAreInHebrewOnAHebrewPhone() {
         assertEquals("זיהוי", titleOfTab(R.id.tab_detect));
+        assertEquals("התראות", titleOfTab(R.id.tab_alerts));
         assertEquals("תצפיות", titleOfTab(R.id.tab_sightings));
     }
 

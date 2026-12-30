@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** The third tab: the user's own sightings, those near them, and those of the whole world. */
+/** The Sightings tab: the user's own sightings, those near them, and those of the whole world. */
 public class SightingsFragment extends Fragment {
 
     private static final int MINE = 0;

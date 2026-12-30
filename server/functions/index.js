@@ -1,10 +1,10 @@
-// The server side of BirdNear: five small functions that run in Firebase.
+// The server side of BirdNear: four small functions that run in Firebase.
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getDatabase } = require('firebase-admin/database');
 const { getMessaging } = require('firebase-admin/messaging');
 const { getStorage } = require('firebase-admin/storage');
 const { getAuth } = require('firebase-admin/auth');
-const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onValueCreated } = require('firebase-functions/v2/database');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret, defineString, defineInt } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
@@ -12,7 +12,7 @@ const { geohashQueryBounds, geohashForLocation } = require('geofire-common');
 const logic = require('./logic');
 
 initializeApp();
-const db = getFirestore();
+const db = getDatabase();
 
 // Secrets stay on the server and never reach the phones. Set them with
 // "firebase functions:secrets:set EBIRD_API_KEY" (and the same for GEMINI_API_KEY).
@@ -24,18 +24,24 @@ const perUserPerDay = defineInt('AI_CALLS_PER_USER_PER_DAY', { default: 10 });
 const allUsersPerDay = defineInt('AI_CALLS_PER_DAY', { default: 200 });
 
 const LARGEST_RADIUS_KM = 50;
+// A function that watches the database must run where the database is.
+const DATABASE_REGION = 'europe-west1';
 
 /** Sends an alert to the users who are close to a new sighting. */
-exports.onSightingCreated = onDocumentCreated('sightings/{sightingId}', async (event) => {
-  const sighting = event.data.data();
+exports.onSightingCreated = onValueCreated({
+  ref: '/sightings/{sightingId}',
+  region: DATABASE_REGION,
+}, async (event) => {
+  const sighting = event.data.val();
   if (sighting.lat == null) {
     return;
   }
   // Only users in the squares around the sighting are read, not all of them.
   const bounds = geohashQueryBounds([sighting.lat, sighting.lng], LARGEST_RADIUS_KM * 1000);
   const answers = await Promise.all(bounds.map(([from, to]) =>
-    db.collection('users').orderBy('geohash').startAt(from).endAt(to).get()));
-  const users = answers.flatMap((answer) => answer.docs.map((d) => ({ uid: d.id, ...d.data() })));
+    db.ref('users').orderByChild('geohash').startAt(from).endAt(to).get()));
+  const users = answers.flatMap((answer) =>
+    Object.entries(answer.val() ?? {}).map(([uid, user]) => ({ uid, ...user })));
 
   const messaging = getMessaging();
   await Promise.all(logic.usersToAlert(sighting, users).map((user) => messaging.send({
@@ -55,22 +61,6 @@ exports.onSightingCreated = onDocumentCreated('sightings/{sightingId}', async (e
   }).catch((error) => logger.warn('Could not alert a user', error.code))));
 });
 
-/** Counts reports, and hides a post when enough different users reported it. */
-exports.onReport = onDocumentCreated('reports/{reportId}', async (event) => {
-  const sighting = db.collection('sightings').doc(event.data.data().sightingId);
-  await db.runTransaction(async (transaction) => {
-    const current = await transaction.get(sighting);
-    if (!current.exists) {
-      return;
-    }
-    // The phone that reports counts too, so count the reports themselves and never go back.
-    const reports = await transaction.get(
-      db.collection('reports').where('sightingId', '==', sighting.id));
-    const count = Math.max(current.data().reportCount || 0, reports.size);
-    transaction.update(sighting, { reportCount: count, hidden: count >= logic.REPORTS_TO_HIDE });
-  });
-});
-
 /** Recent eBird sightings near a place. The answer is kept for an hour, to be kind to eBird. */
 exports.ebirdNearby = onCall({ secrets: [ebirdKey] }, async (request) => {
   if (!request.auth) {
@@ -83,10 +73,10 @@ exports.ebirdNearby = onCall({ secrets: [ebirdKey] }, async (request) => {
   const radius = Math.max(1, Math.min(LARGEST_RADIUS_KM, Math.round(radiusKm || 10)));
   const locale = language === 'he' ? 'he' : 'en';
   const key = `${geohashForLocation([lat, lng], 5)}_${radius}_${locale}`;
-  const cache = db.collection('ebirdCache').doc(key);
-  const cached = await cache.get();
-  if (cached.exists && Date.now() - cached.data().fetchedAt < 60 * 60 * 1000) {
-    return { observations: cached.data().observations };
+  const cache = db.ref(`ebirdCache/${key}`);
+  const cached = (await cache.get()).val();
+  if (cached && Date.now() - cached.fetchedAt < 60 * 60 * 1000) {
+    return { observations: cached.observations ?? [] }; // An empty list is not saved at all.
   }
 
   const url = 'https://api.ebird.org/v2/data/obs/geo/recent'
@@ -141,12 +131,12 @@ exports.deleteAccount = onCall(async (request) => {
     throw new HttpsError('unauthenticated', 'Sign in first');
   }
   const { uid } = request.auth;
-  for (const collection of ['sightings', 'reports']) {
-    const theirs = await db.collection(collection).where('userId', '==', uid).get();
-    await Promise.all(theirs.docs.map((d) => d.ref.delete()));
+  for (const list of ['sightings', 'reports']) {
+    const theirs = await db.ref(list).orderByChild('userId').equalTo(uid).get();
+    await Promise.all(Object.keys(theirs.val() ?? {}).map((key) => db.ref(list).child(key).remove()));
   }
   await getStorage().bucket().deleteFiles({ prefix: `media/${uid}/` });
-  await db.recursiveDelete(db.collection('users').doc(uid));
+  await db.ref(`users/${uid}`).remove();
   // Last, so that if something above fails the user can try again.
   await getAuth().deleteUser(uid);
   return { deleted: true };
@@ -155,15 +145,15 @@ exports.deleteAccount = onCall(async (request) => {
 /** Counts today's questions, and refuses when a limit is reached. */
 async function countAiCall(uid) {
   const today = new Date().toISOString().slice(0, 10);
-  const mine = db.collection('usage').doc(`${today}_${uid}`);
-  const everyone = db.collection('usage').doc(today);
-  await db.runTransaction(async (transaction) => {
-    const [a, b] = await transaction.getAll(mine, everyone);
-    if ((a.data()?.calls || 0) >= perUserPerDay.value()
-        || (b.data()?.calls || 0) >= allUsersPerDay.value()) {
-      throw new HttpsError('resource-exhausted', 'No more online questions today');
+  const { committed } = await db.ref(`usage/${today}`).transaction((usage) => {
+    const all = usage?.all ?? 0;
+    const mine = usage?.users?.[uid] ?? 0;
+    if (mine >= perUserPerDay.value() || all >= allUsersPerDay.value()) {
+      return undefined; // Changes nothing.
     }
-    transaction.set(mine, { calls: FieldValue.increment(1) }, { merge: true });
-    transaction.set(everyone, { calls: FieldValue.increment(1) }, { merge: true });
+    return { all: all + 1, users: { ...usage?.users, [uid]: mine + 1 } };
   });
+  if (!committed) {
+    throw new HttpsError('resource-exhausted', 'No more online questions today');
+  }
 }

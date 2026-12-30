@@ -122,10 +122,12 @@ for (const model of models) {
 
 // Ask online and eBird work only when the Android app was built with Cloud Functions.
 const local = path.join(root, 'local.properties');
-const functions = fs.existsSync(local) && /^FIREBASE_FUNCTIONS\s*=\s*true\s*$/m.test(read(local));
+const properties = fs.existsSync(local) ? read(local) : '';
+const functions = /^FIREBASE_FUNCTIONS\s*=\s*true\s*$/m.test(properties);
+const databaseUrl = /^FIREBASE_DATABASE_URL\s*=\s*(\S+)\s*$/m.exec(properties)?.[1] ?? '';
 if (!check) {
   fs.mkdirSync(path.join(web, 'vendor'), { recursive: true });
-  fs.writeFileSync(path.join(web, 'vendor', 'settings.js'), `export default { functions: ${functions} };\n`);
+  fs.writeFileSync(path.join(web, 'vendor', 'settings.js'), `export default ${JSON.stringify({ functions, databaseUrl })};\n`);
 }
 
 // Libraries, taken from node_modules so that the page loads nothing from other people's servers.

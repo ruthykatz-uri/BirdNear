@@ -1,10 +1,10 @@
-// MainActivity: the four tabs, the top bar, and what runs while the app is open.
+// MainActivity: the five tabs, the top bar, and what runs while the app is open.
 import * as backend from './backend.js';
 import { prefs } from './store.js';
 import { register, show, tab, go, back } from './router.js';
 import { detectScreen, cameraScreen, resultScreen } from './detect.js';
 import { mapScreen } from './map.js';
-import { sightingsScreen, lifeListScreen } from './sightings.js';
+import { alertsScreen, sightingsScreen, lifeListScreen } from './sightings.js';
 import { birdScreen } from './bird.js';
 import { settingsScreen, textScreen, welcome } from './settings.js';
 import { checkNearby } from './alerts.js';
@@ -14,7 +14,8 @@ import { t, language } from './texts.js';
 import { el, icon, iconButton, state, changed, message } from './ui.js';
 
 const TABS = [['detect', 'mic', 'tab_detect'], ['map', 'map', 'tab_map'],
-  ['sightings', 'list', 'tab_sightings'], ['life', 'trophy', 'tab_life_list']];
+  ['alerts', 'bell', 'tab_alerts'], ['sightings', 'list', 'tab_sightings'],
+  ['life', 'trophy', 'tab_life_list']];
 const TITLES = { result: 'result_screen', camera: 'camera_screen', bird: 'bird_screen',
   settings: 'settings_screen', text: 'settings_screen' };
 
@@ -33,7 +34,7 @@ function frame(name, canGoBack, root) {
     icon(picture), el('span', {}, t(label)))));
 }
 
-register({ detect: detectScreen, camera: cameraScreen, result: resultScreen, map: mapScreen,
+register({ detect: detectScreen, camera: cameraScreen, result: resultScreen, map: mapScreen, alerts: alertsScreen,
   sightings: sightingsScreen, life: lifeListScreen, bird: birdScreen, settings: settingsScreen,
   text: textScreen }, frame);
 

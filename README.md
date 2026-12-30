@@ -13,6 +13,7 @@ you found, and can share sightings with other people.
 | Always-on listening, with a Stop button | Nothing |
 | Bird pages from Wikipedia | Internet |
 | Map: where you are, and where the birds of "My alerts" were last seen | A Google Maps key |
+| Alerts tab: the birds that other users shared, live | A Firebase project |
 | Accounts, sharing, Near me and World lists, reports | A Firebase project |
 | Push alerts, eBird sightings, "Ask online" | Firebase paid plan and keys |
 | iPhone web app that works like the Android app ([docs/IPHONE.md](docs/IPHONE.md)) | A Firebase project |

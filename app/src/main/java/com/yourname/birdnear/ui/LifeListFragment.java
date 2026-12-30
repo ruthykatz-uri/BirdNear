@@ -20,7 +20,7 @@ import com.yourname.birdnear.databinding.ItemLifeBinding;
 
 import java.util.List;
 
-/** The fourth tab: how many species the user found, the badges, and the species themselves. */
+/** The last tab: how many species the user found, the badges, and the species themselves. */
 public class LifeListFragment extends Fragment {
 
     public LifeListFragment() {

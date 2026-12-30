@@ -1,0 +1,79 @@
+// Who may read and write what in the Realtime Database. Anything not written here is forbidden.
+{
+  "rules": {
+    "sightings": {
+      // "shownAt" is the time of the bird, and a hidden post has none. So everyone may read the
+      // list only by "shownAt" and from some time on, which leaves the hidden posts out. Users may also list
+      // their own posts.
+      ".read": "auth != null && ((query.orderByChild == 'shownAt' && query.startAt != null) || (query.orderByChild == 'userId' && query.equalTo == auth.uid))",
+      ".indexOn": ["shownAt", "userId"],
+      "$id": {
+        ".read": "auth != null && (data.child('hidden').val() != true || data.child('userId').val() == auth.uid)",
+        // Posting needs a real account, not the anonymous one the app starts with. Nobody edits a
+        // post, and only its owner removes it.
+        ".write": "auth != null && ((!data.exists() && newData.exists() && auth.token.firebase.sign_in_provider != 'anonymous' && newData.child('userId').val() == auth.uid && newData.child('reportCount').val() == 0 && newData.child('hidden').val() == false && newData.child('shownAt').val() == newData.child('timestamp').val()) || (data.exists() && !newData.exists() && data.child('userId').val() == auth.uid))",
+        ".validate": "newData.hasChildren(['speciesCode', 'scientificName', 'confidence', 'source', 'timestamp', 'userId', 'reportCount', 'hidden']) && newData.hasChild('lat') == newData.hasChild('lng') && newData.hasChild('lat') == newData.hasChild('geohash')",
+        "speciesCode": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{3,12}$/)" },
+        "scientificName": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "nameEn": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "nameHe": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "userName": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "userId": { ".validate": "newData.isString()" },
+        "confidence": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1" },
+        "source": { ".validate": "newData.isString() && newData.val().matches(/^(SOUND|PHOTO|MANUAL)$/)" },
+        "timestamp": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() % 1 == 0 && newData.val() <= now + 600000" },
+        // Public places are rounded to two decimals, about one kilometre.
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90 && ((newData.val() * 100 % 1 < 0.001 && newData.val() * 100 % 1 > -0.001) || newData.val() * 100 % 1 > 0.999 || newData.val() * 100 % 1 < -0.999)" },
+        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180 && ((newData.val() * 100 % 1 < 0.001 && newData.val() * 100 % 1 > -0.001) || newData.val() * 100 % 1 > 0.999 || newData.val() * 100 % 1 < -0.999)" },
+        "geohash": { ".validate": "newData.isString() && newData.val().length <= 6" },
+        // The files of a sighting must be in its owner's own folder.
+        "photoUrl": { ".validate": "newData.val() == 'media/' + auth.uid + '/' + $id + '.jpg'" },
+        "audioUrl": { ".validate": "newData.val() == 'media/' + auth.uid + '/' + $id + '.wav'" },
+        // These three change only together with a new report of the same user. The third report
+        // hides the post (REPORTS_TO_HIDE in SharedSightings.java).
+        "reportCount": {
+          ".write": "auth != null && data.exists() && newData.val() == data.val() + 1 && !root.child('reports/' + $id + '_' + auth.uid).exists() && newData.parent().parent().parent().child('reports/' + $id + '_' + auth.uid).exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "hidden": {
+          ".write": "auth != null && data.val() == false && newData.parent().child('reportCount').val() == data.parent().child('reportCount').val() + 1 && newData.val() == (newData.parent().child('reportCount').val() >= 3)",
+          ".validate": "newData.isBoolean()"
+        },
+        "shownAt": {
+          ".write": "auth != null && data.exists() && !newData.exists() && data.parent().child('hidden').val() == false && newData.parent().child('hidden').val() == true",
+          ".validate": "newData.isNumber()"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    // One report per user per post: the key says both.
+    "reports": {
+      ".indexOn": ["sightingId", "userId"],
+      "$id": {
+        // It must raise the post's count in the same step, and hide it when it is the third.
+        ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && !data.exists() && newData.child('userId').val() == auth.uid && newData.child('sightingId').isString() && $id == newData.child('sightingId').val() + '_' + auth.uid && root.child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == false && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() == root.child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() + 1 && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/hidden').val() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() >= 3) && newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/shownAt').exists() == (newData.parent().parent().child('sightings/' + newData.child('sightingId').val() + '/reportCount').val() < 3)",
+        ".validate": "newData.hasChildren(['sightingId', 'userId', 'reason', 'createdAt'])",
+        "sightingId": { ".validate": true },
+        "userId": { ".validate": true },
+        "reason": { ".validate": "newData.isString() && newData.val().matches(/^(wrong|abusive|sensitive)$/)" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    // Private: the notification address and the last place are nobody else's business.
+    "users": {
+      ".indexOn": ["geohash"],
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "alertsOn": { ".validate": "newData.isBoolean()" },
+        "alertRadiusKm": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 50" },
+        "fcmToken": { ".validate": "newData.isString() && newData.val().length <= 4096" },
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "geohash": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

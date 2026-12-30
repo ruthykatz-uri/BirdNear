@@ -66,6 +66,11 @@ export function filterShared(all, { reported, blocked, since = 0, near = null, r
     && matches(wanted, s.nameEn, s.nameHe, s.scientificName));
 }
 
+/** SharedFilter.fromOthers: the Alerts tab. */
+export function fromOthers(all, myId, filter) {
+  return filterShared(all, filter).filter((s) => !myId || s.userId !== myId);
+}
+
 /** LastSpotted.find */
 export function lastSpotted(alerts, own, others) {
   return alerts.map((bird) => {

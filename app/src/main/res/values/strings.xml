@@ -7,6 +7,7 @@
     <!-- Bottom bar -->
     <string name="tab_detect">Detect</string>
     <string name="tab_map">Map</string>
+    <string name="tab_alerts">Alerts</string>
     <string name="tab_sightings">Sightings</string>
     <string name="tab_life_list">Life list</string>
 
@@ -158,6 +159,8 @@
     <string name="shared_empty_title">No sightings here yet</string>
     <string name="shared_empty_text">Sightings that users share will appear here.</string>
     <string name="need_place">Open the Map tab and tap the location button, so the app knows what is near you.</string>
+    <string name="others_empty_title">No alerts yet</string>
+    <string name="others_empty_text">Birds that other people share will show up here as soon as they are reported.</string>
     <string name="no_match">No bird with that name</string>
     <string name="seen_by">Shared by %1$s</string>
     <string name="about_here">Around %1$.2f, %2$.2f</string>

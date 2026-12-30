@@ -1,17 +1,62 @@
-// SightingsFragment, SightingDetails and LifeListFragment of the Android app.
+// AlertsFragment, SightingsFragment, SightingDetails and LifeListFragment of the Android app.
 import shared from './generated/shared.js';
 import * as backend from './backend.js';
 import * as store from './store.js';
 import { prefs } from './store.js';
-import { filterShared, matches } from './core.js';
+import { filterShared, fromOthers, matches } from './core.js';
+import { distanceKm } from './sighting.js';
 import { deleteSighting } from './sharing.js';
 import { t, q, birdName, language } from './texts.js';
 import { el, icon, button, iconButton, emptyState, message, dialog, confirmBox, choices, play,
-  stopPlaying, dateTime, state, watch, changed, signedIn } from './ui.js';
+  stopPlaying, dateTime, ago, state, watch, changed, signedIn } from './ui.js';
 import { go } from './router.js';
 
 export const nameOf = (s) =>
   birdName({ en: s.nameEn, he: s.nameHe, scientific: s.scientificName });
+
+let nearbyOnly = false;
+
+/** The Alerts tab: the birds that other users shared, newest first. New ones appear by themselves. */
+export function alertsScreen(root) {
+  const chips = [t('filter_world'), t('alert_radius', prefs.radius)].map((label, i) =>
+    button(label, () => {
+      nearbyOnly = i === 1;
+      draw();
+    }, 'chip'));
+  const list = el('div');
+  root.append(el('div', { class: 'chips' }, chips), list);
+
+  const draw = () => {
+    chips.forEach((chip, i) => chip.setAttribute('aria-pressed', nearbyOnly === (i === 1)));
+    const place = prefs.lastPlace;
+    // Shared places are rounded to about 1 km, so metres would promise too much.
+    const distance = (s) => {
+      const km = distanceKm(place, s);
+      return km < 1 ? t('alert_radius', 1) : t('km_away', km);
+    };
+    const alerts = nearbyOnly && !place ? [] : fromOthers(state.everyone, state.user?.uid,
+      { reported: prefs.reported, blocked: prefs.blocked, near: nearbyOnly ? place : null,
+        radiusKm: prefs.radius });
+    list.replaceChildren(...(alerts.length ? alerts.map((s) => el('div',
+      { class: 'card', onclick: () => sharedDetails(s) },
+      el('span', { class: 'round' }, icon(s.source === 'PHOTO' ? 'camera' : 'mic')),
+      el('div', { class: 'grow' }, el('strong', {}, nameOf(s)),
+        el('small', { dir: 'ltr' }, s.scientificName),
+        // The clock of the other phone may be a little ahead, which would read "in 2 minutes".
+        el('small', {}, [ago(Math.min(s.timestamp, Date.now())), s.userName, place && s.lat != null && distance(s)]
+          .filter(Boolean).join(' · '))),
+      el('span', {}, new Intl.NumberFormat(language(), { style: 'percent' })
+        .format(s.confidence))))
+      : [emptyState(t('others_empty_title'), t(!state.online ? 'online_not_set_up'
+        : nearbyOnly && !place ? 'need_place' : 'others_empty_text'))]));
+  };
+  draw();
+  const unwatch = watch(draw);
+  return () => {
+    unwatch();
+    stopPlaying();
+  };
+}
 
 let chosenTab = 0;
 

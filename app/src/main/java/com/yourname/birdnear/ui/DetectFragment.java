@@ -43,7 +43,7 @@ import java.util.Set;
 /**
  * The first tab, with the Listen button. The Camera button arrives in week 3.
  *
- * <p>A fragment is a part of a screen. The four tabs are four fragments inside MainActivity.
+ * <p>A fragment is a part of a screen. The five tabs are five fragments inside MainActivity.
  */
 public class DetectFragment extends Fragment {
 
@@ -265,7 +265,7 @@ public class DetectFragment extends Fragment {
         hideMicrophoneMessage();
     }
 
-    /** A message at the bottom of the screen, just above the four tabs. */
+    /** A message at the bottom of the screen, just above the tabs. */
     private Snackbar message(int text) {
         return Snackbar.make(requireView(), text, Snackbar.LENGTH_LONG)
                 .setAnchorView(requireActivity().findViewById(R.id.bottom_bar));
