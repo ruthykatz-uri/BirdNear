@@ -41,4 +41,8 @@ public enum Badge {
             case DAYS -> state.days();
         });
     }
+
+    public boolean isEarned(Game.State state) {
+        return have(state) == need;
+    }
 }

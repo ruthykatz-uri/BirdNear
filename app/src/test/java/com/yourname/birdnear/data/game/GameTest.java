@@ -43,6 +43,7 @@ public class GameTest {
         assertTrue(reward.isNewPlace());
         assertTrue(reward.isNewLevel());
         assertEquals(List.of(Game.Task.ONE_BIRD, Game.Task.NEW_PLACE), reward.goals());
+        assertEquals(List.of(Badge.FIRST_BIRD), reward.badges());
         assertEquals(2, reward.after().level());
         assertEquals(1, reward.after().stage());
     }
@@ -54,6 +55,7 @@ public class GameTest {
         assertEquals(0, again.points());
         assertFalse(again.isNewKind());
         assertTrue(again.goals().isEmpty());
+        assertTrue(again.badges().isEmpty());
     }
 
     @Test
@@ -135,6 +137,26 @@ public class GameTest {
         assertEquals(5, Badge.TEN_KINDS.have(state));
         assertEquals(3, Badge.THREE_PLACES.have(state));
         assertEquals(5, Badge.TEN_DAYS.have(state));
+    }
+
+    @Test
+    public void aBirdBringsABadgeOnlyWhenItCompletesIt() {
+        Find first = find("hoopoe", 0, 32.1, 34.8);
+        Find second = find("hoopoe", 0, 32.2, 34.8);
+        Find third = find("hoopoe", 0, 32.3, 34.8);
+        assertTrue(Game.reward(List.of(first), second, ZONE).badges().isEmpty());
+        // Only the badge: the kind is known, the goals are done, and the level stays.
+        Game.Reward reward = Game.reward(List.of(first, second), third, ZONE);
+        assertEquals(List.of(Badge.THREE_PLACES), reward.badges());
+        assertEquals(30, reward.points());
+        assertFalse(reward.isNewLevel());
+        assertTrue(reward.goals().isEmpty());
+        assertTrue(Game.reward(List.of(first, second, third), find("hoopoe", 0, 32.4, 34.8), ZONE)
+                .badges().isEmpty());
+        // One bird can bring several.
+        assertEquals(List.of(Badge.THREE_PLACES, Badge.THREE_DAYS), Game.reward(
+                List.of(first, find("hoopoe", 1, 32.2, 34.8)), find("hoopoe", 2, 32.3, 34.8), ZONE)
+                .badges());
     }
 
     private static Game.State play(LocalDate today, Find... finds) {

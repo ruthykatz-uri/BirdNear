@@ -90,6 +90,12 @@ export function play(finds, today) {
     goalsDone: goals.filter((goal) => goal.done).length };
 }
 
+/** Badge.have: how many the user has of what the badge counts, never more than needed. */
+export const badgeHave = ({ of, need }, state) =>
+  Math.min(need, { KINDS: state.kinds.size, PLACES: state.places.size, DAYS: state.days }[of]);
+
+export const isEarned = (badge, state) => badgeHave(badge, state) === badge.need;
+
 /** Game.reward: what one more bird brought. @param before all birds without `added` */
 export function reward(before, added) {
   const day = dayOf(added.timestamp);
@@ -97,12 +103,9 @@ export function reward(before, added) {
   const after = play([...before, added], day);
   return { points: after.points - old.points, isNewKind: after.kinds.size > old.kinds.size,
     isNewPlace: after.places.size > old.places.size, isNewLevel: after.level > old.level,
-    goals: after.goals.filter((goal, i) => goal.done && !old.goals[i].done), after };
+    goals: after.goals.filter((goal, i) => goal.done && !old.goals[i].done),
+    badges: shared.badges.filter((badge) => isEarned(badge, after) && !isEarned(badge, old)), after };
 }
-
-/** Badge.have: how many the user has of what the badge counts, never more than needed. */
-export const badgeHave = ({ of, need }, state) =>
-  Math.min(need, { KINDS: state.kinds.size, PLACES: state.places.size, DAYS: state.days }[of]);
 
 /**
  * Explore.find: what other people heard around here in the last days. Birds that people disturb or

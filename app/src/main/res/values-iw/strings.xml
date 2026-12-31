@@ -203,6 +203,7 @@
     <string name="reward_new">חדשה באוסף שלך</string>
     <string name="reward_level">הגעת לרמה %1$d</string>
     <string name="reward_goal">משימה הושלמה</string>
+    <string name="reward_badge">תג חדש</string>
     <string name="reward_line">%1$s: ‎+%2$d</string>
     <string name="reward_new_kind">מין חדש</string>
     <string name="reward_new_place">מקום חדש</string>

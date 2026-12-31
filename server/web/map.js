@@ -174,7 +174,8 @@ export function mapScreen(root) {
    */
   function drawNearby(nearby) {
     if (!nearby.length) {
-      cards.replaceChildren(el('p', { class: 'card' }, t(here ? 'explore_empty' : 'explore_need_place')));
+      cards.replaceChildren(el('p', { class: 'card' }, t(!navigator.onLine ? 'no_internet'
+        : here ? 'explore_empty' : 'explore_need_place')));
       return;
     }
     cards.replaceChildren(...nearby.map(({ sighting, km, isNew }) => {

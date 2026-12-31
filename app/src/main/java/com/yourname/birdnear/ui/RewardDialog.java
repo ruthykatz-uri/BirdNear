@@ -6,6 +6,7 @@ import android.view.animation.OvershootInterpolator;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.badges.Badge;
 import com.yourname.birdnear.data.game.Game;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.databinding.DialogRewardBinding;
@@ -21,7 +22,8 @@ final class RewardDialog {
 
     /** False for a bird that only brought a few points, which a short message can say. */
     static boolean isWorthIt(Game.Reward reward) {
-        return reward.isNewKind() || reward.isNewLevel() || !reward.goals().isEmpty();
+        return reward.isNewKind() || reward.isNewLevel() || !reward.badges().isEmpty()
+                || !reward.goals().isEmpty();
     }
 
     /** @param openBird opens the page of the bird */
@@ -32,6 +34,7 @@ final class RewardDialog {
         binding.companion.setImageResource(GameLook.companion(state));
         binding.title.setText(reward.isNewKind() ? context.getString(R.string.reward_new)
                 : reward.isNewLevel() ? context.getString(R.string.reward_level, state.level())
+                : !reward.badges().isEmpty() ? context.getString(R.string.reward_badge)
                 : context.getString(R.string.reward_goal));
         binding.name.setText(bird.getName(context.getString(R.string.language_code)));
         binding.lines.setText(String.join("\n", lines(context, reward)));
@@ -73,6 +76,9 @@ final class RewardDialog {
         }
         if (reward.isNewKind() && reward.isNewLevel()) {
             lines.add(context.getString(R.string.reward_level, reward.after().level()));
+        }
+        for (Badge badge : reward.badges()) {
+            lines.add(context.getString(R.string.badge_earned, GameLook.name(context, badge)));
         }
         return lines;
     }

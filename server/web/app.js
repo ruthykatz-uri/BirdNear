@@ -76,7 +76,10 @@ async function start() {
   await connect();
 }
 
+// Internet.watch: some screens say that there is no internet.
+window.addEventListener('offline', changed);
 window.addEventListener('online', () => {
+  changed();
   if (!state.online) {
     connect();
   }

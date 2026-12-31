@@ -164,7 +164,7 @@ public class GameFragment extends Fragment {
 
     private void showBadge(ItemBadgeBinding view, Badge badge, Game.State state) {
         int have = badge.have(state);
-        boolean earned = have == badge.need;
+        boolean earned = badge.isEarned(state);
         view.medal.setImageResource(switch (badge.of) {
             case KINDS -> R.drawable.ic_bird;
             case PLACES -> R.drawable.ic_map;
@@ -176,12 +176,7 @@ public class GameFragment extends Fragment {
             view.medal.setImageTintList(ContextCompat.getColorStateList(requireContext(),
                     R.color.badge_locked));
         }
-        String label = badge == Badge.FIRST_BIRD ? getString(R.string.badge_first)
-                : getString(switch (badge.of) {
-                    case KINDS -> R.string.badge_kinds;
-                    case PLACES -> R.string.badge_places;
-                    case DAYS -> R.string.badge_days;
-                }, badge.need);
+        String label = GameLook.name(requireContext(), badge);
         view.label.setText(label);
         view.progress.setText(earned ? "" : getString(R.string.some_of, have, badge.need));
         view.getRoot().setContentDescription(earned ? getString(R.string.badge_earned, label)

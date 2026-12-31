@@ -207,6 +207,7 @@
     <string name="reward_new">New in your collection</string>
     <string name="reward_level">You reached level %1$d</string>
     <string name="reward_goal">Goal reached</string>
+    <string name="reward_badge">New badge</string>
     <string name="reward_line">%1$s: +%2$d</string>
     <string name="reward_new_kind">New kind</string>
     <string name="reward_new_place">New place</string>

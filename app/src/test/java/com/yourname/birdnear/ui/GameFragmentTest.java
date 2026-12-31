@@ -91,24 +91,45 @@ public class GameFragmentTest {
     /** The lines of the window must add up to the points that the bird brought. */
     @Test
     public void theRewardWindowListsAllPoints() {
+        Game.Reward reward = Game.reward(List.of(), hoopoe(32.1), ZoneOffset.UTC);
+        AlertDialog window = showReward(reward);
+        assertEquals("New in your collection", text(window, R.id.title));
+        assertEquals("New kind: +100\nNew place: +30\nSave a bird: +20\n"
+                + "Save a bird in a new place: +20\nYou reached level 2\nBadge earned: First bird",
+                text(window, R.id.lines));
+        assertEquals(170, reward.points());
+    }
+
+    /** A known bird can bring nothing but a badge, and that is worth the window too. */
+    @Test
+    public void theRewardWindowOpensForABadgeAlone() {
+        AlertDialog window = showReward(Game.reward(List.of(hoopoe(32.1), hoopoe(32.2)), hoopoe(32.3),
+                ZoneOffset.UTC));
+        assertEquals("New badge", text(window, R.id.title));
+        assertEquals("New place: +30\nBadge earned: 3 places", text(window, R.id.lines));
+    }
+
+    private static Find hoopoe(double lat) {
         Find find = new Find();
         find.speciesCode = "hoopoe";
         find.source = SightingSource.SOUND;
-        find.lat = 32.1;
+        find.lat = lat;
         find.lng = 34.8;
-        Game.Reward reward = Game.reward(List.of(), find, ZoneOffset.UTC);
-        assertTrue(RewardDialog.isWorthIt(reward));
+        return find;
+    }
 
+    private AlertDialog showReward(Game.Reward reward) {
+        assertTrue(RewardDialog.isWorthIt(reward));
         SpeciesEntity bird = new SpeciesEntity();
         bird.nameEn = "Eurasian Hoopoe";
         preferences.setSafetyShown();
         RewardDialog.show(openGame(), bird, reward, () -> { });
         shadowOf(Looper.getMainLooper()).idle();
-        AlertDialog window = (AlertDialog) ShadowDialog.getLatestDialog();
-        TextView lines = window.findViewById(R.id.lines);
-        assertEquals("New kind: +100\nNew place: +30\nSave a bird: +20\n"
-                + "Save a bird in a new place: +20\nYou reached level 2", lines.getText().toString());
-        assertEquals(170, reward.points());
+        return (AlertDialog) ShadowDialog.getLatestDialog();
+    }
+
+    private static String text(AlertDialog window, int id) {
+        return window.<TextView>findViewById(id).getText().toString();
     }
 
     private static MainActivity openGame() {

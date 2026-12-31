@@ -2,6 +2,8 @@ package com.yourname.birdnear.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -65,6 +67,10 @@ public class MainActivity extends AppCompatActivity {
                 new AppBarConfiguration.Builder(binding.bottomBar.getMenu()).build();
         NavigationUI.setupWithNavController(binding.toolbar, navController, tabs);
         NavigationUI.setupWithNavController(binding.bottomBar, navController);
+        // The line above marks a tab only when the tab itself is shown, and not when it comes back with
+        // a page that was left open in it.
+        navController.addOnDestinationChangedListener((controller, destination, arguments) ->
+                openTab(binding.bottomBar.getMenu()).setChecked(true));
 
         // The settings button on the top bar, hidden while the settings are open.
         binding.toolbar.inflateMenu(R.menu.top_bar);
@@ -91,6 +97,19 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             openBird(getIntent());
         }
+    }
+
+    /** The tab whose page is on the screen. The first tab is always at the bottom of the open pages. */
+    private MenuItem openTab(Menu tabs) {
+        for (int i = 1; i < tabs.size(); i++) {
+            try {
+                navController.getBackStackEntry(tabs.getItem(i).getItemId());
+                return tabs.getItem(i);
+            } catch (IllegalArgumentException notOpen) {
+                // Another tab is.
+            }
+        }
+        return tabs.getItem(0);
     }
 
     /** While the app is on the screen, a bird that somebody shares is announced within seconds. */

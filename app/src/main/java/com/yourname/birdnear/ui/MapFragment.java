@@ -146,6 +146,7 @@ public class MapFragment extends Fragment {
 
     private List<SightingWithSpecies> own = List.of();
     private List<SharedSighting> everyone = List.of();
+    private boolean online = true;
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -268,6 +269,10 @@ public class MapFragment extends Fragment {
                     everyone = sightings;
                     update(false); // New posts must not move the map while the user looks at it.
                 });
+        Internet.watch(requireContext()).observe(getViewLifecycleOwner(), on -> {
+            online = on;
+            update(false);
+        });
     }
 
     private boolean isSideways() {
@@ -389,6 +394,7 @@ public class MapFragment extends Fragment {
         binding.alertsHint.setVisibility(
                 (myAlerts || exploring) && noCards ? View.VISIBLE : View.GONE);
         binding.hint.setText(myAlerts ? R.string.alerts_empty
+                : !online ? R.string.no_internet
                 : here == null ? R.string.explore_need_place : R.string.explore_empty);
         drawSquares(exploring);
 

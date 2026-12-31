@@ -1,5 +1,6 @@
 package com.yourname.birdnear.data.game;
 
+import com.yourname.birdnear.data.badges.Badge;
 import com.yourname.birdnear.data.local.SightingSource;
 
 import java.time.Instant;
@@ -125,10 +126,11 @@ public final class Game {
     /**
      * What one more bird brought.
      *
-     * @param goals the goals of the day that it finished
+     * @param goals  the goals of the day that it finished
+     * @param badges the badges that it completed
      */
     public record Reward(int points, boolean isNewKind, boolean isNewPlace, List<Task> goals,
-            boolean isNewLevel, State after) {
+            List<Badge> badges, boolean isNewLevel, State after) {
     }
 
     private Game() {
@@ -229,7 +231,14 @@ public final class Game {
                 goals.add(now.goals.get(i).task());
             }
         }
+        List<Badge> badges = new ArrayList<>();
+        for (Badge badge : Badge.values()) {
+            if (badge.isEarned(now) && !badge.isEarned(old)) {
+                badges.add(badge);
+            }
+        }
         return new Reward(now.points - old.points, now.kinds.size() > old.kinds.size(),
-                now.places.size() > old.places.size(), goals, now.level() > old.level(), now);
+                now.places.size() > old.places.size(), goals, badges, now.level() > old.level(),
+                now);
     }
 }

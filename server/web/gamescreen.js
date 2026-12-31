@@ -4,7 +4,7 @@ import * as store from './store.js';
 import { prefs } from './store.js';
 import { loadSpecies } from './species.js';
 import { knowsPlaces, placeChances } from './ml.js';
-import { play, dayOf, badgeHave, localBirds, POINTS } from './game.js';
+import { play, dayOf, badgeHave, isEarned, localBirds, POINTS } from './game.js';
 import { t, q, birdName } from './texts.js';
 import { el, icon, button, dialog, message, watch, companion } from './ui.js';
 import { nameOf } from './sightings.js';
@@ -15,6 +15,8 @@ const TASK_ICONS = { NEW_PLACE: 'map', TWO_BY_SOUND: 'mic' };
 const BADGES = { KINDS: ['bird', 'badge_kinds'], PLACES: ['map', 'badge_places'],
   DAYS: ['sun', 'badge_days'] };
 
+/** GameLook.name */
+const badgeName = ({ of, need }) => (need === 1 ? t('badge_first') : t(BADGES[of][1], need));
 const next = (state) => t('game_next', state.toNextLevel, state.level + 1);
 const bar = (state) => el('progress', { max: 100, value: state.percent, 'aria-hidden': 'true' });
 
@@ -35,7 +37,7 @@ export function safetyNotice(read = () => {}) {
 
 /** RewardDialog, or one line for a bird that only brought a few points. */
 export function celebrate(bird, reward) {
-  if (!reward.isNewKind && !reward.isNewLevel && !reward.goals.length) {
+  if (!reward.isNewKind && !reward.isNewLevel && !reward.badges.length && !reward.goals.length) {
     message(reward.points > 0 ? t('saved_points', reward.points) : t('saved'));
     return;
   }
@@ -52,9 +54,11 @@ export function celebrate(bird, reward) {
   if (reward.isNewKind && reward.isNewLevel) {
     lines.push(t('reward_level', after.level));
   }
+  lines.push(...reward.badges.map((badge) => t('badge_earned', badgeName(badge))));
   const close = dialog(el('div', { class: 'box reward' }, companion(after),
     el('h3', {}, reward.isNewKind ? t('reward_new')
-      : reward.isNewLevel ? t('reward_level', after.level) : t('reward_goal')),
+      : reward.isNewLevel ? t('reward_level', after.level)
+        : t(reward.badges.length ? 'reward_badge' : 'reward_goal')),
     el('h2', {}, birdName(bird)), el('p', {}, lines.join('\n')), bar(after),
     el('small', {}, t('recent_line', t('game_level', after.level), next(after))),
     el('div', { class: 'row end' }, button(t('reward_meet'), () => {
@@ -116,12 +120,11 @@ export function gameScreen(root) {
     state.goalsDone === state.goals.length ? el('p', { class: 'note' }, t('goals_all_done')) : '');
     badges.replaceChildren(...shared.badges.map((badge) => {
       const have = badgeHave(badge, state);
-      const earned = have === badge.need;
-      const [picture, text] = BADGES[badge.of];
-      const label = badge.need === 1 ? t('badge_first') : t(text, badge.need);
+      const earned = isEarned(badge, state);
+      const label = badgeName(badge);
       return el('div', { class: `badge ${earned ? 'earned' : ''}`, role: 'img',
         'aria-label': earned ? t('badge_earned', label) : t('badge_locked', label, have, badge.need) },
-      el('span', { class: 'medal' }, icon(picture)), el('span', {}, label),
+      el('span', { class: 'medal' }, icon(BADGES[badge.of][0])), el('span', {}, label),
       !earned && el('small', {}, t('some_of', have, badge.need)));
     }));
   };

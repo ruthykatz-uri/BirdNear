@@ -8,9 +8,12 @@ import static org.junit.Assume.assumeTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
+import android.view.View;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -69,6 +72,48 @@ public class MainActivityTest {
         ShadowDialog.reset();
         Robolectric.buildActivity(MainActivity.class).setup();
         assertNull(ShadowDialog.getLatestDialog());
+    }
+
+    /** A page that was open in a tab comes back with the tab, and the bottom bar must say so. */
+    @Test
+    public void theBottomBarMarksTheTabThatIsOpen() {
+        int[] tabs = {R.id.tab_detect, R.id.tab_map, R.id.tab_alerts, R.id.tab_sightings, R.id.tab_game};
+        for (int tab : tabs) {
+            for (int other : tabs) {
+                if (tab == other) {
+                    continue;
+                }
+                MainActivity activity =
+                        Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+                BottomNavigationView bar = activity.findViewById(R.id.bottom_bar);
+                NavController pages = Navigation.findNavController(activity, R.id.tab_content);
+                open(bar, tab);
+                BirdInfoFragment.open(pages, "hoopoe");
+                shadowOf(Looper.getMainLooper()).idle();
+                assertPlace(pages, bar, R.id.bird_info, tab);
+                open(bar, other);
+                assertPlace(pages, bar, other, other);
+                open(bar, tab);
+                assertPlace(pages, bar, R.id.bird_info, tab);
+                pages.navigateUp();
+                shadowOf(Looper.getMainLooper()).idle();
+                assertPlace(pages, bar, tab, tab);
+            }
+        }
+    }
+
+    private static void open(BottomNavigationView bar, int tab) {
+        bar.findViewById(tab).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private static void assertPlace(NavController pages, BottomNavigationView bar, int page, int tab) {
+        assertEquals(name(bar, page), name(bar, pages.getCurrentDestination().getId()));
+        assertEquals(name(bar, tab), name(bar, bar.getSelectedItemId()));
+    }
+
+    private static String name(View view, int id) {
+        return view.getResources().getResourceEntryName(id);
     }
 
     private static String titleOfTab(int tabId) {

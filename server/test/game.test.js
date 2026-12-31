@@ -26,9 +26,23 @@ test('the game counts points, places, goals and levels', async () => {
   assert.deepStrictEqual([first.isNewKind, first.isNewPlace, first.isNewLevel], [true, true, true]);
   assert.deepStrictEqual(names(first.goals), ['ONE_BIRD', 'NEW_PLACE']);
   assert.deepStrictEqual([first.after.level, first.after.stage], [2, 1]);
+  const badges = (won) => won.badges.map(({ of, need }) => `${of} ${need}`);
+  assert.deepStrictEqual(badges(first), ['KINDS 1']);
 
   const again = reward([hoopoe], find('hoopoe', 0, 32.1, 34.8));
-  assert.deepStrictEqual([again.points, again.isNewKind, again.goals.length], [0, false, 0]);
+  assert.deepStrictEqual([again.points, again.isNewKind, again.goals.length, again.badges.length],
+    [0, false, 0, 0]);
+
+  // Only the badge: the kind is known, the goals are done, and the level stays.
+  const second = find('hoopoe', 0, 32.2, 34.8);
+  const third = find('hoopoe', 0, 32.3, 34.8);
+  assert.deepStrictEqual(badges(reward([hoopoe], second)), []);
+  const badge = reward([hoopoe, second], third);
+  assert.deepStrictEqual([badges(badge), badge.points, badge.isNewLevel, badge.goals.length],
+    [['PLACES 3'], 30, false, 0]);
+  assert.deepStrictEqual(badges(reward([hoopoe, second, third], find('hoopoe', 0, 32.4, 34.8))), []);
+  assert.deepStrictEqual(badges(reward([hoopoe, find('hoopoe', 1, 32.2, 34.8)],
+    find('hoopoe', 2, 32.3, 34.8))), ['PLACES 3', 'DAYS 3']);
 
   const next = reward([find('hoopoe', 0)], find('hoopoe', 1));
   assert.strictEqual(next.points, 10 + 20 + 20);

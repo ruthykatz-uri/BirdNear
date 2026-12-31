@@ -29,6 +29,7 @@ public class AlertsFragment extends Fragment {
     private FragmentAlertsBinding binding;
     private SharedAdapter adapter;
     private List<SharedSighting> everyone = List.of();
+    private boolean online = true;
 
     public AlertsFragment() {
         super(R.layout.fragment_alerts);
@@ -46,6 +47,10 @@ public class AlertsFragment extends Fragment {
                     everyone = sightings;
                     update();
                 });
+        Internet.watch(requireContext()).observe(getViewLifecycleOwner(), on -> {
+            online = on;
+            update();
+        });
     }
 
     /** Also runs when the user comes back from the settings, where the distance may have changed. */
@@ -74,7 +79,7 @@ public class AlertsFragment extends Fragment {
 
         binding.emptyState.setVisibility(alerts.isEmpty() ? View.VISIBLE : View.GONE);
         binding.emptyText.setText(!Cloud.isConfigured() ? R.string.online_not_set_up
-                : !Internet.isOn(requireContext()) ? R.string.no_internet
+                : !online ? R.string.no_internet
                 : nearOnly && place == null ? R.string.need_place : R.string.others_empty_text);
     }
 
