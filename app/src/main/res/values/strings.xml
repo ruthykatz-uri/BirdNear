@@ -94,6 +94,59 @@
     <string name="picture_by">Picture: %1$s</string>
     <string name="sound_by">Sound: %1$s</string>
     <string name="text_credit">Text from Wikipedia, licensed CC BY-SA 4.0</string>
+    <string name="bird_of_prey">Bird of prey</string>
+    <string name="hunter">Hunts animals, but is not a bird of prey</string>
+    <string name="not_bird_of_prey">Not a bird of prey</string>
+    <string name="route_title">Usual route</string>
+    <string name="route_stays">Stays in the same area all year.</string>
+    <string name="route_unknown">Unknown. We have no good data about how it travels.</string>
+    <string name="route_most">Most of these birds travel with the seasons:</string>
+    <string name="route_most_unknown">Most of these birds travel with the seasons, but we have no good data about their route.</string>
+    <string name="route_some">Some of these birds travel with the seasons, but we have no good data about their route.</string>
+    <string name="route_month">%1$s: %2$s</string>
+    <string name="route_now">Now (%1$s): %2$s</string>
+    <string name="route_now_north">Now (%1$s): %2$s, on the way north</string>
+    <string name="route_now_south">Now (%1$s): %2$s, on the way south</string>
+    <string name="route_note">Typical for this kind of bird, worked out from where it is usually seen in each month. The app does not follow this one bird.</string>
+    <string name="route_button">Show the route on the map</string>
+    <!-- The order of both lists belongs to tools/make-bird-facts.py. -->
+    <string-array name="foods">
+        <item>Mostly eats animals such as mice, birds and lizards.</item>
+        <item>Mostly eats insects and other small creatures.</item>
+        <item>Mostly eats fish and other animals that live in or near water.</item>
+        <item>Mostly eats animals that are already dead.</item>
+        <item>Eats many kinds of food.</item>
+        <item>Mostly eats fruit.</item>
+        <item>Mostly eats seeds.</item>
+        <item>Mostly drinks nectar from flowers.</item>
+        <item>Mostly eats leaves and other plants.</item>
+        <item>Mostly eats water plants.</item>
+    </string-array>
+    <string-array name="regions">
+        <item>Canada, Alaska and Greenland</item>
+        <item>United States</item>
+        <item>Mexico and Central America</item>
+        <item>Caribbean islands</item>
+        <item>Northern half of South America</item>
+        <item>Southern half of South America</item>
+        <item>Northern Europe</item>
+        <item>Western Europe</item>
+        <item>Southern Europe</item>
+        <item>Eastern Europe</item>
+        <item>North Africa</item>
+        <item>West Africa</item>
+        <item>Central Africa</item>
+        <item>East Africa</item>
+        <item>Southern Africa</item>
+        <item>Middle East</item>
+        <item>Central Asia</item>
+        <item>South Asia</item>
+        <item>East Asia</item>
+        <item>Southeast Asia</item>
+        <item>Siberia</item>
+        <item>Australia and New Zealand</item>
+        <item>New Guinea and the Pacific islands</item>
+    </string-array>
     <string name="recent">Last detections</string>
     <string name="map_no_key">The map is coming soon. Until then, your birds are in the Sightings tab.</string>
     <string name="map_unavailable">The map needs Google Play services, which this phone does not have.</string>
@@ -150,7 +203,7 @@
     <string name="unblock_all">Show blocked users again</string>
     <string name="privacy_title">Privacy policy</string>
     <string name="about_title">About and credits</string>
-    <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear is an independent app. It is not made or endorsed by the BirdNET team, the Cornell Lab of Ornithology or Chemnitz University of Technology.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nBuilt with open-source libraries: AndroidX, Material Components, Firebase and LiteRT (Apache 2.0) and Glide (BSD, MIT and Apache 2.0).</string>
+    <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear is an independent app. It is not made or endorsed by the BirdNET team, the Cornell Lab of Ornithology or Chemnitz University of Technology.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nWhat birds eat and whether they travel comes from AVONET (Tobias and others, Ecology Letters 2022, doi.org/10.1111/ele.13898), shortened, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). The usual routes are worked out with the BirdNET location model.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nBuilt with open-source libraries: AndroidX, Material Components, Firebase and LiteRT (Apache 2.0) and Glide (BSD, MIT and Apache 2.0).</string>
     <string name="privacy_text">What the app does with your data\n\nBirdNear is made by an independent developer. To contact the developer, use the e-mail address on the page you got the app from.\n\nSound and photos are identified on your phone. Your recordings and photos are not sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nTo show what other people shared, the app gives your phone an anonymous ID with Google Firebase. If you sign in with Google, Firebase also keeps your name and e-mail address. The shared data is stored in Europe. Everything is sent encrypted. Other users never see your e-mail address or the place kept for alerts.\n\nOnce you agree to sharing, each new sighting you save is posted by itself for all users: the bird, the time, and a place rounded to about 1 km (10 km for rare birds). If you signed in with Google, your first name is posted too. You can turn sharing off in the settings. Its sound and photo are not shared at the moment.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nThe bird pages are loaded from Wikipedia, and the map from Google. Both see your internet address when they are used. Google\’s map and sign-in libraries also collect the phone\’s model and Android version, an ID of the installation and crash reports, which Google uses to run and improve its services. The app has no ads and sells no data.\n\nShared sightings are kept until you delete them or your account. You can delete your shared sightings in the app. To delete your account or anonymous ID, everything you shared and the place kept for alerts, use \"Delete my account\" in the settings. If you reported somebody’s post, the record of that report is kept, to stop abuse.\n\nYou can ask to see, correct or delete data about you. Signing in and sharing are for people aged 13 and over.</string>
 
     <!-- Shared sightings -->

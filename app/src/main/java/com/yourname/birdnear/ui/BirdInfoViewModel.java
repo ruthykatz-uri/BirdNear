@@ -9,6 +9,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.yourname.birdnear.data.AlertBirds;
+import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.BirdFacts;
 import com.yourname.birdnear.data.SpeciesRepository;
 import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SpeciesEntity;
@@ -29,6 +31,7 @@ public class BirdInfoViewModel extends AndroidViewModel {
     }
 
     private final MutableLiveData<Page> page = new MutableLiveData<>();
+    private final MutableLiveData<BirdFacts> facts = new MutableLiveData<>();
     private final ExecutorService thread = Executors.newSingleThreadExecutor();
     private final SpeciesRepository repository;
     private String speciesCode;
@@ -40,6 +43,29 @@ public class BirdInfoViewModel extends AndroidViewModel {
 
     LiveData<Page> getPage() {
         return page;
+    }
+
+    /** What the bird eats and how it travels. Needs {@link #loadFacts}. */
+    LiveData<BirdFacts> getFacts() {
+        return facts;
+    }
+
+    /** Reads the facts of a bird from the app's own lists. They don't need the internet. */
+    void loadFacts(String code) {
+        if (facts.getValue() != null) {
+            return;
+        }
+        thread.execute(() -> {
+            try {
+                BirdFacts found = BirdFacts.find(getApplication(), code,
+                        new AppPreferences(getApplication()).getLastPlace());
+                if (found != null) {
+                    facts.postValue(found);
+                }
+            } catch (IOException e) {
+                Log.e("BirdInfoViewModel", "Could not read the facts about birds", e);
+            }
+        });
     }
 
     LiveData<Integer> getSightingCount(String speciesCode) {

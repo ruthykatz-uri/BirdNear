@@ -3,7 +3,7 @@
 The app, the store file, the texts, the pictures and the form answers are ready. What is left needs you,
 because Google wants the owner to do it.
 
-The server is ready for version 1.7: its database rules and web pages went live on 30 December 2026.
+The database rules went live on 30 December 2026 with version 1.7. Version 1.8 uses the same ones.
 
 What is left, in this order:
 
@@ -12,7 +12,7 @@ What is left, in this order:
    are younger, a parent has to open it.
 2. **Create the app** and fill in the forms. Every answer is in [PLAY-CONSOLE.md](PLAY-CONSOLE.md), and
    the texts and pictures are in [store-listing.md](store-listing.md).
-3. **Upload** `release-1.7/BirdNear-1.7-google-play.aab` to **Closed testing**, and keep "Play
+3. **Upload** `release-1.8/BirdNear-1.8-google-play.aab` to **Closed testing**, and keep "Play
    App Signing" on.
 4. **Register Google's signature**, or Google sign-in and the map fail in the store version. In Play
    Console, under *App integrity*, copy the SHA-1 and SHA-256 of the **app signing key**:

@@ -35,6 +35,7 @@ KEEP WHAT YOU FIND
 - Your own list and map of every bird you saved.
 - A life list with badges, from your first bird to your hundredth species.
 - Read about each bird and hear its sound, from Wikipedia.
+- See if it is a bird of prey, what it eats, and the usual yearly route of its kind on a map.
 
 SEE WHAT OTHERS SPOT
 - Birds that people near you share, live. No account needed.
@@ -71,6 +72,7 @@ mistakes: if it is not sure, neither should you be.
 - רשימה ומפה אישיות של כל ציפור ששמרתם.
 - רשימת חיים עם תגים, מהציפור הראשונה ועד המין המאה.
 - קוראים על כל ציפור ושומעים אותה, מתוך ויקיפדיה.
+- רואים אם היא עוף דורס, מה היא אוכלת, ומה המסלול השנתי הרגיל של המין שלה על המפה.
 
 רואים מה אחרים מצאו
 - ציפורים שאנשים בסביבה משתפים, בזמן אמת. לא צריך חשבון.

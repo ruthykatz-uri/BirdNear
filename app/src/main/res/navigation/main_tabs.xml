@@ -61,6 +61,11 @@
         android:name="com.yourname.birdnear.ui.BirdInfoFragment"
         android:label="@string/bird_screen"
         tools:layout="@layout/fragment_bird_info" />
+    <fragment
+        android:id="@+id/route"
+        android:name="com.yourname.birdnear.ui.RouteFragment"
+        android:label="@string/route_title"
+        tools:layout="@layout/fragment_route" />
 
     <!-- The same id as the menu button on the top bar, which is how the button finds it. -->
     <fragment

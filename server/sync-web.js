@@ -118,6 +118,8 @@ keep('generated/colors.css', `/* Made by sync-web.js from colors.xml. */
 
 keep('species.txt', read(path.join(assets, 'species.txt')));
 keep('photo_species.txt', read(path.join(assets, 'photo_species.txt')));
+keep('facts.txt', read(path.join(android, 'assets', 'facts', 'facts.txt')));
+keep('routes.txt', read(path.join(assets, 'routes.txt')));
 for (const model of models) {
   copy(path.join(assets, model), `models/${model}`);
 }

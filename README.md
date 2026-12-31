@@ -11,6 +11,7 @@ you found, and shares each saved bird with everyone who uses it, after you agree
 | Name a bird from a photo (on the phone) | Nothing |
 | My sightings, life list, badges | Nothing |
 | Always-on listening, with a Stop button | Nothing |
+| Bird of prey or not, food, and the usual yearly route of a bird | Nothing (its map: internet and a Google Maps key) |
 | Bird pages from Wikipedia | Internet |
 | Map: where you are, and where the birds of "My alerts" were last seen | A Google Maps key |
 | Alerts tab: the birds that other users shared, live | A Firebase project |
@@ -82,6 +83,10 @@ cd server && npm install && (cd functions && npm install) && npm test
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): the app must stay free, without
   ads, and credit BirdNET.
 - **Photo model** by Google (Coral), trained on iNaturalist pictures, Apache 2.0.
+- **What birds eat, and whether they travel**: AVONET (Tobias and others, 2022,
+  [Ecology Letters](https://doi.org/10.1111/ele.13898)), shortened,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The usual routes are made with BirdNET's
+  location model, under its licence. `tools/make-bird-facts.py` makes and explains both lists.
 - **Bird texts, pictures and sounds** come from Wikipedia and Wikimedia Commons, each with its licence.
 
 The code was written with the help of an AI assistant (Claude).

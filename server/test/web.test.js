@@ -60,3 +60,37 @@ test('the Alerts tab of the iPhone page shows what others shared', async () => {
   assert.deepStrictEqual(ids(fromOthers(all, 'me',
     { ...filter, near: { lat: 32.08, lng: 34.78 } })), ['close']);
 });
+
+test('the iPhone page knows hunters and usual routes like the Android app', async () => {
+  const { readFacts, north, south, stopIn, direction } = await import(
+    pathToFileURL(path.join(__dirname, '..', 'web', 'core.js')));
+  const strings = (await import(
+    pathToFileURL(path.join(__dirname, '..', 'web', 'generated', 'strings.js')))).default;
+  const lines = (name) => fs.readFileSync(path.join(__dirname, '..', 'web', name), 'utf8');
+  const find = (code, place) => readFacts(...['facts.txt', 'routes.txt'].map((name) =>
+    lines(name).split('\n').find((line) => line.startsWith(`${code}|`))), place);
+  const telAviv = { lat: 32.08, lng: 34.78 };
+  const newYork = { lat: 40.71, lng: -74.01 };
+
+  assert.strictEqual(find('goleag').kind, 'P');
+  assert.strictEqual(find('houspa').kind, 'N');
+  const stork = find('whisto1', telAviv);
+  assert.strictEqual(strings.en.regions[north(stork).region], 'Eastern Europe');
+  assert.strictEqual(strings.en.regions[south(stork).region], 'East Africa');
+  assert.deepStrictEqual([north(stork).month, south(stork).month], [7, 1]);
+  assert.deepStrictEqual([1, 4, 9].map((month) => direction(stork, month)), [0, 1, -1]);
+  // The same bird has another route in America.
+  assert.ok(north(find('barswa', telAviv)).lng > 0);
+  assert.ok(north(find('barswa', newYork)).lng < -60);
+  // What is not known is not shown.
+  assert.deepStrictEqual(find('hoopoe', telAviv).route, []);
+  assert.strictEqual(find('rufhum').travel, 0);
+  // Gaps, and the edge of the map: 170 is close to -170.
+  const far = readFacts('x|N|1|2', 'x|0:?|150:1,170,3;;;;;;9,175,4;;;;;', { lat: 0, lng: -170 });
+  assert.strictEqual(far.route.length, 12);
+  assert.strictEqual(stopIn(far, 12), null);
+  assert.deepStrictEqual([north(far).month, south(far).month], [7, 1]);
+  for (const language of ['en', 'he']) {
+    assert.deepStrictEqual([strings[language].foods.length, strings[language].regions.length], [10, 23]);
+  }
+});

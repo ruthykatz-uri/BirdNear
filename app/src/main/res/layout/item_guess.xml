@@ -64,6 +64,16 @@
                 android:textStyle="italic"
                 tools:text="Upupa epops" />
 
+            <TextView
+                android:id="@+id/bird_of_prey"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/bird_of_prey"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/confidence_bar"
                 android:layout_width="match_parent"

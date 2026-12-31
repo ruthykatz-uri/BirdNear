@@ -14,6 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.BirdFacts;
 import com.yourname.birdnear.data.SoundClips;
 import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.databinding.FragmentResultBinding;
@@ -112,6 +113,7 @@ public class ResultFragment extends Fragment {
         String percent = NumberFormat.getPercentInstance().format(guess.confidence());
         row.birdName.setText(name);
         row.scientificName.setText(guess.species().scientificName);
+        row.birdOfPrey.setVisibility(isBirdOfPrey(guess) ? View.VISIBLE : View.GONE);
         row.confidence.setText(percent);
         row.confidence.setContentDescription(getString(R.string.confidence_description, percent));
         row.confidenceBar.setProgress(Math.round(guess.confidence() * 100));
@@ -122,6 +124,15 @@ public class ResultFragment extends Fragment {
         row.infoButton.setOnClickListener(button -> BirdInfoFragment.open(
                 NavHostFragment.findNavController(this), guess.species().speciesCode));
         row.getRoot().setOnClickListener(card -> choose(position));
+    }
+
+    private boolean isBirdOfPrey(Guess guess) {
+        try {
+            return BirdFacts.isBirdOfPrey(requireContext(), guess.species().speciesCode);
+        } catch (IOException e) {
+            Log.w("ResultFragment", "Could not read the facts about birds", e);
+            return false;
+        }
     }
 
     private void choose(int position) {

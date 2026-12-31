@@ -8,6 +8,7 @@ import { detectScreen, cameraScreen, resultScreen } from './detect.js';
 import { mapScreen } from './map.js';
 import { alertsScreen, sightingsScreen, lifeListScreen } from './sightings.js';
 import { birdScreen } from './bird.js';
+import { routeScreen } from './route.js';
 import { settingsScreen, shareNotice, textScreen, welcome } from './settings.js';
 import { checkNearby } from './alerts.js';
 import { sharePending } from './sharing.js';
@@ -18,7 +19,7 @@ import { el, icon, iconButton, state, changed, message } from './ui.js';
 const TABS = [['detect', 'mic', 'tab_detect'], ['map', 'map', 'tab_map'],
   ['alerts', 'bell', 'tab_alerts'], ['sightings', 'list', 'tab_sightings'],
   ['life', 'trophy', 'tab_life_list']];
-const TITLES = { result: 'result_screen', camera: 'camera_screen', bird: 'bird_screen',
+const TITLES = { result: 'result_screen', camera: 'camera_screen', bird: 'bird_screen', route: 'route_title',
   settings: 'settings_screen', text: 'settings_screen' };
 
 function frame(name, canGoBack, root) {
@@ -37,7 +38,7 @@ function frame(name, canGoBack, root) {
 }
 
 register({ detect: detectScreen, camera: cameraScreen, result: resultScreen, map: mapScreen, alerts: alertsScreen,
-  sightings: sightingsScreen, life: lifeListScreen, bird: birdScreen, settings: settingsScreen,
+  sightings: sightingsScreen, life: lifeListScreen, bird: birdScreen, route: routeScreen, settings: settingsScreen,
   text: textScreen }, frame);
 
 let stopWatching;

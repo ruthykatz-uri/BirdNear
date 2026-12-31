@@ -5,6 +5,7 @@ import * as backend from './backend.js';
 import * as store from './store.js';
 import { prefs } from './store.js';
 import { loadSpecies } from './species.js';
+import { isBirdOfPrey } from './facts.js';
 import { classifySound, classifyPhoto, placeWeights } from './ml.js';
 import { GuessCollector, wav } from './core.js';
 import { findPlace, recentPlace } from './place.js';
@@ -282,12 +283,16 @@ export function resultScreen(root, result) {
   const percent = new Intl.NumberFormat(language(), { style: 'percent' });
   const rows = guesses.map((guess, i) => {
     const name = birdName(guess.bird);
+    const prey = el('small', { hidden: true }, t('bird_of_prey'));
+    isBirdOfPrey(guess.bird.code).then((is) => {
+      prey.hidden = !is;
+    }, (error) => console.warn(error));
     return el('div', { class: 'card guess', role: 'radio', tabindex: '0', onclick: () => {
       result.chosen = i;
       mark();
     } },
     el('div', { class: 'grow' }, el('strong', {}, name),
-      el('small', { dir: 'ltr' }, guess.bird.scientific),
+      el('small', { dir: 'ltr' }, guess.bird.scientific), prey,
       el('progress', { max: '1', value: guess.confidence })),
     el('span', { 'aria-label': t('confidence_description', percent.format(guess.confidence)) },
       percent.format(guess.confidence)),

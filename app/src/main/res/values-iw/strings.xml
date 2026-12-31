@@ -91,6 +91,59 @@
     <string name="picture_by">תמונה: %1$s</string>
     <string name="sound_by">קול: %1$s</string>
     <string name="text_credit">הטקסט מוויקיפדיה, ברישיון CC BY-SA 4.0</string>
+    <string name="bird_of_prey">עוף דורס</string>
+    <string name="hunter">צדה בעלי חיים, אבל אינה עוף דורס</string>
+    <string name="not_bird_of_prey">לא עוף דורס</string>
+    <string name="route_title">המסלול הרגיל</string>
+    <string name="route_stays">נשארת באותו אזור כל השנה.</string>
+    <string name="route_unknown">לא ידוע. אין לנו מידע טוב מספיק על הנדידה שלה.</string>
+    <string name="route_most">רוב הציפורים מהמין הזה נודדות עם עונות השנה:</string>
+    <string name="route_most_unknown">רוב הציפורים מהמין הזה נודדות עם עונות השנה, אבל אין לנו מידע טוב מספיק על המסלול.</string>
+    <string name="route_some">חלק מהציפורים מהמין הזה נודדות עם עונות השנה, אבל אין לנו מידע טוב מספיק על המסלול.</string>
+    <string name="route_month">%1$s: %2$s</string>
+    <string name="route_now">עכשיו (%1$s): %2$s</string>
+    <string name="route_now_north">עכשיו (%1$s): %2$s, בדרך צפונה</string>
+    <string name="route_now_south">עכשיו (%1$s): %2$s, בדרך דרומה</string>
+    <string name="route_note">מסלול אופייני למין הזה, לפי המקומות שבהם רואים אותו בדרך כלל בכל חודש. האפליקציה לא עוקבת אחרי הציפור הזאת.</string>
+    <string name="route_button">הצגת המסלול על המפה</string>
+    <!-- The order of both lists belongs to tools/make-bird-facts.py. -->
+    <string-array name="foods">
+        <item>אוכלת בעיקר בעלי חיים כמו עכברים, ציפורים ולטאות.</item>
+        <item>אוכלת בעיקר חרקים ויצורים קטנים אחרים.</item>
+        <item>אוכלת בעיקר דגים ובעלי חיים אחרים שחיים במים או לידם.</item>
+        <item>אוכלת בעיקר בעלי חיים מתים.</item>
+        <item>אוכלת סוגים רבים של מזון.</item>
+        <item>אוכלת בעיקר פירות.</item>
+        <item>אוכלת בעיקר זרעים.</item>
+        <item>שותה בעיקר צוף של פרחים.</item>
+        <item>אוכלת בעיקר עלים וצמחים אחרים.</item>
+        <item>אוכלת בעיקר צמחי מים.</item>
+    </string-array>
+    <string-array name="regions">
+        <item>קנדה, אלסקה וגרינלנד</item>
+        <item>ארצות הברית</item>
+        <item>מקסיקו ומרכז אמריקה</item>
+        <item>האיים הקריביים</item>
+        <item>החלק הצפוני של דרום אמריקה</item>
+        <item>החלק הדרומי של דרום אמריקה</item>
+        <item>צפון אירופה</item>
+        <item>מערב אירופה</item>
+        <item>דרום אירופה</item>
+        <item>מזרח אירופה</item>
+        <item>צפון אפריקה</item>
+        <item>מערב אפריקה</item>
+        <item>מרכז אפריקה</item>
+        <item>מזרח אפריקה</item>
+        <item>החלק הדרומי של אפריקה</item>
+        <item>המזרח התיכון</item>
+        <item>מרכז אסיה</item>
+        <item>דרום אסיה</item>
+        <item>מזרח אסיה</item>
+        <item>דרום־מזרח אסיה</item>
+        <item>סיביר</item>
+        <item>אוסטרליה וניו זילנד</item>
+        <item>גינאה החדשה ואיי האוקיינוס השקט</item>
+    </string-array>
     <string name="recent">זיהויים אחרונים</string>
     <string name="map_no_key">המפה תגיע בקרוב. בינתיים הציפורים שלך בלשונית התצפיות.</string>
     <string name="map_unavailable">המפה צריכה את Google Play services, שלא קיימים בטלפון הזה.</string>
@@ -150,7 +203,7 @@
     <string name="unblock_all">להציג שוב משתמשים חסומים</string>
     <string name="privacy_title">מדיניות פרטיות</string>
     <string name="about_title">אודות וקרדיטים</string>
-    <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear היא אפליקציה עצמאית. צוות BirdNET, ה-Cornell Lab of Ornithology ואוניברסיטת Chemnitz לא יצרו אותה ולא ממליצים עליה.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.\n\nנבנתה בעזרת ספריות קוד פתוח: AndroidX, Material Components, Firebase ו-LiteRT ‏(Apache 2.0) ו-Glide ‏(BSD, ‏MIT ו-Apache 2.0).</string>
+    <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear היא אפליקציה עצמאית. צוות BirdNET, ה-Cornell Lab of Ornithology ואוניברסיטת Chemnitz לא יצרו אותה ולא ממליצים עליה.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהמידע על המזון ועל הנדידה מגיע מ-AVONET ‏(Tobias ואחרים, Ecology Letters 2022, ‏doi.org/10.1111/ele.13898), בקיצור, ברישיון CC BY 4.0 ‏(creativecommons.org/licenses/by/4.0). המסלולים הרגילים מחושבים בעזרת מודל המיקום של BirdNET.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.\n\nנבנתה בעזרת ספריות קוד פתוח: AndroidX, Material Components, Firebase ו-LiteRT ‏(Apache 2.0) ו-Glide ‏(BSD, ‏MIT ו-Apache 2.0).</string>
     <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nאת BirdNear פיתח מפתח עצמאי. ליצירת קשר אפשר לכתוב לכתובת הדואר שמופיעה בדף שממנו הורדתם את האפליקציה.\n\nקולות ותמונות מזוהים בטלפון עצמו. ההקלטות והתמונות שלך לא נשלחות לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך.\n\nכדי להציג מה אנשים אחרים שיתפו, האפליקציה נותנת לטלפון מזהה אנונימי ב-Google Firebase. מי שנכנס עם Google, השם וכתובת הדואר שלו נשמרים גם הם ב-Firebase. המידע המשותף נשמר באירופה. כל המידע נשלח מוצפן. משתמשים אחרים אף פעם לא רואים את כתובת הדואר שלך או את המיקום שנשמר להתראות.\n\nאחרי הסכמה לשיתוף, כל תצפית חדשה ששומרים מתפרסמת לבד לכל המשתמשים: הציפור, הזמן ומיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות). אם התחברת עם Google, גם השם הפרטי שלך מתפרסם. אפשר לכבות את השיתוף בהגדרות. הקול והתמונה אינם משותפים כרגע.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google. שניהם רואים את כתובת האינטרנט שלך כשמשתמשים בהם. ספריות המפה וההתחברות של Google אוספות גם את דגם הטלפון וגרסת Android, מזהה של ההתקנה ודוחות קריסה, ו-Google משתמשת בהם להפעלה ולשיפור של השירותים שלה. אין באפליקציה פרסומות והיא לא מוכרת מידע.\n\nתצפיות ששותפו נשמרות עד שמוחקים אותן או את החשבון. אפשר למחוק תצפיות ששיתפת מתוך האפליקציה. למחיקת החשבון או המזהה האנונימי, כל מה ששיתפת והמיקום שנשמר להתראות: \"מחיקת החשבון שלי\" בהגדרות. אם דיווחת על פוסט של מישהו, רישום הדיווח נשמר כדי למנוע ניצול לרעה.\n\nאפשר לבקש לראות, לתקן או למחוק מידע עליך. ההתחברות והשיתוף מיועדים לבני 13 ומעלה.</string>
 
     <!-- Shared sightings -->

@@ -1,7 +1,9 @@
-// BirdInfoFragment: one bird's picture, names, text and song.
+// BirdInfoFragment: one bird's picture, names, food, usual route, text and song.
 import * as store from './store.js';
 import { loadSpecies } from './species.js';
 import * as wiki from './wiki.js';
+import { findFacts, kindText, foodText, routeText } from './facts.js';
+import { go } from './router.js';
 import { t, q, birdName, language } from './texts.js';
 import { el, icon, button, message, play, stopPlaying, changed } from './ui.js';
 
@@ -34,7 +36,8 @@ export function birdScreen(root, { code }) {
       return;
     }
     const count = (await store.sightings()).filter((s) => s.speciesCode === code).length;
-    let info = await wiki.saved(bird);
+    let [info, facts] = await Promise.all([wiki.saved(bird),
+      findFacts(code, store.prefs.lastPlace).catch((error) => console.warn(error))]);
     let inAlerts = Boolean(await store.one('alerts', code));
 
     let load;
@@ -60,6 +63,7 @@ export function birdScreen(root, { code }) {
         other && other !== name && el('p', {}, other),
         el('p', { class: 'note' }, el('em', { dir: 'ltr' }, bird.scientific)),
         count > 0 && el('p', {}, q('your_sightings', count)),
+        ...(facts ? factsSection(facts, code) : []),
         alertButton,
         button(t('share'), () => share(name, bird.scientific), 'tonal'),
         info.soundUrl && button([icon('play'), ' ', t('play_song')],
@@ -93,6 +97,19 @@ export function birdScreen(root, { code }) {
     gone = true;
     stopPlaying();
   };
+}
+
+/** BirdInfoFragment.showFacts */
+function factsSection(facts, code) {
+  const known = facts.route.length > 0;
+  return [
+    el('h3', {}, kindText(facts)),
+    el('p', {}, foodText(facts)),
+    el('h3', {}, t('route_title')),
+    el('p', { class: 'lines' }, routeText(facts, new Date().getMonth() + 1)),
+    known && el('p', { class: 'note' }, t('route_note')),
+    known && button([icon('map'), ' ', t('route_button')], () => go('route', { code }), 'tonal'),
+  ];
 }
 
 async function share(name, scientific) {

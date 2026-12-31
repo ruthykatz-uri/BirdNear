@@ -13,14 +13,18 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.snackbar.Snackbar;
 import com.yourname.birdnear.R;
+import com.yourname.birdnear.data.BirdFacts;
 import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.databinding.FragmentBirdInfoBinding;
 
-/** A page about one bird: picture, names, a short text and its song. */
+import java.time.LocalDate;
+
+/** A page about one bird: picture, names, food, usual route, a short text and its song. */
 public class BirdInfoFragment extends Fragment {
 
     private static final String SPECIES_CODE = "speciesCode";
@@ -62,6 +66,10 @@ public class BirdInfoFragment extends Fragment {
         });
         binding.retryButton.setOnClickListener(button -> viewModel.retry());
         binding.shareButton.setOnClickListener(button -> share(viewModel.getPage().getValue()));
+        viewModel.getFacts().observe(getViewLifecycleOwner(), facts -> showFacts(binding, facts));
+        binding.routeButton.setOnClickListener(button ->
+                RouteFragment.open(NavHostFragment.findNavController(this), code));
+        viewModel.loadFacts(code);
         viewModel.load(code);
     }
 
@@ -114,6 +122,17 @@ public class BirdInfoFragment extends Fragment {
         binding.textCredit.setVisibility(text != null ? View.VISIBLE : View.GONE);
         binding.retryButton.setVisibility(
                 page.offline() && text == null ? View.VISIBLE : View.GONE);
+    }
+
+    private void showFacts(FragmentBirdInfoBinding binding, BirdFacts facts) {
+        binding.facts.setVisibility(View.VISIBLE);
+        binding.kind.setText(RouteText.kind(facts));
+        binding.food.setText(RouteText.food(getResources(), facts));
+        binding.usualRoute.setText(
+                RouteText.route(getResources(), facts, LocalDate.now().getMonthValue()));
+        int known = facts.route().isEmpty() ? View.GONE : View.VISIBLE;
+        binding.routeButton.setVisibility(known);
+        binding.routeNote.setVisibility(known);
     }
 
     /** The licences ask for a way to the original: its page on Wikimedia Commons. */

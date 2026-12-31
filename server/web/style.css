@@ -154,6 +154,9 @@ div.map { position: absolute; inset: 0; z-index: 0; }
 .here { border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px #1a73e855; }
 /* Below the filters, so the map's credit stays readable. */
 .leaflet-top { top: 6rem; }
+/* The usual route of a bird */
+main.route { display: flex; flex-direction: column; min-height: calc(100vh - 3.8rem - var(--nav) - env(safe-area-inset-top)); }
+.route-map { flex: 1; min-height: 20rem; border-radius: 1rem; z-index: 0; }
 .leaflet-popup-content .plain { display: block; margin: 0; min-height: 0; padding: 0; color: #222; }
 .leaflet-popup-content small { color: #555; }
 

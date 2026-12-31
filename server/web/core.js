@@ -120,6 +120,56 @@ export function isListeningHour(hour, from, to) {
   return from < to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
+// BirdFacts.FAR: from here on, the middle of a part of the world says nothing about a place.
+const FAR = 45;
+
+/** BirdFacts.read. route: twelve months, with null for one that is not known, or an empty list. */
+export function readFacts(facts, routes, place) {
+  const [, kind, food, travel] = facts.split('|');
+  return { kind, food: Number(food), travel: Number(travel), route: routes ? readRoute(routes, place) : [] };
+}
+
+function readRoute(text, place) {
+  const parts = text.split('|').slice(1).map((part) => part.split(':'));
+  let [chosen] = parts; // Where the bird is most common.
+  let nearest = FAR;
+  for (const part of place ? parts : []) {
+    const turn = Math.abs(place.lng - Number(part[0])) % 360;
+    const away = Math.min(turn, 360 - turn);
+    if (away < nearest) {
+      nearest = away;
+      chosen = part;
+    }
+  }
+  return chosen[1] === '?' ? [] : chosen[1].split(';').map((month, i) => {
+    const [lat, lng, region] = month.split(',').map(Number);
+    return month ? { month: i + 1, lat, lng, region } : null;
+  });
+}
+
+/** BirdFacts.farthest: of the months at the end of the route, the one closest to `middle`. */
+function farthest({ route }, sign, middle) {
+  const known = route.filter(Boolean);
+  const end = Math.max(...known.map((stop) => stop.lat * sign));
+  const away = ({ month }) => Math.min(Math.abs(month - middle), 12 - Math.abs(month - middle));
+  return known.filter((stop) => stop.lat * sign >= end - 3).sort((a, b) => away(a) - away(b))[0];
+}
+export const north = (facts) => farthest(facts, 1, 7);
+export const south = (facts) => farthest(facts, -1, 1);
+export const stopIn = ({ route }, month) => route[month - 1] ?? null;
+
+/** BirdFacts.direction: 1 if they usually fly north in this month, -1 for south, 0 for neither. */
+export function direction(facts, month) {
+  const before = stopIn(facts, (month + 10) % 12 + 1);
+  const after = stopIn(facts, month % 12 + 1);
+  if (!before || !after) {
+    return 0;
+  }
+  const moved = after.lat - before.lat;
+  const least = Math.max(5, (north(facts).lat - south(facts).lat) / 4);
+  return Math.abs(moved) < least ? 0 : Math.sign(moved);
+}
+
 /** A 16-bit mono WAV file, as SoundClips writes it. */
 export function wav(samples, rate) {
   const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
