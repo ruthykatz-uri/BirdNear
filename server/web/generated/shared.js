@@ -42,13 +42,107 @@ export default {
     "sthbul1"
   ],
   "badges": [
-    1,
-    5,
-    10,
-    25,
-    50,
-    100
+    {
+      "of": "KINDS",
+      "need": 1
+    },
+    {
+      "of": "KINDS",
+      "need": 5
+    },
+    {
+      "of": "KINDS",
+      "need": 10
+    },
+    {
+      "of": "KINDS",
+      "need": 25
+    },
+    {
+      "of": "KINDS",
+      "need": 50
+    },
+    {
+      "of": "KINDS",
+      "need": 100
+    },
+    {
+      "of": "PLACES",
+      "need": 3
+    },
+    {
+      "of": "PLACES",
+      "need": 10
+    },
+    {
+      "of": "PLACES",
+      "need": 25
+    },
+    {
+      "of": "DAYS",
+      "need": 3
+    },
+    {
+      "of": "DAYS",
+      "need": 10
+    },
+    {
+      "of": "DAYS",
+      "need": 30
+    }
   ],
+  "game": {
+    "points": {
+      "newKind": 100,
+      "seenAgain": 10,
+      "newPlace": 30,
+      "goal": 20
+    },
+    "levelStep": 50,
+    "stageLevels": [
+      1,
+      2,
+      4,
+      8,
+      14
+    ],
+    "tasks": [
+      {
+        "name": "ONE_BIRD",
+        "need": 1
+      },
+      {
+        "name": "THREE_KINDS",
+        "need": 3
+      },
+      {
+        "name": "NEW_PLACE",
+        "need": 1
+      },
+      {
+        "name": "KNOWN_KIND",
+        "need": 1
+      },
+      {
+        "name": "TWO_BY_SOUND",
+        "need": 2
+      },
+      {
+        "name": "NEW_KIND",
+        "need": 1
+      }
+    ],
+    "thirdTasks": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "exploreDays": 7,
+    "exploreMost": 30,
+    "exploreSpread": 0.001,
+    "common": 0.1
+  },
   "maxWindows": 10,
   "guessesToShow": 3,
   "weakestGuess": 0.1,

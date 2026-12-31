@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The companion from level 2: a hatchling that looks out of its shell. Drawn for this app. sync-web.js copies it to the iPhone page. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFEDB3"
+        android:pathData="M54,0 C83.8,0 108,24.2 108,54 C108,83.8 83.8,108 54,108 C24.2,108 0,83.8 0,54 C0,24.2 24.2,0 54,0 Z" />
+    <path
+        android:fillColor="#FFF2B33D"
+        android:pathData="M34,50 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z" />
+    <path
+        android:fillColor="#FF4A2A16"
+        android:pathData="M44.4,48 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z M58.4,48 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z" />
+    <path
+        android:fillColor="#FFE0762E"
+        android:pathData="M49,53 L59,53 L54,60 Z" />
+    <path
+        android:fillColor="#FFFFF8EE"
+        android:pathData="M29,58 L37,65 L45,57 L54,65 L63,57 L71,65 L79,58 C79,78 68,88 54,88 C40,88 29,78 29,58 Z" />
+    <path
+        android:fillColor="#FFFFF8EE"
+        android:pathData="M37,38 L43,43 L49,37 L54,42 L60,36 L65,42 L71,37 C69,25 62,19 54,19 C46,19 39,26 37,38 Z" />
+    <path
+        android:fillColor="#FFD9A26B"
+        android:pathData="M40.4,74 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 Z M55,79 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z M63,71 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z M53.8,28 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0 Z" />
+</vector>

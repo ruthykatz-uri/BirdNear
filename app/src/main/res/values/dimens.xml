@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The column of cards beside the map, on a phone that lies sideways. -->
+    <dimen name="side_cards">296dp</dimen>
+    <!-- The row of choices above the map. -->
+    <dimen name="chips_row">52dp</dimen>
+</resources>

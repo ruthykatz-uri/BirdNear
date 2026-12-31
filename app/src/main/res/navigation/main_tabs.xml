@@ -25,10 +25,10 @@
         android:label="@string/tab_sightings"
         tools:layout="@layout/fragment_sightings" />
     <fragment
-        android:id="@+id/tab_life_list"
-        android:name="com.yourname.birdnear.ui.LifeListFragment"
-        android:label="@string/tab_life_list"
-        tools:layout="@layout/fragment_life_list" />
+        android:id="@+id/tab_game"
+        android:name="com.yourname.birdnear.ui.GameFragment"
+        android:label="@string/tab_game"
+        tools:layout="@layout/fragment_game" />
 
     <!-- Opened from the Detect tab. -->
     <fragment

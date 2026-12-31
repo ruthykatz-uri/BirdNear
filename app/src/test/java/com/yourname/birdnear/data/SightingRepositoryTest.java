@@ -3,6 +3,7 @@ package com.yourname.birdnear.data;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
@@ -12,6 +13,7 @@ import android.os.Looper;
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 
+import com.yourname.birdnear.data.game.Game;
 import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SightingSource;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
@@ -79,6 +81,18 @@ public class SightingRepositoryTest {
 
         repository.saveHeardBird(hoopoe(), 2, null);
         assertEquals(2, sightings().size());
+    }
+
+    @Test
+    public void aSavedBirdTellsWhatItBroughtInTheGame() {
+        AtomicReference<Game.Reward> reward = new AtomicReference<>();
+        repository.saveHeardBird(hoopoe(), 1, null, reward::set);
+        assertTrue(reward.get().isNewKind());
+        assertEquals(1, reward.get().after().kinds().size());
+
+        repository.saveHeardBird(hoopoe(), 2, null, reward::set);
+        assertFalse(reward.get().isNewKind());
+        assertEquals(0, reward.get().points());
     }
 
     @Test

@@ -95,9 +95,8 @@ public class ResultFragment extends Fragment {
         choose(savedInstanceState == null ? chosen : savedInstanceState.getInt(CHOSEN, chosen));
 
         binding.saveButton.setOnClickListener(button -> {
+            // The first tab, where the user lands, says what the bird brought in the game.
             viewModel.save(guesses.get(chosen));
-            Snackbar.make(view, R.string.saved, Snackbar.LENGTH_SHORT)
-                    .setAnchorView(requireActivity().findViewById(R.id.bottom_bar)).show();
             goBack();
         });
         binding.notSureButton.setOnClickListener(button -> goBack());

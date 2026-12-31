@@ -1,0 +1,16 @@
+<!-- The round part of a badge: strong when it is earned, pale when it is not. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true">
+        <shape android:shape="oval">
+            <solid android:color="?attr/colorPrimary" />
+            <stroke
+                android:width="3dp"
+                android:color="?attr/colorPrimaryContainer" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?attr/colorSurfaceContainerHighest" />
+        </shape>
+    </item>
+</selector>

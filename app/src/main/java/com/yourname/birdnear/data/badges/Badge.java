@@ -1,35 +1,44 @@
 package com.yourname.birdnear.data.badges;
 
-import java.util.ArrayList;
-import java.util.List;
+import com.yourname.birdnear.data.game.Game;
 
 /**
- * The badges, built into the app. Each one is earned by finding a number of different species.
+ * The badges, built into the app.
  *
  * <p>An "enum" is a fixed list of choices.
  */
 public enum Badge {
-    FIRST_BIRD(1),
-    FIVE_SPECIES(5),
-    TEN_SPECIES(10),
-    TWENTY_FIVE_SPECIES(25),
-    FIFTY_SPECIES(50),
-    HUNDRED_SPECIES(100);
+    FIRST_BIRD(Of.KINDS, 1),
+    FIVE_KINDS(Of.KINDS, 5),
+    TEN_KINDS(Of.KINDS, 10),
+    TWENTY_FIVE_KINDS(Of.KINDS, 25),
+    FIFTY_KINDS(Of.KINDS, 50),
+    HUNDRED_KINDS(Of.KINDS, 100),
+    THREE_PLACES(Of.PLACES, 3),
+    TEN_PLACES(Of.PLACES, 10),
+    TWENTY_FIVE_PLACES(Of.PLACES, 25),
+    THREE_DAYS(Of.DAYS, 3),
+    TEN_DAYS(Of.DAYS, 10),
+    THIRTY_DAYS(Of.DAYS, 30);
 
-    /** How many different species are needed. */
-    public final int species;
+    /** What a badge counts: kinds of birds, places of about 1 km, or days with a bird. */
+    public enum Of { KINDS, PLACES, DAYS }
 
-    Badge(int species) {
-        this.species = species;
+    public final Of of;
+    /** How many are needed. */
+    public final int need;
+
+    Badge(Of of, int need) {
+        this.of = of;
+        this.need = need;
     }
 
-    public static List<Badge> earned(int speciesCount) {
-        List<Badge> earned = new ArrayList<>();
-        for (Badge badge : values()) {
-            if (speciesCount >= badge.species) {
-                earned.add(badge);
-            }
-        }
-        return earned;
+    /** How many the user has, never more than needed. */
+    public int have(Game.State state) {
+        return Math.min(need, switch (of) {
+            case KINDS -> state.kinds().size();
+            case PLACES -> state.places().size();
+            case DAYS -> state.days();
+        });
     }
 }

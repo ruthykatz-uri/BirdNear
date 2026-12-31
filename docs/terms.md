@@ -1,6 +1,6 @@
 # BirdNear terms of use
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 ## Using BirdNear
 
@@ -17,6 +17,12 @@ Once you agree to sharing, every bird you save is posted by itself until you tur
 ## Birds and places
 
 Do not disturb birds or nests, and do not play recordings to attract them. Respect private property and the law.
+
+## The game
+
+Points, levels and badges are only for fun. They have no value and cannot be exchanged for anything.
+
+The map shows roughly where other people heard a bird. It is not an invitation to go to that spot, and it can be wrong. Look around you, watch out for traffic and water, do not play while you drive or ride, stay on public paths, and keep your distance from birds and nests. You decide where you walk, and you are responsible for it. Children under 13 play only together with a parent.
 
 ## Reporting and removal
 

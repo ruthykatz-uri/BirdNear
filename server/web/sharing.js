@@ -3,11 +3,13 @@ import * as backend from './backend.js';
 import * as store from './store.js';
 import { prefs } from './store.js';
 import { buildSighting } from './sighting.js';
+import { reward } from './game.js';
 import { loadSpecies } from './species.js';
 import { state, changed } from './ui.js';
 
 const ANYBODY = 'anybody';
 
+/** @returns what the bird brought in the game, see reward() in game.js */
 export async function saveSighting({ bird, confidence, source, time, place, sound, photo }) {
   const sighting = {
     id: crypto.randomUUID(),
@@ -26,9 +28,11 @@ export async function saveSighting({ bird, confidence, source, time, place, soun
     // Waiting to be shared, by this account. Before the first connection there is none yet.
     shareBy: prefs.share ? state.user?.uid ?? ANYBODY : null,
   };
+  const before = await store.sightings();
   await store.put('sightings', sighting);
   changed();
   sharePending();
+  return reward(before, sighting);
 }
 
 let sharing = false;

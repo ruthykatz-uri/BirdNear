@@ -21,6 +21,7 @@ export const prefs = {
   to: 0,
   lastPlace: null,
   lastPlaceTime: 0,
+  safetyShown: false,
   told: {},
 };
 for (const key of Object.keys(prefs)) {

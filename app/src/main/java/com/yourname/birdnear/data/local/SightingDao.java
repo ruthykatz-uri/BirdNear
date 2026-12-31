@@ -6,6 +6,8 @@ import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Transaction;
 
+import com.yourname.birdnear.data.game.Find;
+
 import java.util.List;
 
 /**
@@ -45,9 +47,18 @@ public interface SightingDao {
 
     /** Every species the user ever saved, the newest discovery first. */
     @Query("SELECT s.speciesCode AS speciesCode, s.scientificName AS scientificName,"
-            + " p.nameEn AS nameEn, p.nameHe AS nameHe,"
+            + " p.nameEn AS nameEn, p.nameHe AS nameHe, p.imageUrl AS imageUrl,"
+            + " (SELECT id FROM sightings x WHERE x.speciesCode = s.speciesCode"
+            + " AND x.source = 'PHOTO' ORDER BY x.timestamp DESC LIMIT 1) AS photoId,"
             + " MIN(s.timestamp) AS firstSeen, COUNT(*) AS times"
             + " FROM sightings s LEFT JOIN species p ON p.speciesCode = s.speciesCode"
             + " GROUP BY s.speciesCode ORDER BY firstSeen DESC")
     LiveData<List<LifeListEntry>> watchLifeList();
+
+    /** What the game counts. */
+    @Query("SELECT speciesCode, timestamp, lat, lng, source FROM sightings")
+    LiveData<List<Find>> watchFinds();
+
+    @Query("SELECT speciesCode, timestamp, lat, lng, source FROM sightings")
+    List<Find> finds();
 }

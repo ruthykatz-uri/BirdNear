@@ -137,7 +137,42 @@ progress { display: block; width: 100%; height: .4rem; accent-color: var(--prima
 .segment { margin: 0; border-radius: 0; background: none; color: var(--on-surface-variant); border-bottom: 3px solid transparent; }
 .segment[aria-pressed=true] { color: var(--primary); border-color: var(--primary); }
 
+/* The game */
+.companion { flex: none; display: block; width: 6rem; height: 6rem; }
+.companion svg { display: block; width: 100%; height: 100%; }
+.gamecard { justify-content: flex-start; color: inherit; text-align: start; margin: 1rem 0; }
+.gamecard .companion { width: 3rem; height: 3rem; }
+.level h2 { margin: 0; }
+.level progress, .reward progress { height: .6rem; margin: .5rem 0; }
+.goal { gap: .8rem; margin: .5rem 0; }
+button.goal { width: 100%; padding: 0; background: none; color: inherit; font: inherit; text-align: start; }
+.goal > strong { color: var(--primary); }
+.goal .round .icon svg { width: 1.3rem; height: 1.3rem; }
+.tofind { display: flex; gap: .5rem; overflow-x: auto; }
+.tofind .card { flex: 0 0 8rem; flex-direction: column; justify-content: flex-start; gap: .2rem; margin: 0 0 .4rem; color: inherit; font-size: .9rem; }
+.tofind .icon { opacity: .35; }
+.tofind .icon svg { width: 3.5rem; height: 3.5rem; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: .6rem .3rem; }
+.badge { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: .8rem; line-height: 1.25; }
+.badge:not(.earned) { opacity: .75; }
+.medal { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: .2rem; border: 3px solid transparent; border-radius: 50%; background: var(--surface-container-highest); color: var(--on-surface-variant); }
+.earned .medal { background: var(--primary); border-color: var(--primary-container); color: var(--on-primary); }
+.medal .icon svg { width: 1.7rem; height: 1.7rem; }
+.collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .5rem; }
+.collection .card { flex-direction: column; justify-content: flex-start; gap: .1rem; margin: 0; padding: 0 0 .5rem; overflow: hidden; color: inherit; font-size: .9rem; line-height: 1.2; }
+.collection img, .nopicture { width: 100%; height: 6rem; margin-bottom: .3rem; object-fit: cover; background: var(--secondary-container); color: var(--on-secondary-container); }
+.nopicture { display: grid; place-items: center; }
+.nopicture .icon svg { width: 3.5rem; height: 3.5rem; }
+.collection strong { padding: 0 .3rem; font-weight: 600; overflow-wrap: anywhere; }
+.reward { text-align: center; }
+.reward .companion { width: 7rem; height: 7rem; margin: 1rem auto 0; animation: grow .5s cubic-bezier(.3, 1.6, .6, 1); }
+.reward h2 { margin-top: 0; }
+@keyframes grow { from { transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .reward .companion { animation: none; } }
+
 /* Map */
+.legend { padding: .3rem .7rem; border-radius: .6rem; background: var(--surface-container-low); box-shadow: 0 1px 3px #0005; }
+.explored { stroke: #2e7d4f; stroke-width: 2; fill: #2e7d4f; fill-opacity: .27; }
 main.map { position: fixed; inset: calc(3.8rem + env(safe-area-inset-top)) 0 var(--nav) 0; max-width: none; padding: 0; }
 div.map { position: absolute; inset: 0; z-index: 0; }
 .filters { position: absolute; top: 0; inset-inline: 0; z-index: 1; padding: 0 .5rem; }
@@ -154,6 +189,17 @@ div.map { position: absolute; inset: 0; z-index: 0; }
 .here { border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px #1a73e855; }
 /* Below the filters, so the map's credit stays readable. */
 .leaflet-top { top: 6rem; }
+/* On a phone that lies sideways the cards stand beside the map; below it, they would hide it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bottom { top: 3.4rem; inset-inline: auto 0; flex-direction: row; align-items: flex-end; }
+  .cards { flex-direction: column; align-self: stretch; width: 17rem; overflow: hidden auto; }
+  .card.alert { flex: none; }
+  .legend { display: block; margin-inline-end: 17rem; }
+  [hidden].legend { display: none; }
+  .leaflet-top { top: 6.3rem; }
+  [dir=ltr] .leaflet-right { right: 17rem; }
+  [dir=rtl] .leaflet-right { right: 0; }
+}
 /* The usual route of a bird */
 main.route { display: flex; flex-direction: column; min-height: calc(100vh - 3.8rem - var(--nav) - env(safe-area-inset-top)); }
 .route-map { flex: 1; min-height: 20rem; border-radius: 1rem; z-index: 0; }

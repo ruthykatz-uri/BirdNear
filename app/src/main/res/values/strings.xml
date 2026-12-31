@@ -9,7 +9,7 @@
     <string name="tab_map">Map</string>
     <string name="tab_alerts">Alerts</string>
     <string name="tab_sightings">Sightings</string>
-    <string name="tab_life_list">Life list</string>
+    <string name="tab_game">Game</string>
 
     <!-- Detect tab -->
     <string name="detect_title">Which bird is that?</string>
@@ -18,7 +18,7 @@
     <string name="stop_button">Stop listening</string>
     <string name="listening_title">Listening…</string>
     <string name="listening_text">Point the phone at the bird and stay quiet. Tap to stop.</string>
-    <string name="nothing_found">No bird recognised. Try again, a little closer.</string>
+    <string name="nothing_found">No bird recognised. Wait until it sings, and try again.</string>
     <string name="listening_failed">The microphone could not be used. Is another app recording?</string>
     <string name="microphone_needed">BirdNear needs the microphone to hear birds.</string>
     <string name="open_settings">Settings</string>
@@ -36,8 +36,6 @@
 
     <!-- Tabs that are still empty -->
     <string name="map_empty_title">Your sightings on a map</string>
-    <string name="life_list_empty_title">Every species you’ve found</string>
-    <string name="life_list_empty_text">New species and badges will be collected here.</string>
     <string name="sightings_empty_title">No sightings yet</string>
     <string name="sightings_empty_text">Birds you save will show up here.</string>
 
@@ -58,8 +56,8 @@
     <string name="welcome_sound_text">Hold up your phone, and BirdNear tells you which bird is singing. It works without internet too.</string>
     <string name="welcome_photo_title">Identify it from a photo</string>
     <string name="welcome_photo_text">Take a picture or choose one from your gallery, and see the three closest matches.</string>
-    <string name="welcome_map_title">Keep every sighting</string>
-    <string name="welcome_map_text">Save the birds you find in your own list and map, and hear about birds reported near you.</string>
+    <string name="welcome_map_title">Collect birds like a game</string>
+    <string name="welcome_map_text">Every bird you save joins your collection. Earn points and badges, and explore the map for birds reported near you.</string>
 
     <string name="microphone_title">Microphone</string>
     <string name="microphone_text">BirdNear needs the microphone to hear the bird. The sound is analysed on your phone.</string>
@@ -81,7 +79,7 @@
     <string name="from_gallery">Gallery</string>
     <string name="camera_needed">BirdNear has no access to the camera. You can still choose a picture from the gallery.</string>
     <string name="camera_failed">The photo could not be taken. Try again.</string>
-    <string name="nothing_in_photo">No bird recognised. Put the bird in the middle of the square, as large as you can.</string>
+    <string name="nothing_in_photo">No bird recognised. Use a picture with the bird large and in the middle. Zoom in instead of going closer.</string>
     <string name="photo_failed">This picture could not be opened.</string>
     <string name="result_photo">This looks like</string>
     <string name="about_bird">About %1$s</string>
@@ -157,18 +155,78 @@
         <item quantity="other">You saw it %1$d times</item>
     </plurals>
 
-    <!-- Life list and badges -->
+    <!-- The game -->
+    <string name="game_level">Level %1$d</string>
+    <!-- How the companion grows. The order belongs to Game.STAGE_LEVELS. -->
+    <string-array name="stages">
+        <item>Egg</item>
+        <item>Hatchling</item>
+        <item>Fledgling</item>
+        <item>Flyer</item>
+        <item>Songbird</item>
+    </string-array>
+    <string name="game_points">%1$d points</string>
+    <string name="game_next">%1$d points to level %2$d</string>
+    <string name="goals_title">Today’s goals</string>
+    <!-- The order belongs to Game.Task. -->
+    <string-array name="goals">
+        <item>Save a bird</item>
+        <item>Save 3 different kinds</item>
+        <item>Save a bird in a new place</item>
+        <item>Save a kind you already have</item>
+        <item>Save 2 kinds you heard</item>
+        <item>Save a kind you don’t have yet</item>
+    </string-array>
+    <string name="some_of">%1$d of %2$d</string>
+    <string name="goal_done">Done</string>
+    <string name="goal_needs_place">Needs your location</string>
+    <string name="plus_points">+%1$d</string>
+    <string name="goals_all_done">All done for today. New goals come tomorrow.</string>
+    <string name="find_title">Birds to find near you</string>
+    <string name="find_note">These usually live in your area at this time of year. Tap one to learn how it looks and sounds.</string>
+    <string name="find_all">You have all the common birds of your area. Well done!</string>
+    <string name="find_need_place">To see which birds live near you, open the Map tab and tap the location button.</string>
+    <string name="badges_title">Badges</string>
     <string name="badge_first">First bird</string>
-    <string name="badge_species">%1$d species</string>
+    <string name="badge_kinds">%1$d kinds</string>
+    <string name="badge_places">%1$d places</string>
+    <string name="badge_days">%1$d days</string>
     <string name="badge_earned">Badge earned: %1$s</string>
-    <string name="badge_locked">Badge not earned yet: %1$s</string>
+    <string name="badge_locked">Badge not earned yet: %1$s, %2$d of %3$d</string>
+    <string name="collection_title">Your collection</string>
+    <string name="collection_empty">Your collection is empty. Save your first bird, and it lands here.</string>
+    <string name="collection_note">Open a bird’s page, and its picture appears here.</string>
+    <string name="collection_credit">Pictures are your own or from Wikipedia. Tap a card to see who made the picture, and its licence.</string>
+    <string name="times">×%1$d</string>
+    <string name="how_it_works">How it works</string>
+    <string name="how_it_works_text">Save the birds you hear or see. Each one gives points:\n\n• A new kind of bird: %1$d\n• A kind you already have, once a day: %2$d\n• A new place, about 1 km wide: %3$d\n• Each goal of the day: %4$d\n\nSave only birds you really saw or heard yourself.\n\nYour bird grows with your level, from an egg to a songbird.\n\nRare birds give no extra points, and going closer to a bird gives nothing.\n\nThe game is worked out on your phone, from the birds you saved. Nobody else sees your points.</string>
+    <string name="safety_title">Play safely</string>
+    <string name="safety_text">• Look up. Stop before you look at the screen, and watch out for cars and water.\n\n• Don’t play while you drive or ride.\n\n• Stay on public paths. Don’t go onto private land.\n\n• Leave birds and nests alone. Listening from far away is enough.\n\n• Tell somebody where you are going. Under 13: only together with a parent.</string>
+    <string name="got_it">Got it</string>
+    <string name="safety_short">Look up, stay on public paths, and leave birds and nests alone.</string>
+    <string name="reward_new">New in your collection</string>
+    <string name="reward_level">You reached level %1$d</string>
+    <string name="reward_goal">Goal reached</string>
+    <string name="reward_line">%1$s: +%2$d</string>
+    <string name="reward_new_kind">New kind</string>
+    <string name="reward_new_place">New place</string>
+    <string name="reward_again">Seen again</string>
+    <string name="reward_meet">About this bird</string>
+    <string name="reward_ok">Great</string>
+    <string name="saved_points">Saved to your sightings · +%1$d points</string>
+    <string name="game_card">Today’s goals: %1$d of %2$d</string>
+    <string name="filter_explore">Explore</string>
+    <string name="explore_legend">Orange pin: new for you · Blue pin: you have it · Green squares: places where you found birds</string>
+    <string name="explore_area">About 1 km around here · %1$s</string>
+    <string name="explore_new">New for you: find it for +%1$d points</string>
+    <string name="explore_have">Already in your collection</string>
+    <string name="explore_close">Less than 1 km away, %1$s</string>
+    <string name="explore_far">About %1$d km away, %2$s</string>
+    <string name="explore_empty">Nobody shared a bird around you this week. Go out and listen: every bird counts, and each new place turns green on the map.</string>
+    <string name="explore_need_place">Tap the location button to see the birds around you.</string>
     <plurals name="species_count">
         <item quantity="one">%1$d species</item>
         <item quantity="other">%1$d species</item>
-    </plurals>
-    <plurals name="first_seen">
-        <item quantity="one">First found %1$s</item>
-        <item quantity="other">First found %1$s · saved %2$d times</item>
     </plurals>
 
     <!-- Notifications -->
@@ -204,7 +262,7 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="about_title">About and credits</string>
     <string name="about_text">BirdNear is free and has no ads.\n\nBird sounds are identified by the BirdNET 2.4 models of the K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) and Chemnitz University of Technology, licensed CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear is an independent app. It is not made or endorsed by the BirdNET team, the Cornell Lab of Ornithology or Chemnitz University of Technology.\n\nPhotos are identified by a model of Google trained on iNaturalist pictures, licensed Apache 2.0.\n\nWhat birds eat and whether they travel comes from AVONET (Tobias and others, Ecology Letters 2022, doi.org/10.1111/ele.13898), shortened, licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0). The usual routes are worked out with the BirdNET location model.\n\nBird texts come from Wikipedia (CC BY-SA 4.0). Each picture and sound shows its author and licence.\n\nBuilt with open-source libraries: AndroidX, Material Components, Firebase and LiteRT (Apache 2.0) and Glide (BSD, MIT and Apache 2.0).</string>
-    <string name="privacy_text">What the app does with your data\n\nBirdNear is made by an independent developer. To contact the developer, use the e-mail address on the page you got the app from.\n\nSound and photos are identified on your phone. Your recordings and photos are not sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account.\n\nTo show what other people shared, the app gives your phone an anonymous ID with Google Firebase. If you sign in with Google, Firebase also keeps your name and e-mail address. The shared data is stored in Europe. Everything is sent encrypted. Other users never see your e-mail address or the place kept for alerts.\n\nOnce you agree to sharing, each new sighting you save is posted by itself for all users: the bird, the time, and a place rounded to about 1 km (10 km for rare birds). If you signed in with Google, your first name is posted too. You can turn sharing off in the settings. Its sound and photo are not shared at the moment.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nThe bird pages are loaded from Wikipedia, and the map from Google. Both see your internet address when they are used. Google\’s map and sign-in libraries also collect the phone\’s model and Android version, an ID of the installation and crash reports, which Google uses to run and improve its services. The app has no ads and sells no data.\n\nShared sightings are kept until you delete them or your account. You can delete your shared sightings in the app. To delete your account or anonymous ID, everything you shared and the place kept for alerts, use \"Delete my account\" in the settings. If you reported somebody’s post, the record of that report is kept, to stop abuse.\n\nYou can ask to see, correct or delete data about you. Signing in and sharing are for people aged 13 and over.</string>
+    <string name="privacy_text">What the app does with your data\n\nBirdNear is made by an independent developer. To contact the developer, use the e-mail address on the page you got the app from.\n\nSound and photos are identified on your phone. Your recordings and photos are not sent anywhere unless you choose to.\n\nSaved sightings, with their sound, photo and place, stay on your phone. Android may back up the list to your Google account. Your points, level and goals in the game are worked out on your phone and are not sent anywhere.\n\nTo show what other people shared, the app gives your phone an anonymous ID with Google Firebase. If you sign in with Google, Firebase also keeps your name and e-mail address. The shared data is stored in Europe. Everything is sent encrypted. Other users never see your e-mail address or the place kept for alerts.\n\nOnce you agree to sharing, each new sighting you save is posted by itself for all users: the bird, the time, and a place rounded to about 1 km (10 km for rare birds). If you signed in with Google, your first name is posted too. You can turn sharing off in the settings. Its sound and photo are not shared at the moment.\n\nIf you turn on alerts, the server keeps a notification address and your place rounded to about 1 km, as it was when you last used the app. The app never reads your location in the background.\n\nThe bird pages are loaded from Wikipedia, and the map from Google. Both see your internet address when they are used. Google\’s map and sign-in libraries also collect the phone\’s model and Android version, an ID of the installation and crash reports, which Google uses to run and improve its services. The app has no ads and sells no data.\n\nShared sightings are kept until you delete them or your account. You can delete your shared sightings in the app. To delete your account or anonymous ID, everything you shared and the place kept for alerts, use \"Delete my account\" in the settings. If you reported somebody’s post, the record of that report is kept, to stop abuse.\n\nYou can ask to see, correct or delete data about you. Signing in and sharing are for people aged 13 and over.</string>
 
     <!-- Shared sightings -->
     <string name="tab_mine">Mine</string>
@@ -262,7 +320,7 @@
     <!-- Rules and account -->
     <string name="rules_title">Community rules</string>
     <string name="rules_agree">I agree</string>
-    <string name="rules_text">Share only birds you really saw or heard yourself.\n\nNo pictures of people, and nothing rude, hurtful, sexual, violent or commercial.\n\nDo not record conversations.\n\nDo not disturb birds or nests to get a picture or a sound, and do not play recordings to attract them.\n\nRespect private property and the law.\n\nYou can report a post or a person, and block a person, on the post itself. A post you report is no longer shown to you. Posts and accounts that break these rules can be removed.\n\nTerms of use: what you post is shown to everyone who uses BirdNear. Post only what is yours to share, and you let BirdNear show it to other users until you delete it. BirdNear is free and comes as it is: it can be wrong, and it may stop working. By tapping “I agree” you accept these rules and terms.</string>
+    <string name="rules_text">Share only birds you really saw or heard yourself.\n\nNo pictures of people, and nothing rude, hurtful, sexual, violent or commercial.\n\nDo not record conversations.\n\nDo not disturb birds or nests to get a picture or a sound, and do not play recordings to attract them.\n\nRespect private property and the law. Look where you walk: in the game too, you decide where you go.\n\nYou can report a post or a person, and block a person, on the post itself. A post you report is no longer shown to you. Posts and accounts that break these rules can be removed.\n\nTerms of use: what you post is shown to everyone who uses BirdNear. Post only what is yours to share, and you let BirdNear show it to other users until you delete it. BirdNear is free and comes as it is: it can be wrong, and it may stop working. By tapping “I agree” you accept these rules and terms.</string>
     <string name="delete_account">Delete my account</string>
     <string name="delete_account_question">This deletes your account and everything you shared, and turns sharing off. Sightings saved on this phone stay. It cannot be undone.</string>
     <string name="account_deleted">Your account was deleted.</string>

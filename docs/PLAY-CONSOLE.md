@@ -6,6 +6,7 @@ one who declares it. Checked against Google's pages on 30 December 2026.
 ## Create app
 
 - App name: `BirdNear`. Default language: English (United States). App, not game. Free.
+  The points and levels are a small part of a tool that names birds.
 - Then add a translation: Hebrew.
 
 ## Store settings
@@ -97,6 +98,11 @@ the user's location with other users: **yes** (rounded, after they agreed). Repo
 ## Target audience
 
 13 and over. Not designed for children.
+
+Google looks at the pictures and words itself, and may find that a drawn bird or a game attracts children.
+That is why the drawn bird is not in the icon, the feature graphic or the first picture, and why the app
+says "Under 13: only together with a parent". If Google still asks for the Families rules, do not just
+change the answer: the shared posts, the map and Google sign-in would need changes first.
 
 ## Other declarations
 

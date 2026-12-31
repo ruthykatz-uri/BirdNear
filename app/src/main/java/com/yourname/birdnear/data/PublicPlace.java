@@ -55,8 +55,13 @@ public final class PublicPlace {
     private PublicPlace() {
     }
 
+    /** True for a bird that people disturb or take. The game never leads anybody to one. */
+    public static boolean isSensitive(String speciesCode) {
+        return SENSITIVE.contains(speciesCode);
+    }
+
     public static double blur(double degrees, String speciesCode) {
-        double steps = SENSITIVE.contains(speciesCode) ? 10 : 100;
+        double steps = isSensitive(speciesCode) ? 10 : 100;
         return Math.round(degrees * steps) / steps;
     }
 }

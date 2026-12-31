@@ -34,4 +34,7 @@
     <color name="primary_inverse">#FFB68E</color>
 
     <color name="launcher_background">#B4551F</color>
+
+    <!-- The squares on the map where the user has found birds. The map is light and dark too. -->
+    <color name="explored">#2E7D4F</color>
 </resources>

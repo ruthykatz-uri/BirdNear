@@ -34,7 +34,8 @@ copy the link "Join on Android".
 
 - Name a bird by its song, outside.
 - Name a bird from a photo.
-- Save it, and find it on the map and in the life list.
+- Save it, and find it on the map and in the Game tab.
+- Play for a few days: is it clear how to get points, and is the Explore map useful?
 - See a bird that another tester shared, in Alerts.
 - Turn on "Always listen" for an hour and look at the battery.
 - Sign in with Google, sign out, and delete the account.

@@ -50,11 +50,18 @@
                 app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/source_alerts"
+                    android:id="@+id/source_explore"
                     style="@style/Widget.Material3.Chip.Filter.Elevated"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
+                    android:text="@string/filter_explore" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/source_alerts"
+                    style="@style/Widget.Material3.Chip.Filter.Elevated"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="@string/filter_alerts" />
 
                 <com.google.android.material.chip.Chip
@@ -118,6 +125,23 @@
                     android:text="@string/filter_day" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
+
+        <!-- What the colours of the game's map mean. -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:text="@string/explore_legend"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceBodySmall" />
+        </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
     <!-- The "where am I" button, and under it the cards of "My alerts". -->
@@ -148,6 +172,7 @@
             android:visibility="gone">
 
             <TextView
+                android:id="@+id/hint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp"

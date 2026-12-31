@@ -7,7 +7,7 @@
     <string name="tab_map">מפה</string>
     <string name="tab_alerts">התראות</string>
     <string name="tab_sightings">תצפיות</string>
-    <string name="tab_life_list">רשימת חיים</string>
+    <string name="tab_game">משחק</string>
 
     <!-- Detect tab -->
     <string name="detect_title">איזו ציפור זאת?</string>
@@ -16,7 +16,7 @@
     <string name="stop_button">עצירת ההאזנה</string>
     <string name="listening_title">האזנה פועלת…</string>
     <string name="listening_text">כדאי לכוון את הטלפון אל הציפור ולשמור על שקט. לחיצה נוספת עוצרת.</string>
-    <string name="nothing_found">לא זוהתה ציפור. כדאי לנסות שוב, קצת יותר קרוב.</string>
+    <string name="nothing_found">לא זוהתה ציפור. כדאי לחכות שהיא תשיר ולנסות שוב.</string>
     <string name="listening_failed">אי אפשר להשתמש במיקרופון. אולי אפליקציה אחרת מקליטה?</string>
     <string name="microphone_needed">המיקרופון נחוץ כדי לשמוע ציפורים.</string>
     <string name="open_settings">הגדרות</string>
@@ -34,8 +34,6 @@
 
     <!-- Tabs that are still empty -->
     <string name="map_empty_title">התצפיות שלך על המפה</string>
-    <string name="life_list_empty_title">כל המינים שמצאת</string>
-    <string name="life_list_empty_text">מינים חדשים ותגים ייאספו כאן.</string>
     <string name="sightings_empty_title">עדיין אין תצפיות</string>
     <string name="sightings_empty_text">ציפורים ששמרת יופיעו כאן.</string>
 
@@ -55,8 +53,8 @@
     <string name="welcome_sound_text">מחזיקים את הטלפון, ו-BirdNear אומרת איזו ציפור שומעים. זה עובד גם בלי אינטרנט.</string>
     <string name="welcome_photo_title">זיהוי מתמונה</string>
     <string name="welcome_photo_text">מצלמים ציפור או בוחרים תמונה מהגלריה, ומקבלים את שלוש ההתאמות הקרובות ביותר.</string>
-    <string name="welcome_map_title">כל התצפיות במקום אחד</string>
-    <string name="welcome_map_text">שומרים את הציפורים ברשימה ובמפה אישיות, ומקבלים עדכון על ציפורים שדווחו בסביבה.</string>
+    <string name="welcome_map_title">אוספים ציפורים כמו במשחק</string>
+    <string name="welcome_map_text">כל ציפור ששומרים מצטרפת לאוסף. צוברים נקודות ותגים, ומגלים במפה ציפורים שדווחו בסביבה.</string>
 
     <string name="microphone_title">מיקרופון</string>
     <string name="microphone_text">המיקרופון נחוץ כדי לשמוע את הציפור. הצליל מנותח בטלפון עצמו.</string>
@@ -78,7 +76,7 @@
     <string name="from_gallery">גלריה</string>
     <string name="camera_needed">אין לאפליקציה גישה למצלמה. עדיין אפשר לבחור תמונה מהגלריה.</string>
     <string name="camera_failed">הצילום לא הצליח. כדאי לנסות שוב.</string>
-    <string name="nothing_in_photo">לא זוהתה ציפור. כדאי למקם אותה במרכז הריבוע, כמה שיותר גדולה.</string>
+    <string name="nothing_in_photo">לא זוהתה ציפור. כדאי תמונה שבה הציפור גדולה ובמרכז. עדיף לעשות זום ולא להתקרב.</string>
     <string name="photo_failed">אי אפשר לפתוח את התמונה.</string>
     <string name="result_photo">זה נראה כמו</string>
     <string name="about_bird">מידע על %1$s</string>
@@ -155,20 +153,77 @@
         <item quantity="other">ראית אותה %1$d פעמים</item>
     </plurals>
 
-    <!-- Life list and badges -->
+    <!-- The game -->
+    <string name="game_level">רמה %1$d</string>
+    <string-array name="stages">
+        <item>ביצה</item>
+        <item>גוזל</item>
+        <item>פרחון</item>
+        <item>ציפור מעופפת</item>
+        <item>ציפור שיר</item>
+    </string-array>
+    <string name="game_points">%1$d נקודות</string>
+    <string name="game_next">עוד %1$d נקודות לרמה %2$d</string>
+    <string name="goals_title">המשימות של היום</string>
+    <string-array name="goals">
+        <item>לשמור ציפור</item>
+        <item>לשמור 3 מינים שונים</item>
+        <item>לשמור ציפור במקום חדש</item>
+        <item>לשמור מין שכבר יש באוסף</item>
+        <item>לשמור 2 מינים ששמעתם</item>
+        <item>לשמור מין שעוד אין באוסף</item>
+    </string-array>
+    <string name="some_of">%1$d מתוך %2$d</string>
+    <string name="goal_done">בוצע</string>
+    <string name="goal_needs_place">דרושה גישה למיקום</string>
+    <string name="plus_points">+%1$d</string>
+    <string name="goals_all_done">הכול הושלם להיום. מחר יהיו משימות חדשות.</string>
+    <string name="find_title">ציפורים שאפשר למצוא בסביבה</string>
+    <string name="find_note">אלה ציפורים שחיות בדרך כלל באזור שלך בעונה הזאת. הקישו על אחת כדי לדעת איך היא נראית ונשמעת.</string>
+    <string name="find_all">כל הציפורים הנפוצות באזור כבר באוסף שלך. כל הכבוד!</string>
+    <string name="find_need_place">כדי לראות אילו ציפורים חיות בסביבה, פתחו את לשונית המפה והקישו על כפתור המיקום.</string>
+    <string name="badges_title">תגים</string>
     <string name="badge_first">ציפור ראשונה</string>
-    <string name="badge_species">%1$d מינים</string>
+    <string name="badge_kinds">%1$d מינים</string>
+    <string name="badge_places">%1$d מקומות</string>
+    <string name="badge_days">%1$d ימים</string>
     <string name="badge_earned">תג שהושג: %1$s</string>
-    <string name="badge_locked">תג שעוד לא הושג: %1$s</string>
+    <string name="badge_locked">תג שעוד לא הושג: %1$s, %2$d מתוך %3$d</string>
+    <string name="collection_title">האוסף שלך</string>
+    <string name="collection_empty">האוסף עדיין ריק. הציפור הראשונה ששומרים תופיע כאן.</string>
+    <string name="collection_note">אחרי שפותחים את הדף של ציפור, התמונה שלה מופיעה כאן.</string>
+    <string name="collection_credit">התמונות הן שלך או מוויקיפדיה. הקישו על כרטיס כדי לראות מי יצר את התמונה ומה הרישיון שלה.</string>
+    <string name="times">×%1$d</string>
+    <string name="how_it_works">איך זה עובד</string>
+    <string name="how_it_works_text">שומרים ציפורים ששומעים או רואים. כל אחת מוסיפה נקודות:\n\n• מין חדש: %1$d\n• מין שכבר יש באוסף, פעם ביום: %2$d\n• מקום חדש, ברוחב של כקילומטר: %3$d\n• כל משימה יומית: %4$d\n\nשומרים רק ציפורים שבאמת ראיתם או שמעתם בעצמכם.\n\nהציפור שלך גדלה עם הרמה, מביצה ועד ציפור שיר.\n\nציפורים נדירות לא מוסיפות יותר נקודות, והתקרבות לציפור לא מוסיפה כלום.\n\nהמשחק מחושב בטלפון, לפי הציפורים ששמרת. אף אחד אחר לא רואה את הנקודות שלך.</string>
+    <string name="safety_title">משחקים בבטחה</string>
+    <string name="safety_text">• מרימים את הראש. עוצרים לפני שמסתכלים במסך, ונזהרים ממכוניות וממים.\n\n• לא משחקים בזמן נהיגה או רכיבה.\n\n• נשארים בשבילים ציבוריים ולא נכנסים לשטח פרטי.\n\n• לא מפריעים לציפורים ולקנים. מספיק להקשיב מרחוק.\n\n• מספרים למישהו לאן הולכים. מתחת לגיל 13: רק יחד עם הורה.</string>
+    <string name="got_it">הבנתי</string>
+    <string name="safety_short">מרימים את הראש, נשארים בשבילים ציבוריים, ולא מפריעים לציפורים ולקנים.</string>
+    <string name="reward_new">חדשה באוסף שלך</string>
+    <string name="reward_level">הגעת לרמה %1$d</string>
+    <string name="reward_goal">משימה הושלמה</string>
+    <string name="reward_line">%1$s: ‎+%2$d</string>
+    <string name="reward_new_kind">מין חדש</string>
+    <string name="reward_new_place">מקום חדש</string>
+    <string name="reward_again">נמצאה שוב</string>
+    <string name="reward_meet">על הציפור הזאת</string>
+    <string name="reward_ok">יופי</string>
+    <string name="saved_points">נשמר ברשימת התצפיות · ‎+%1$d נקודות</string>
+    <string name="game_card">המשימות של היום: %1$d מתוך %2$d</string>
+    <string name="filter_explore">משחק</string>
+    <string name="explore_legend">סיכה כתומה: חדשה לך · סיכה כחולה: כבר באוסף · ריבועים ירוקים: מקומות שמצאת בהם ציפורים</string>
+    <string name="explore_area">כקילומטר סביב הנקודה · %1$s</string>
+    <string name="explore_new">חדשה לך: אם תמצאו אותה, ‎+%1$d</string>
+    <string name="explore_have">כבר באוסף שלך</string>
+    <string name="explore_close">במרחק של פחות מקילומטר, %1$s</string>
+    <string name="explore_far">במרחק של כ-%1$d ק״מ, %2$s</string>
+    <string name="explore_empty">אף אחד לא שיתף ציפור בסביבה השבוע. צאו להקשיב: כל ציפור נחשבת, וכל מקום חדש נצבע בירוק על המפה.</string>
+    <string name="explore_need_place">הקישו על כפתור המיקום כדי לראות את הציפורים בסביבה.</string>
     <plurals name="species_count">
         <item quantity="one">מין אחד</item>
         <item quantity="two">שני מינים</item>
         <item quantity="other">%1$d מינים</item>
-    </plurals>
-    <plurals name="first_seen">
-        <item quantity="one">התגלית הראשונה: %1$s</item>
-        <item quantity="two">התגלית הראשונה: %1$s · נשמרה פעמיים</item>
-        <item quantity="other">התגלית הראשונה: %1$s · נשמרה %2$d פעמים</item>
     </plurals>
 
     <!-- Notifications -->
@@ -204,7 +259,7 @@
     <string name="privacy_title">מדיניות פרטיות</string>
     <string name="about_title">אודות וקרדיטים</string>
     <string name="about_text">האפליקציה BirdNear חינמית ובלי פרסומות.\n\nקולות הציפורים מזוהים על ידי המודלים BirdNET 2.4 של K. Lisa Yang Center for Conservation Bioacoustics (Cornell Lab of Ornithology) ושל Chemnitz University of Technology, ברישיון CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0).\n\nBirdNear היא אפליקציה עצמאית. צוות BirdNET, ה-Cornell Lab of Ornithology ואוניברסיטת Chemnitz לא יצרו אותה ולא ממליצים עליה.\n\nתמונות מזוהות על ידי מודל של Google שאומן על תמונות מ-iNaturalist, ברישיון Apache 2.0.\n\nהמידע על המזון ועל הנדידה מגיע מ-AVONET ‏(Tobias ואחרים, Ecology Letters 2022, ‏doi.org/10.1111/ele.13898), בקיצור, ברישיון CC BY 4.0 ‏(creativecommons.org/licenses/by/4.0). המסלולים הרגילים מחושבים בעזרת מודל המיקום של BirdNET.\n\nהטקסטים על הציפורים מגיעים מוויקיפדיה (CC BY-SA 4.0). ליד כל תמונה וקול מופיעים היוצר והרישיון.\n\nנבנתה בעזרת ספריות קוד פתוח: AndroidX, Material Components, Firebase ו-LiteRT ‏(Apache 2.0) ו-Glide ‏(BSD, ‏MIT ו-Apache 2.0).</string>
-    <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nאת BirdNear פיתח מפתח עצמאי. ליצירת קשר אפשר לכתוב לכתובת הדואר שמופיעה בדף שממנו הורדתם את האפליקציה.\n\nקולות ותמונות מזוהים בטלפון עצמו. ההקלטות והתמונות שלך לא נשלחות לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך.\n\nכדי להציג מה אנשים אחרים שיתפו, האפליקציה נותנת לטלפון מזהה אנונימי ב-Google Firebase. מי שנכנס עם Google, השם וכתובת הדואר שלו נשמרים גם הם ב-Firebase. המידע המשותף נשמר באירופה. כל המידע נשלח מוצפן. משתמשים אחרים אף פעם לא רואים את כתובת הדואר שלך או את המיקום שנשמר להתראות.\n\nאחרי הסכמה לשיתוף, כל תצפית חדשה ששומרים מתפרסמת לבד לכל המשתמשים: הציפור, הזמן ומיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות). אם התחברת עם Google, גם השם הפרטי שלך מתפרסם. אפשר לכבות את השיתוף בהגדרות. הקול והתמונה אינם משותפים כרגע.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google. שניהם רואים את כתובת האינטרנט שלך כשמשתמשים בהם. ספריות המפה וההתחברות של Google אוספות גם את דגם הטלפון וגרסת Android, מזהה של ההתקנה ודוחות קריסה, ו-Google משתמשת בהם להפעלה ולשיפור של השירותים שלה. אין באפליקציה פרסומות והיא לא מוכרת מידע.\n\nתצפיות ששותפו נשמרות עד שמוחקים אותן או את החשבון. אפשר למחוק תצפיות ששיתפת מתוך האפליקציה. למחיקת החשבון או המזהה האנונימי, כל מה ששיתפת והמיקום שנשמר להתראות: \"מחיקת החשבון שלי\" בהגדרות. אם דיווחת על פוסט של מישהו, רישום הדיווח נשמר כדי למנוע ניצול לרעה.\n\nאפשר לבקש לראות, לתקן או למחוק מידע עליך. ההתחברות והשיתוף מיועדים לבני 13 ומעלה.</string>
+    <string name="privacy_text">מה האפליקציה עושה עם המידע שלך\n\nאת BirdNear פיתח מפתח עצמאי. ליצירת קשר אפשר לכתוב לכתובת הדואר שמופיעה בדף שממנו הורדתם את האפליקציה.\n\nקולות ותמונות מזוהים בטלפון עצמו. ההקלטות והתמונות שלך לא נשלחות לשום מקום בלי בחירה שלך.\n\nתצפיות שמורות, עם הקול, התמונה והמיקום, נשארות בטלפון. ייתכן ש-Android יגבה את הרשימה לחשבון Google שלך. הנקודות, הרמה והמשימות במשחק מחושבות בטלפון ולא נשלחות לשום מקום.\n\nכדי להציג מה אנשים אחרים שיתפו, האפליקציה נותנת לטלפון מזהה אנונימי ב-Google Firebase. מי שנכנס עם Google, השם וכתובת הדואר שלו נשמרים גם הם ב-Firebase. המידע המשותף נשמר באירופה. כל המידע נשלח מוצפן. משתמשים אחרים אף פעם לא רואים את כתובת הדואר שלך או את המיקום שנשמר להתראות.\n\nאחרי הסכמה לשיתוף, כל תצפית חדשה ששומרים מתפרסמת לבד לכל המשתמשים: הציפור, הזמן ומיקום מעוגל לכקילומטר (כעשרה קילומטרים בציפורים נדירות). אם התחברת עם Google, גם השם הפרטי שלך מתפרסם. אפשר לכבות את השיתוף בהגדרות. הקול והתמונה אינם משותפים כרגע.\n\nכשההתראות מופעלות, השרת שומר כתובת להתראות ואת המיקום המעוגל לכקילומטר מהשימוש האחרון באפליקציה. האפליקציה אף פעם לא קוראת את המיקום ברקע.\n\nדפי הציפורים נטענים מוויקיפדיה, והמפה מ-Google. שניהם רואים את כתובת האינטרנט שלך כשמשתמשים בהם. ספריות המפה וההתחברות של Google אוספות גם את דגם הטלפון וגרסת Android, מזהה של ההתקנה ודוחות קריסה, ו-Google משתמשת בהם להפעלה ולשיפור של השירותים שלה. אין באפליקציה פרסומות והיא לא מוכרת מידע.\n\nתצפיות ששותפו נשמרות עד שמוחקים אותן או את החשבון. אפשר למחוק תצפיות ששיתפת מתוך האפליקציה. למחיקת החשבון או המזהה האנונימי, כל מה ששיתפת והמיקום שנשמר להתראות: \"מחיקת החשבון שלי\" בהגדרות. אם דיווחת על פוסט של מישהו, רישום הדיווח נשמר כדי למנוע ניצול לרעה.\n\nאפשר לבקש לראות, לתקן או למחוק מידע עליך. ההתחברות והשיתוף מיועדים לבני 13 ומעלה.</string>
 
     <!-- Shared sightings -->
     <string name="tab_mine">שלי</string>
@@ -262,7 +317,7 @@
     <!-- Rules and account -->
     <string name="rules_title">כללי הקהילה</string>
     <string name="rules_agree">אני מסכים/ה</string>
-    <string name="rules_text">משתפים רק ציפורים שבאמת ראיתם או שמעתם בעצמכם.\n\nלא מעלים תמונות של אנשים, ולא תוכן גס, פוגעני, מיני, אלים או מסחרי.\n\nלא מקליטים שיחות.\n\nלא מפריעים לציפורים או לקנים כדי לצלם או להקליט, ולא משמיעים הקלטות כדי למשוך אותן.\n\nמכבדים שטח פרטי ואת החוק.\n\nאפשר לדווח על פוסט או על משתמש, ולחסום משתמש, מתוך הפוסט עצמו. פוסט שדיווחת עליו לא יוצג לך יותר. פוסטים וחשבונות שמפרים את הכללים עלולים להימחק.\n\nתנאי שימוש: מה שמפרסמים מוצג לכל מי שמשתמש ב-BirdNear. מפרסמים רק מה ששלכם לשתף, ומרשים ל-BirdNear להציג אותו למשתמשים אחרים עד שתמחקו אותו. BirdNear חינמית וניתנת כמות שהיא: היא עלולה לטעות, וייתכן שתפסיק לפעול. לחיצה על \"מסכים\" היא הסכמה לכללים ולתנאים.</string>
+    <string name="rules_text">משתפים רק ציפורים שבאמת ראיתם או שמעתם בעצמכם.\n\nלא מעלים תמונות של אנשים, ולא תוכן גס, פוגעני, מיני, אלים או מסחרי.\n\nלא מקליטים שיחות.\n\nלא מפריעים לציפורים או לקנים כדי לצלם או להקליט, ולא משמיעים הקלטות כדי למשוך אותן.\n\nמכבדים שטח פרטי ואת החוק. שמים לב לדרך: גם במשחק, אתם מחליטים לאן ללכת.\n\nאפשר לדווח על פוסט או על משתמש, ולחסום משתמש, מתוך הפוסט עצמו. פוסט שדיווחת עליו לא יוצג לך יותר. פוסטים וחשבונות שמפרים את הכללים עלולים להימחק.\n\nתנאי שימוש: מה שמפרסמים מוצג לכל מי שמשתמש ב-BirdNear. מפרסמים רק מה ששלכם לשתף, ומרשים ל-BirdNear להציג אותו למשתמשים אחרים עד שתמחקו אותו. BirdNear חינמית וניתנת כמות שהיא: היא עלולה לטעות, וייתכן שתפסיק לפעול. לחיצה על \"מסכים\" היא הסכמה לכללים ולתנאים.</string>
     <string name="delete_account">מחיקת החשבון שלי</string>
     <string name="delete_account_question">החשבון וכל מה ששיתפת יימחקו, והשיתוף יכובה. תצפיות שנשמרו בטלפון יישארו. אי אפשר לבטל את הפעולה.</string>
     <string name="account_deleted">החשבון נמחק.</string>

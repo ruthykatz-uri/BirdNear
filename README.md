@@ -9,7 +9,9 @@ you found, and shares each saved bird with everyone who uses it, after you agree
 | --- | --- |
 | Name a bird by its sound (BirdNET, on the phone) | Nothing |
 | Name a bird from a photo (on the phone) | Nothing |
-| My sightings, life list, badges | Nothing |
+| My sightings | Nothing |
+| The game: points, levels, goals of the day, badges and a collection | Nothing |
+| Explore, the game's map of birds that others found nearby | A Google Maps key and a Firebase project |
 | Always-on listening, with a Stop button | Nothing |
 | Bird of prey or not, food, and the usual yearly route of a bird | Nothing (its map: internet and a Google Maps key) |
 | Bird pages from Wikipedia | Internet |
@@ -45,7 +47,7 @@ The code is in `app/src/main/java/com/yourname/birdnear`:
 | `data/local` | The database on the phone |
 | `data/remote` | Firebase and Wikipedia |
 | `background` | Work that runs when the app is closed |
-| `badges` | The life list badges |
+| `data/game`, `data/badges` | The rules of the game |
 
 The server is in `server`: the security rules and the cloud functions.
 

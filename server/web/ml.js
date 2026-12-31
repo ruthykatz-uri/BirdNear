@@ -21,8 +21,11 @@ function open(name) {
   return models[name];
 }
 
+const addressOf = (name) =>
+  new URL(`./models/${name}?v=${shared.modelVersion}`, import.meta.url);
+
 async function download(name) {
-  const answer = await fetch(new URL(`./models/${name}?v=${shared.modelVersion}`, import.meta.url));
+  const answer = await fetch(addressOf(name));
   if (!answer.ok) {
     throw new Error(`Could not download ${name}`);
   }
@@ -58,10 +61,19 @@ export async function classifySound(sound) {
   return Float32Array.from(scores, (x) => 1 / (1 + Math.exp(-x)));
 }
 
+/** How likely each species is at this place in this season, from 0 to 1. */
+export const placeChances = (lat, lng, date = new Date()) =>
+  run('location_model.tflite', Float32Array.of(lat, lng, week(date)), [1, 3]);
+
 /** A number from 0 to 1 per species, to multiply the scores by: does the bird live here now? */
 export async function placeWeights(lat, lng, date = new Date()) {
-  const out = await run('location_model.tflite', Float32Array.of(lat, lng, week(date)), [1, 3]);
-  return Float32Array.from(out, (x) => Math.min(1, x / shared.livesHere));
+  return Float32Array.from(await placeChances(lat, lng, date), (x) => Math.min(1, x / shared.livesHere));
+}
+
+/** True if asking about a place needs no download any more. */
+export async function knowsPlaces() {
+  return Boolean(models['location_model.tflite']
+    || await globalThis.caches?.match(addressOf('location_model.tflite')));
 }
 
 /** @param source anything a canvas can draw. Only the square in the middle is used. */

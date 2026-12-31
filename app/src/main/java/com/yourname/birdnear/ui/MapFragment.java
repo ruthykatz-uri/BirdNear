@@ -1,26 +1,40 @@
 package com.yourname.birdnear.ui;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import com.yourname.birdnear.data.local.AlertBird;
 import com.yourname.birdnear.data.LocationFinder;
 import com.yourname.birdnear.data.LastSpotted;
 import com.google.maps.android.clustering.view.DefaultClusterRenderer;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.gms.maps.model.Polygon;
+import com.google.android.gms.maps.model.PolygonOptions;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.android.gms.maps.model.MapColorScheme;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.material.snackbar.Snackbar;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.activity.result.ActivityResultLauncher;
 import android.net.Uri;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.annotation.SuppressLint;
 import android.Manifest;
 import android.os.Bundle;
 import android.text.format.DateUtils;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,7 +54,12 @@ import com.google.maps.android.clustering.ClusterManager;
 import com.yourname.birdnear.BuildConfig;
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.data.AppPreferences;
+import com.yourname.birdnear.data.Distance;
+import com.yourname.birdnear.data.game.Explore;
+import com.yourname.birdnear.data.game.Game;
 import com.yourname.birdnear.data.local.SightingWithSpecies;
+import com.yourname.birdnear.data.remote.Account;
+import com.yourname.birdnear.data.remote.Cloud;
 import com.yourname.birdnear.data.remote.SharedSighting;
 import com.yourname.birdnear.databinding.FragmentMapBinding;
 
@@ -48,8 +67,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The second tab: a Google map with the birds of "My alerts" where they were last seen, the user's
- * own and shared sightings, and a blue dot where the user is.
+ * The second tab: a Google map with the game's birds and places, the birds of "My alerts" where they
+ * were last seen, the user's own and shared sightings, and a blue dot where the user is.
  */
 public class MapFragment extends Fragment {
 
@@ -62,8 +81,9 @@ public class MapFragment extends Fragment {
         final LatLng position;
         final String name;
         final String when;
-        /** The bird of an alert, or null for an ordinary sighting. */
-        String alertCode;
+        /** The bird of a card, or null for an ordinary sighting. */
+        String cardCode;
+        float colour = BitmapDescriptorFactory.HUE_ORANGE;
         /** What a tap on the marker's label does. */
         final Runnable open;
 
@@ -97,6 +117,10 @@ public class MapFragment extends Fragment {
     }
 
     private static final long DAY = 24L * 60 * 60 * 1000;
+    /** Wide enough to show where a walk could go. */
+    private static final int WALK_ZOOM = 14;
+    /** So far the user must have moved to take the game's map along. */
+    private static final double MOVED_KM = 1;
 
     private final ClipPlayer player = new ClipPlayer();
 
@@ -105,6 +129,9 @@ public class MapFragment extends Fragment {
     private GoogleMap map;
     private DefaultClusterRenderer<Pin> renderer;
     private AlertCardAdapter cards;
+    private ExploreCardAdapter exploreCards;
+    /** The squares where the user found birds. */
+    private final Map<Game.Place, Polygon> squares = new HashMap<>();
     private final List<Pin> shown = new ArrayList<>();
     private List<AlertBird> alerts = List.of();
     /** Where the user is, as {lat, lng}, or null. */
@@ -138,6 +165,9 @@ public class MapFragment extends Fragment {
         if (!Internet.isOn(requireContext())) {
             Snackbar.make(view, R.string.map_no_internet, Snackbar.LENGTH_LONG).show();
         }
+        if (isSideways()) {
+            placeCardsBeside();
+        }
         cards = new AlertCardAdapter(new AlertCardAdapter.Actions() {
             @Override
             public void show(LastSpotted.Spot spot) {
@@ -155,7 +185,8 @@ public class MapFragment extends Fragment {
                         spot.bird.speciesCode);
             }
         });
-        binding.alertCards.setAdapter(cards);
+        exploreCards = new ExploreCardAdapter(this::focus, code -> BirdInfoFragment.open(
+                NavHostFragment.findNavController(this), code));
         binding.locateButton.setOnClickListener(button -> {
             if (hasLocationPermission()) {
                 showMyLocation(true);
@@ -191,9 +222,8 @@ public class MapFragment extends Fragment {
             protected void onBeforeClusterItemRendered(@NonNull Pin pin,
                     @NonNull MarkerOptions options) {
                 super.onBeforeClusterItemRendered(pin, options);
-                if (pin.alertCode != null) {
-                    options.icon(BitmapDescriptorFactory.defaultMarker(
-                            BitmapDescriptorFactory.HUE_ORANGE));
+                if (pin.cardCode != null) {
+                    options.icon(BitmapDescriptorFactory.defaultMarker(pin.colour));
                 }
             }
         };
@@ -210,12 +240,18 @@ public class MapFragment extends Fragment {
         padMap();
 
         here = new AppPreferences(requireContext()).getLastPlace();
-        if (hasLocationPermission()) {
-            showMyLocation(false);
-        } else if (!askedForLocation) {
-            askedForLocation = true;
-            askForLocation();
-        }
+        // First how to walk safely, and then the question about the place.
+        SafetyNotice.showOnce(requireContext(), () -> {
+            if (binding == null) {
+                return;
+            }
+            if (hasLocationPermission()) {
+                showMyLocation(false);
+            } else if (!askedForLocation) {
+                askedForLocation = true;
+                askForLocation();
+            }
+        });
 
         new ViewModelProvider(this).get(AlertsViewModel.class).getBirds()
                 .observe(getViewLifecycleOwner(), birds -> {
@@ -234,10 +270,51 @@ public class MapFragment extends Fragment {
                 });
     }
 
+    private boolean isSideways() {
+        return getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** On a phone that lies sideways the cards stand beside the map; below it, they would hide it. */
+    private void placeCardsBeside() {
+        int width = getResources().getDimensionPixelSize(R.dimen.side_cards);
+        FrameLayout.LayoutParams panel =
+                (FrameLayout.LayoutParams) binding.bottomPanel.getLayoutParams();
+        panel.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        panel.height = ViewGroup.LayoutParams.MATCH_PARENT;
+        panel.gravity = Gravity.END;
+        panel.topMargin = getResources().getDimensionPixelSize(R.dimen.chips_row);
+        binding.bottomPanel.setOrientation(LinearLayout.HORIZONTAL);
+        ((LinearLayout.LayoutParams) binding.locateButton.getLayoutParams()).gravity =
+                Gravity.BOTTOM;
+        for (View side : List.of(binding.alertsHint, binding.alertCards)) {
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) side.getLayoutParams();
+            params.width = width;
+            params.height = side == binding.alertCards ? ViewGroup.LayoutParams.MATCH_PARENT
+                    : ViewGroup.LayoutParams.WRAP_CONTENT;
+            params.bottomMargin = 0;
+        }
+        ((LinearLayoutManager) binding.alertCards.getLayoutManager())
+                .setOrientation(RecyclerView.VERTICAL);
+        LinearLayout.LayoutParams legend =
+                (LinearLayout.LayoutParams) binding.legend.getLayoutParams();
+        legend.setMarginStart(legend.leftMargin);
+        legend.setMarginEnd(width);
+    }
+
     private void padMap() {
         if (map != null && binding != null) {
-            // On a phone that lies sideways the cards would leave no map at all.
             int top = binding.filters.getHeight();
+            if (isSideways()) {
+                int side = binding.alertCards.getVisibility() == View.VISIBLE
+                        || binding.alertsHint.getVisibility() == View.VISIBLE
+                        ? getResources().getDimensionPixelSize(R.dimen.side_cards) : 0;
+                boolean cardsLeft =
+                        binding.bottomPanel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+                map.setPadding(cardsLeft ? side : 0, top, cardsLeft ? 0 : side, 0);
+                return;
+            }
+            // In a small window the cards would leave no map at all.
             int most = Math.max(0, binding.mapContainer.getHeight() / 2 - top);
             map.setPadding(0, top, 0, Math.min(most, binding.bottomPanel.getHeight()));
         }
@@ -268,11 +345,14 @@ public class MapFragment extends Fragment {
             if (map == null || binding == null) {
                 return;
             }
+            double[] before = here;
             here = new double[] {location.getLatitude(), location.getLongitude()};
-            if (goThere || !cameraPlaced && shown.isEmpty()) {
+            boolean moved = before == null
+                    || Distance.km(before[0], before[1], here[0], here[1]) > MOVED_KM;
+            if (goThere || !cameraPlaced && shown.isEmpty() || isExploring() && moved) {
                 cameraPlaced = true;
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(
-                        new LatLng(here[0], here[1]), 15));
+                        new LatLng(here[0], here[1]), isExploring() ? WALK_ZOOM : 15));
                 update(false);
             } else {
                 update(!cameraPlaced);
@@ -291,16 +371,33 @@ public class MapFragment extends Fragment {
                 : time == R.id.time_month ? System.currentTimeMillis() - 30 * DAY : 0;
         int source = binding.sources.getCheckedChipId();
         boolean myAlerts = source == R.id.source_alerts;
-        // "My alerts" always shows the last place of each bird, however old.
-        binding.timesRow.setVisibility(myAlerts ? View.GONE : View.VISIBLE);
+        boolean exploring = isExploring();
+        // "My alerts" always shows the last place of each bird, however old. The game has its own time.
+        binding.timesRow.setVisibility(myAlerts || exploring ? View.GONE : View.VISIBLE);
+        binding.legend.setVisibility(exploring ? View.VISIBLE : View.GONE);
 
         List<LastSpotted.Spot> spots = myAlerts ? alertSpots() : List.of();
+        List<Explore.Nearby> nearby = exploring ? birdsNearby() : List.of();
         cards.show(spots, here);
-        binding.alertCards.setVisibility(spots.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.alertsHint.setVisibility(myAlerts && spots.isEmpty() ? View.VISIBLE : View.GONE);
+        exploreCards.show(nearby);
+        RecyclerView.Adapter<?> adapter = exploring ? exploreCards : cards;
+        if (binding.alertCards.getAdapter() != adapter) {
+            binding.alertCards.setAdapter(adapter);
+        }
+        boolean noCards = spots.isEmpty() && nearby.isEmpty();
+        binding.alertCards.setVisibility(noCards ? View.GONE : View.VISIBLE);
+        binding.alertsHint.setVisibility(
+                (myAlerts || exploring) && noCards ? View.VISIBLE : View.GONE);
+        binding.hint.setText(myAlerts ? R.string.alerts_empty
+                : here == null ? R.string.explore_need_place : R.string.explore_empty);
+        drawSquares(exploring);
 
         shown.clear();
-        if (myAlerts) {
+        if (exploring) {
+            for (Explore.Nearby bird : nearby) {
+                shown.add(pinOf(bird));
+            }
+        } else if (myAlerts) {
             for (LastSpotted.Spot spot : spots) {
                 if (spot.lat != null) {
                     Pin pin = new Pin(new LatLng(spot.lat, spot.lng),
@@ -308,7 +405,7 @@ public class MapFragment extends Fragment {
                             spot.seenAt == 0 ? "" : when(spot.seenAt),
                             () -> BirdInfoFragment.open(NavHostFragment.findNavController(this),
                                     spot.bird.speciesCode));
-                    pin.alertCode = spot.bird.speciesCode;
+                    pin.cardCode = spot.bird.speciesCode;
                     shown.add(pin);
                 }
             }
@@ -320,7 +417,13 @@ public class MapFragment extends Fragment {
         clusters.addItems(shown);
         clusters.cluster();
 
-        if (!shown.isEmpty() && (moveMap || !cameraPlaced)) {
+        if (exploring && here != null) {
+            if (moveMap || !cameraPlaced) {
+                cameraPlaced = true;
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(
+                        new LatLng(here[0], here[1]), WALK_ZOOM));
+            }
+        } else if (!shown.isEmpty() && (moveMap || !cameraPlaced)) {
             cameraPlaced = true;
             LatLngBounds.Builder bounds = LatLngBounds.builder();
             for (Pin pin : shown) {
@@ -354,6 +457,67 @@ public class MapFragment extends Fragment {
         }
     }
 
+    private boolean isExploring() {
+        return binding.sources.getCheckedChipId() == R.id.source_explore;
+    }
+
+    /** The birds of the game's map: shared by others, around the user, in the last days. */
+    private List<Explore.Nearby> birdsNearby() {
+        if (here == null) {
+            return List.of();
+        }
+        AppPreferences preferences = new AppPreferences(requireContext());
+        Set<String> mine = new HashSet<>();
+        for (SightingWithSpecies item : own) {
+            mine.add(item.sighting.speciesCode);
+        }
+        FirebaseUser user = Cloud.isConfigured() ? Account.user() : null;
+        return Explore.find(SharedFilter.fromOthers(everyone, user == null ? null : user.getUid(),
+                preferences.getReportedPosts(), preferences.getBlockedUsers(), here,
+                preferences.getAlertRadiusKm()), mine, here, System.currentTimeMillis());
+    }
+
+    private Pin pinOf(Explore.Nearby bird) {
+        SharedSighting sighting = bird.sighting();
+        double[] place = Explore.pinPlace(sighting);
+        Pin pin = new Pin(new LatLng(place[0], place[1]),
+                sighting.name(getString(R.string.language_code)),
+                getString(R.string.explore_area, when(sighting.timestamp)),
+                () -> SightingDetails.show(this, sighting, player, () -> update(false)));
+        pin.cardCode = sighting.speciesCode;
+        pin.colour = bird.isNew() ? BitmapDescriptorFactory.HUE_ORANGE
+                : BitmapDescriptorFactory.HUE_AZURE;
+        return pin;
+    }
+
+    /**
+     * Colours every square of about 1 km where the user has found a bird. A square is drawn once and
+     * then only hidden: Google Maps leaves some on the screen when they are removed while it loads.
+     */
+    private void drawSquares(boolean visible) {
+        Set<Game.Place> places = new HashSet<>();
+        for (SightingWithSpecies item : own) {
+            if (item.sighting.lat != null && item.sighting.lng != null) {
+                places.add(Game.Place.of(item.sighting.lat, item.sighting.lng));
+            }
+        }
+        squares.forEach((place, square) -> square.setVisible(visible && places.contains(place)));
+        if (!visible) {
+            return;
+        }
+        places.removeAll(squares.keySet());
+        int colour = ContextCompat.getColor(requireContext(), R.color.explored);
+        for (Game.Place place : places) {
+            squares.put(place, map.addPolygon(new PolygonOptions()
+                    .add(new LatLng(place.south(), place.west()),
+                            new LatLng(place.north(), place.west()),
+                            new LatLng(place.north(), place.east()),
+                            new LatLng(place.south(), place.east()))
+                    .strokeWidth(3).strokeColor(colour)
+                    .fillColor(ColorUtils.setAlphaComponent(colour, 70))));
+        }
+    }
+
     private List<LastSpotted.Spot> alertSpots() {
         AppPreferences preferences = new AppPreferences(requireContext());
         Set<String> blocked = preferences.getBlockedUsers();
@@ -367,18 +531,30 @@ public class MapFragment extends Fragment {
         return LastSpotted.find(alerts, own, others);
     }
 
-    /** Moves the map to the bird of a card, and opens the label of its marker. */
     private void focus(LastSpotted.Spot spot) {
-        if (map == null || spot.lat == null) {
+        if (spot.lat != null) {
+            focus(new LatLng(spot.lat, spot.lng), 16, spot.bird.speciesCode);
+        }
+    }
+
+    /** Not closer than the walk: the place of a shared bird is only a rough one. */
+    private void focus(Explore.Nearby bird) {
+        double[] place = Explore.pinPlace(bird.sighting());
+        focus(new LatLng(place[0], place[1]), WALK_ZOOM, bird.sighting().speciesCode);
+    }
+
+    /** Moves the map to the bird of a card, and opens the label of its marker. */
+    private void focus(LatLng place, int zoom, String speciesCode) {
+        if (map == null) {
             return;
         }
-        map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(spot.lat, spot.lng), 16),
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(place, zoom),
                 new GoogleMap.CancelableCallback() {
                     @Override
                     public void onFinish() {
                         if (binding != null) {
                             // The markers are drawn a moment after the map stops.
-                            binding.getRoot().postDelayed(() -> openLabel(spot.bird.speciesCode), 400);
+                            binding.getRoot().postDelayed(() -> openLabel(speciesCode), 400);
                         }
                     }
 
@@ -393,7 +569,7 @@ public class MapFragment extends Fragment {
             return; // The user left the tab meanwhile.
         }
         for (Pin pin : shown) {
-            if (speciesCode.equals(pin.alertCode) && renderer.getMarker(pin) != null) {
+            if (speciesCode.equals(pin.cardCode) && renderer.getMarker(pin) != null) {
                 renderer.getMarker(pin).showInfoWindow();
             }
         }
@@ -465,6 +641,7 @@ public class MapFragment extends Fragment {
         super.onDestroyView();
         binding = null;
         map = null;
+        squares.clear();
         renderer = null;
     }
 }

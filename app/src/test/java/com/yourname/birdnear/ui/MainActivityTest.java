@@ -40,7 +40,7 @@ public class MainActivityTest {
         assertEquals("Map", titleOfTab(R.id.tab_map));
         assertEquals("Alerts", titleOfTab(R.id.tab_alerts));
         assertEquals("Sightings", titleOfTab(R.id.tab_sightings));
-        assertEquals("Life list", titleOfTab(R.id.tab_life_list));
+        assertEquals("Game", titleOfTab(R.id.tab_game));
     }
 
     @Test
@@ -49,6 +49,7 @@ public class MainActivityTest {
         assertEquals("זיהוי", titleOfTab(R.id.tab_detect));
         assertEquals("התראות", titleOfTab(R.id.tab_alerts));
         assertEquals("תצפיות", titleOfTab(R.id.tab_sightings));
+        assertEquals("משחק", titleOfTab(R.id.tab_game));
     }
 
     /** People who updated the app did not see the welcome page about sharing. */

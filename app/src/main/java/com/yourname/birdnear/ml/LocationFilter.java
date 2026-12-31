@@ -27,15 +27,19 @@ public class LocationFilter implements AutoCloseable {
      *         for every bird that lives here, and close to 0 for birds from far away.
      */
     public float[] weights(double lat, double lng, LocalDate date) {
-        float[][] input = {{(float) lat, (float) lng, week(date)}};
-        float[][] output = new float[1][interpreter.getOutputTensor(0).shape()[1]];
-        interpreter.run(input, output);
-
-        float[] weights = output[0];
+        float[] weights = chances(lat, lng, date);
         for (int i = 0; i < weights.length; i++) {
             weights[i] = Math.min(1, weights[i] / LIVES_HERE);
         }
         return weights;
+    }
+
+    /** How likely each bird is at this place in this season, from 0 to 1, for every line of species.txt. */
+    float[] chances(double lat, double lng, LocalDate date) {
+        float[][] input = {{(float) lat, (float) lng, week(date)}};
+        float[][] output = new float[1][interpreter.getOutputTensor(0).shape()[1]];
+        interpreter.run(input, output);
+        return output[0];
     }
 
     /** BirdNET's year has 48 weeks, four in every month. */

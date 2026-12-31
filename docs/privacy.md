@@ -1,6 +1,6 @@
 # BirdNear privacy policy
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
 ## Who we are
 
@@ -10,7 +10,7 @@ BirdNear is made by an independent developer. Contact: the developer e-mail addr
 
 Sound and photos are identified on your device. Your recordings and photos are not sent anywhere unless you choose to.
 
-Saved sightings, with their sound, photo and place, stay on your device. Android may back up the list to your Google account.
+Saved sightings, with their sound, photo and place, stay on your device. Android may back up the list to your Google account. Points, level and goals in the game are worked out on your device and are not sent anywhere.
 
 ## What is sent, and why
 

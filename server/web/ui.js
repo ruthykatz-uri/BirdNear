@@ -1,4 +1,5 @@
 // Small building blocks for the screens, and the state they share.
+import drawings from './generated/drawings.js';
 import { t, language } from './texts.js';
 
 /** el('button', { class: 'x', onclick }, 'text', child) */
@@ -37,8 +38,12 @@ const PATHS = {
 
 export const icon = (name) => el('span', {
   class: 'icon', 'aria-hidden': 'true',
-  html: `<svg viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`,
+  html: drawings[name] ?? `<svg viewBox="0 0 24 24"><path d="${PATHS[name]}"/></svg>`,
 });
+
+/** GameLook.companion: the bird that grows with the level. */
+export const companion = ({ stage }) => el('span', { class: 'companion', 'aria-hidden': 'true',
+  html: drawings[`stage_${stage + 1}`] });
 
 export const button = (label, onclick, style = '') =>
   el('button', { type: 'button', class: style, onclick }, label);

@@ -18,6 +18,8 @@ import com.yourname.birdnear.background.ListeningService;
 import com.yourname.birdnear.data.AppPreferences;
 import com.yourname.birdnear.data.LocationFinder;
 import com.yourname.birdnear.data.SightingRepository;
+import com.yourname.birdnear.data.game.Game;
+import com.yourname.birdnear.data.local.SpeciesEntity;
 import com.yourname.birdnear.ml.AudioClassifier;
 import com.yourname.birdnear.ml.AudioRecorder;
 import com.yourname.birdnear.ml.Guess;
@@ -35,6 +37,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 /**
  * Runs a listening session or identifies a photo, and keeps the result. The Detect, Camera and
@@ -54,11 +57,16 @@ public class DetectViewModel extends AndroidViewModel {
 
     private static final int GUESSES_TO_SHOW = 3;
 
+    /** A bird that was saved, and what it brought in the game. */
+    record Saved(SpeciesEntity bird, Game.Reward reward) {
+    }
+
     /** An older place is not saved with a bird: the user may have moved since. */
     private static final long OLDEST_PLACE_NANOS = TimeUnit.MINUTES.toNanos(10);
 
     private final MutableLiveData<State> state = new MutableLiveData<>(State.READY);
     private final MutableLiveData<Float> level = new MutableLiveData<>(0f);
+    private final MutableLiveData<Saved> saved = new MutableLiveData<>();
 
     private final ExecutorService recordingThread = Executors.newSingleThreadExecutor();
     private final ExecutorService modelThread = Executors.newSingleThreadExecutor();
@@ -248,13 +256,24 @@ public class DetectViewModel extends AndroidViewModel {
     void save(Guess guess) {
         Detection detection = this.detection;
         if (detection != null) {
+            Consumer<Game.Reward> done =
+                    reward -> saved.postValue(new Saved(guess.species(), reward));
             if (detection.photo() == null) {
-                repository.saveHeardBird(guess, detection.time(), detection.location());
+                repository.saveHeardBird(guess, detection.time(), detection.location(), done);
             } else {
                 repository.savePhotographedBird(guess, detection.photo(), detection.time(),
-                        detection.location());
+                        detection.location(), done);
             }
         }
+    }
+
+    /** The bird that was just saved, until the screen has told the user about it. */
+    LiveData<Saved> getSaved() {
+        return saved;
+    }
+
+    void savedWasShown() {
+        saved.setValue(null);
     }
 
     // Everything below runs on the two extra threads. They may not touch the screen or call

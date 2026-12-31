@@ -35,7 +35,8 @@ public class GuessCollectorTest {
     public void theListHasOneLineForEveryScoreOfTheModel() {
         assertEquals(6522, species.size());
         assertEquals("דוכיפת", species.getBird(line("hoopoe")).nameHe);
-        assertNull(species.getBird(line("laudov1")).nameHe);
+        assertEquals("צוצלת", species.getBird(line("laudov1")).nameHe);
+        assertNull(species.getBird(line("grycro1")).nameHe);
     }
 
     @Test

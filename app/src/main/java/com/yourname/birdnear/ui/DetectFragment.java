@@ -27,6 +27,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
@@ -48,6 +49,7 @@ import java.util.Set;
 public class DetectFragment extends Fragment {
 
     private DetectViewModel viewModel;
+    private GameViewModel game;
 
     /** The message about the microphone, while it is on screen. */
     @Nullable
@@ -104,6 +106,43 @@ public class DetectFragment extends Fragment {
         });
         viewModel.getLevel().observe(getViewLifecycleOwner(), binding.soundWave::addLevel);
         viewModel.getState().observe(getViewLifecycleOwner(), state -> show(binding, state));
+        viewModel.getSaved().observe(getViewLifecycleOwner(), this::celebrate);
+
+        game = new ViewModelProvider(this).get(GameViewModel.class);
+        if (binding.gameCard != null) { // There is no room for it when the phone lies sideways.
+            binding.gameCard.setOnClickListener(card -> requireActivity()
+                    .<BottomNavigationView>findViewById(R.id.bottom_bar)
+                    .setSelectedItemId(R.id.tab_game));
+            game.getState().observe(getViewLifecycleOwner(), state -> {
+                binding.companion.setImageResource(GameLook.companion(state));
+                binding.level.setText(getString(R.string.recent_line,
+                        getString(R.string.game_level, state.level()),
+                        getResources().getStringArray(R.array.stages)[state.stage()]));
+                binding.goals.setText(getString(R.string.game_card, state.goalsDone(),
+                        state.goals().size()));
+            });
+        }
+    }
+
+    /** Tells what a saved bird brought: with a window for something special, or in one line. */
+    private void celebrate(@Nullable DetectViewModel.Saved saved) {
+        if (saved == null) {
+            return;
+        }
+        viewModel.savedWasShown();
+        if (RewardDialog.isWorthIt(saved.reward())) {
+            RewardDialog.show(requireContext(), saved.bird(), saved.reward(), () -> {
+                if (isAdded()) {
+                    BirdInfoFragment.open(NavHostFragment.findNavController(this),
+                            saved.bird().speciesCode);
+                }
+            });
+        } else {
+            int points = saved.reward().points();
+            Snackbar.make(requireView(), points > 0 ? getString(R.string.saved_points, points)
+                            : getString(R.string.saved), Snackbar.LENGTH_SHORT)
+                    .setAnchorView(requireActivity().findViewById(R.id.bottom_bar)).show();
+        }
     }
 
     private void show(FragmentDetectBinding binding, DetectViewModel.State state) {
@@ -275,6 +314,7 @@ public class DetectFragment extends Fragment {
     public void onStart() {
         super.onStart();
         viewModel.findLocation();
+        game.refresh();
     }
 
     /** The app never records while its screen is hidden. Turning the phone does not count. */

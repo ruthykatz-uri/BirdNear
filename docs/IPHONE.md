@@ -1,7 +1,7 @@
 # BirdNear for iPhone
 
 iPhone users open a web page (in `server/web`) that works like the Android app: naming a bird by sound
-or photo, the map, sightings, life list, bird pages, settings and alerts. There is nothing to install
+or photo, the map, sightings, the game, bird pages, settings and alerts. There is nothing to install
 from the App Store, and no Apple developer account is needed.
 
 | Different on iPhone | Why |

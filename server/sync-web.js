@@ -86,11 +86,49 @@ function colors(folder) {
     .map(([, name, value]) => `--${name.replace(/_/g, '-')}: ${value};`).join(' ');
 }
 
+const GAME = 'data/game/Game.java';
+const EXPLORE = 'data/game/Explore.java';
+const tasks = [...found(java(GAME), /enum Task \{([^;]+);/, 'the goals').matchAll(/([A-Z_]+)\((\d+)\)/g)]
+  .map(([, name, need]) => ({ name, need: Number(need) }));
+
+/** One of the app's own drawings (a "vector" in res/drawable) as SVG. */
+function drawing(name) {
+  const xml = read(path.join(android, 'res', 'drawable', `${name}.xml`));
+  const value = (text, key) => new RegExp(`android:${key}="([^"]*)"`).exec(text)?.[1];
+  // Android writes #AARRGGBB. White from the phone's own colours means: tinted later.
+  const colour = (code) => (!code || code === '#00000000' ? 'none'
+    : code.startsWith('#') ? `#${code.slice(-6)}` : 'currentColor');
+  const paths = [...xml.matchAll(/<path([^>]*)\/>/g)].map(([, p]) => `<path d="${value(p, 'pathData')}"`
+    + ` fill="${colour(value(p, 'fillColor'))}"`
+    + (value(p, 'fillType') === 'evenOdd' ? ' fill-rule="evenodd"' : '')
+    + (value(p, 'strokeColor') ? ` stroke="${colour(value(p, 'strokeColor'))}" stroke-linecap="round"`
+      + ` stroke-width="${value(p, 'strokeWidth')}"` : '') + '/>').join('');
+  const size = `0 0 ${value(xml, 'viewportWidth')} ${value(xml, 'viewportHeight')}`;
+  const move = value(xml, 'translateX');
+  return `<svg viewBox="${size}">${move
+    ? `<g transform="translate(${move} ${value(xml, 'translateY')})">${paths}</g>` : paths}</svg>`;
+}
+
 const shared = {
   sensitive: [...found(java('data/PublicPlace.java'), /SENSITIVE = Set\.of\(([\s\S]*?)\);/,
     'the sensitive birds').matchAll(/"(\w+)"/g)].map((m) => m[1]),
-  badges: [...java('data/badges/Badge.java').matchAll(/^\s+[A-Z_]+\((\d+)\)[,;]/gm)]
-    .map((m) => Number(m[1])),
+  badges: [...java('data/badges/Badge.java').matchAll(/^\s+[A-Z_]+\(Of\.(\w+), (\d+)\)[,;]/gm)]
+    .map(([, of, need]) => ({ of, need: Number(need) })),
+  game: {
+    points: { newKind: number(GAME, /NEW_KIND = (\d+)/, 'NEW_KIND'),
+      seenAgain: number(GAME, /SEEN_AGAIN = (\d+)/, 'SEEN_AGAIN'),
+      newPlace: number(GAME, /NEW_PLACE = (\d+)/, 'NEW_PLACE'),
+      goal: number(GAME, /GOAL = (\d+)/, 'GOAL') },
+    levelStep: number(GAME, /LEVEL_STEP = (\d+)/, 'LEVEL_STEP'),
+    stageLevels: found(java(GAME), /STAGE_LEVELS = \{([\d, ]+)\}/, 'STAGE_LEVELS').split(',').map(Number),
+    tasks,
+    thirdTasks: [...found(java(GAME), /THIRD =\s*\{([^}]+)\}/, 'the third goals').matchAll(/Task\.(\w+)/g)]
+      .map(([, name]) => tasks.findIndex((task) => task.name === name)),
+    exploreDays: number(EXPLORE, /DAYS = (\d+)/, 'DAYS'),
+    exploreMost: number(EXPLORE, /MOST = (\d+)/, 'MOST'),
+    exploreSpread: Number(found(java(EXPLORE), /SPREAD = ([\d.]+)/, 'SPREAD')),
+    common: Number(found(java('ml/LocalBirds.java'), /COMMON = ([\d.]+)f/, 'COMMON')),
+  },
   maxWindows: number('ui/DetectViewModel.java', /MAX_WINDOWS = (\d+)/, 'MAX_WINDOWS'),
   guessesToShow: number('ui/DetectViewModel.java', /GUESSES_TO_SHOW = (\d+)/, 'GUESSES_TO_SHOW'),
   weakestGuess: Number(found(java('ml/GuessCollector.java'), /WEAKEST = ([\d.]+)f/, 'WEAKEST')),
@@ -110,6 +148,10 @@ const banner = '// Made by sync-web.js from the Android app. Do not edit: run "n
 keep('generated/shared.js', `${banner}export default ${JSON.stringify(shared, null, 2)};\n`);
 keep('generated/strings.js', `${banner}export default ${JSON.stringify(
   { en: strings('values'), he: strings('values-iw') }, null, 2)};\n`);
+
+keep('generated/drawings.js', `${banner}export default ${JSON.stringify(Object.fromEntries(
+  ['stage_1', 'stage_2', 'stage_3', 'stage_4', 'stage_5', 'ic_bird', 'ic_check', 'ic_sun']
+    .map((name) => [name.replace('ic_', ''), drawing(name)])), null, 2)};\n`);
 
 keep('generated/colors.css', `/* Made by sync-web.js from colors.xml. */
 :root { ${colors('values')} }

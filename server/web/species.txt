@@ -423,7 +423,7 @@ nibkiw1|Apteryx mantelli|North Island Brown Kiwi|
 litswi1|Apus affinis|Little Swift|סיס גליל
 comswi|Apus apus|Common Swift|סיס חומות
 whrswi1|Apus caffer|White-rumped Swift|סיס צר-שת
-alpswi1|Apus melba|Alpine Swift|
+alpswi1|Apus melba|Alpine Swift|סיס הרים
 houswi1|Apus nipalensis|House Swift|
 fotswi|Apus pacificus|Pacific Swift|סיס פסיפי
 palswi3|Apus pallidus|Pallid Swift|סיס חוורוור
@@ -1161,19 +1161,19 @@ barant2|Chamaeza mollissima|Barred Antthrush|
 strant3|Chamaeza nobilis|Striated Antthrush|
 rutant2|Chamaeza ruficauda|Rufous-tailed Antthrush|
 schant1|Chamaeza turdina|Schwartz's Antthrush|
-kenplo1|Charadrius alexandrinus|Kentish Plover|
+kenplo1|Charadrius alexandrinus|Kentish Plover|חופמי אלכסנדרי
 dobplo1|Charadrius bicinctus|Double-banded Plover|
 colplo1|Charadrius collaris|Collared Plover|
 lirplo|Charadrius dubius|Little Ringed Plover|חופמי גדות
 twbplo1|Charadrius falklandicus|Two-banded Plover|
 corplo|Charadrius hiaticula|Common Ringed Plover|חופמי צווארון
 javplo1|Charadrius javanicus|Javan Plover|
-grsplo|Charadrius leschenaultii|Greater Sand-Plover|
+grsplo|Charadrius leschenaultii|Greater Sand-Plover|חופמי חוף
 pipplo|Charadrius melodus|Piping Plover|
 rucdot1|Charadrius modestus|Rufous-chested Dotterel|
-lesplo|Charadrius mongolus|Lesser Sand-Plover|
+lesplo|Charadrius mongolus|Lesser Sand-Plover|חופמי מונגולי
 mouplo|Charadrius montanus|Mountain Plover|
-eurdot|Charadrius morinellus|Eurasian Dotterel|
+eurdot|Charadrius morinellus|Eurasian Dotterel|חופמי ערבה
 snoplo5|Charadrius nivosus|Snowy Plover|
 malplo1|Charadrius peronii|Malaysian Plover|
 lobplo1|Charadrius placidus|Long-billed Plover|
@@ -5134,7 +5134,7 @@ recpar1|Purpureicephalus spurius|Red-capped Parrot|
 sohbul1|Pycnonotus aurigaster|Sooty-headed Bulbul|
 combul2|Pycnonotus barbatus|Common Bulbul|בולבול אפריקני
 reebul1|Pycnonotus brunneus|Red-eyed Bulbul|
-revbul|Pycnonotus cafer|Red-vented Bulbul|
+revbul|Pycnonotus cafer|Red-vented Bulbul|בולבול אדום-שת
 capbul1|Pycnonotus capensis|Cape Bulbul|
 stebul2|Pycnonotus conradi|Streak-eared Bulbul|
 sttbul3|Pycnonotus finlaysoni|Stripe-throated Bulbul|
@@ -5751,7 +5751,7 @@ dutdov1|Streptopelia lugens|Dusky Turtle-Dove|תור כהה
 ortdov|Streptopelia orientalis|Oriental Turtle-Dove|תור מזרחי
 afcdov1|Streptopelia roseogrisea|African Collared-Dove|תור צווארון אפריקני
 reedov1|Streptopelia semitorquata|Red-eyed Dove|
-laudov1|Streptopelia senegalensis|Laughing Dove|
+laudov1|Streptopelia senegalensis|Laughing Dove|צוצלת
 recdov1|Streptopelia tranquebarica|Red Collared-Dove|תור צווארון אדום
 eutdov|Streptopelia turtur|European Turtle-Dove|תור מצוי
 vindov1|Streptopelia vinacea|Vinaceous Dove|

@@ -13,8 +13,10 @@ import { record, unlock } from './recorder.js';
 import { listening, startListening, stopListeningAlways } from './listening.js';
 import { saveSighting } from './sharing.js';
 import { t, q, birdName, language } from './texts.js';
-import { el, icon, button, iconButton, message, play, stopPlaying, watch, ago } from './ui.js';
-import { go, back, replace } from './router.js';
+import { el, icon, button, iconButton, message, play, stopPlaying, watch, ago, companion } from './ui.js';
+import { go, back, replace, tab } from './router.js';
+import { play as playGame, dayOf } from './game.js';
+import { celebrate } from './gamescreen.js';
 
 const weightsFor = (place) => (place ? placeWeights(place.lat, place.lng) : null);
 
@@ -86,6 +88,7 @@ export function detectScreen(root) {
   const listen = el('button', { type: 'button', class: 'listen', 'aria-label': t('listen_button') },
     icon('mic'));
   const recent = el('div', { class: 'recent' });
+  const game = el('button', { type: 'button', class: 'card gamecard', onclick: () => tab('game') });
   let gone = false;
 
   const showListening = (on) => {
@@ -158,13 +161,17 @@ export function detectScreen(root) {
     button([icon('camera'), ' ', t('open_camera')], () => go('camera'), 'tonal'),
     el('label', { class: 'switch' }, t('always_listen'), always),
     el('p', { class: 'note' }, t('always_listen_hint')),
-    el('p', { class: 'note', 'data-paused': '' }), recent);
+    el('p', { class: 'note', 'data-paused': '' }), game, recent);
 
   const drawRecent = async () => {
     always.checked = listening.on;
     root.querySelector('[data-paused]').textContent =
       listening.on && listening.paused ? t('listening_paused') : '';
     const sightings = await store.sightings();
+    const played = playGame(sightings, dayOf(Date.now()));
+    game.replaceChildren(companion(played), el('span', { class: 'grow' },
+      el('strong', {}, t('recent_line', t('game_level', played.level), t('stages')[played.stage])),
+      el('small', {}, t('game_card', played.goalsDone, played.goals.length))));
     if (!sightings.length) {
       recent.replaceChildren();
       return;
@@ -335,11 +342,11 @@ export function resultScreen(root, result) {
   button(t('save_sighting'), async () => {
     const guess = guesses[result.chosen];
     try {
-      await saveSighting({ bird: guess.bird, confidence: guess.confidence,
+      const reward = await saveSighting({ bird: guess.bird, confidence: guess.confidence,
         source: photo ? 'PHOTO' : 'SOUND', time: result.time, place: result.place,
         sound: guess.sound ? wav(guess.sound, 48_000) : null, photo });
-      message(t('saved'));
       back();
+      celebrate(guess.bird, reward);
     } catch (error) {
       console.warn(error);
       message(t('action_failed'));

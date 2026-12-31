@@ -92,6 +92,15 @@ public class AppPreferences {
         return age >= 0 && age < 30L * 60 * 1000 ? getLastPlace() : null;
     }
 
+    /** True once the user has read how to play safely. */
+    public boolean wasSafetyShown() {
+        return preferences.getBoolean("safety_shown", false);
+    }
+
+    public void setSafetyShown() {
+        preferences.edit().putBoolean("safety_shown", true).apply();
+    }
+
     /** When the shared sightings were last checked for alerts, or 0. */
     public long getLastAlertCheck() {
         return preferences.getLong("last_alert_check", 0);

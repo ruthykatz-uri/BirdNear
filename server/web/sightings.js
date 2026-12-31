@@ -1,12 +1,11 @@
-// AlertsFragment, SightingsFragment, SightingDetails and LifeListFragment of the Android app.
-import shared from './generated/shared.js';
+// AlertsFragment, SightingsFragment and SightingDetails of the Android app.
 import * as backend from './backend.js';
 import * as store from './store.js';
 import { prefs } from './store.js';
 import { filterShared, fromOthers, matches } from './core.js';
 import { distanceKm } from './sighting.js';
 import { deleteSighting } from './sharing.js';
-import { t, q, birdName, language } from './texts.js';
+import { t, birdName, language } from './texts.js';
 import { el, icon, button, iconButton, emptyState, message, dialog, confirmBox, choices, play,
   stopPlaying, dateTime, ago, state, watch, changed } from './ui.js';
 import { go } from './router.js';
@@ -178,35 +177,4 @@ export function sharedDetails(sighting) {
     .then((src) => media.append(el(tag, { ...attributes, src })), (error) => console.warn(error));
   show(sighting.photoUrl, 'img', { class: 'photo', alt: '' });
   show(sighting.audioUrl, 'audio', { controls: true });
-}
-
-export function lifeListScreen(root) {
-  const draw = async () => {
-    const species = new Map();
-    for (const s of await store.sightings()) { // Newest first, so the last one seen is the first find.
-      const entry = species.get(s.speciesCode) ?? { times: 0 };
-      species.set(s.speciesCode, Object.assign(entry, { s, firstSeen: s.timestamp,
-        times: entry.times + 1 }));
-    }
-    if (!species.size) {
-      root.replaceChildren(emptyState(t('life_list_empty_title'), t('life_list_empty_text')));
-      return;
-    }
-    const badges = shared.badges.map((count) => {
-      const label = count === 1 ? t('badge_first') : t('badge_species', count);
-      const earned = species.size >= count;
-      return el('span', { class: `chip ${earned ? 'earned' : 'locked'}`,
-        'aria-label': t(earned ? 'badge_earned' : 'badge_locked', label) },
-      earned && icon('trophy'), label);
-    });
-    root.replaceChildren(el('h2', {}, q('species_count', species.size)),
-      el('div', { class: 'chips' }, badges),
-      ...[...species.values()].sort((a, b) => b.firstSeen - a.firstSeen).map((entry) => el('div',
-        { class: 'card', onclick: () => go('bird', { code: entry.s.speciesCode }) },
-        el('div', { class: 'grow' }, el('strong', {}, nameOf(entry.s)),
-          el('small', {}, q('first_seen', entry.times, new Date(entry.firstSeen)
-            .toLocaleDateString(language(), { dateStyle: 'medium' }), entry.times))))));
-  };
-  draw();
-  return watch(draw);
 }

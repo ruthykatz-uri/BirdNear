@@ -9,6 +9,8 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.yourname.birdnear.background.ShareWorker;
+import com.yourname.birdnear.data.game.Find;
+import com.yourname.birdnear.data.game.Game;
 import com.yourname.birdnear.data.local.AppDatabase;
 import com.yourname.birdnear.data.local.SightingEntity;
 import com.yourname.birdnear.data.local.SightingSource;
@@ -20,6 +22,7 @@ import com.yourname.birdnear.data.remote.SharedSightings;
 import com.yourname.birdnear.ml.Guess;
 
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -65,17 +68,23 @@ public class SightingRepository {
      *
      * @param heardAt  milliseconds since 1970
      * @param location where it was heard, or null if that is not known
+     * @param saved    gets what the bird brought in the game, on a background thread
      */
-    public void saveHeardBird(Guess guess, long heardAt, @Nullable Location location) {
+    public void saveHeardBird(Guess guess, long heardAt, @Nullable Location location,
+            Consumer<Game.Reward> saved) {
         SightingEntity sighting = newSighting(guess, SightingSource.SOUND, heardAt, location);
-        save(sighting, guess.species(), () -> soundClips.save(sighting.id, guess.sound()));
+        save(sighting, guess.species(), () -> soundClips.save(sighting.id, guess.sound()), saved);
+    }
+
+    public void saveHeardBird(Guess guess, long heardAt, @Nullable Location location) {
+        saveHeardBird(guess, heardAt, location, reward -> { });
     }
 
     /** The same for a bird that was photographed. */
     public void savePhotographedBird(Guess guess, Bitmap photo, long takenAt,
-            @Nullable Location location) {
+            @Nullable Location location, Consumer<Game.Reward> saved) {
         SightingEntity sighting = newSighting(guess, SightingSource.PHOTO, takenAt, location);
-        save(sighting, guess.species(), () -> photoFiles.save(sighting.id, photo));
+        save(sighting, guess.species(), () -> photoFiles.save(sighting.id, photo), saved);
     }
 
     /** Removes a sighting with its sound and photo, and the post that the others see. */
@@ -111,7 +120,8 @@ public class SightingRepository {
         void write() throws IOException;
     }
 
-    private void save(SightingEntity sighting, SpeciesEntity species, FileWriting file) {
+    private void save(SightingEntity sighting, SpeciesEntity species, FileWriting file,
+            Consumer<Game.Reward> saved) {
         database.getTransactionExecutor().execute(() -> {
             try {
                 file.write();
@@ -119,12 +129,24 @@ public class SightingRepository {
                 // For example, the phone is full. The sighting is worth keeping without its file.
                 Log.w("SightingRepository", "Could not save the file of a sighting", e);
             }
+            List<Find> before = database.sightingDao().finds();
             // A transaction saves both rows or none, so a sighting never misses its bird.
             database.runInTransaction(() -> {
                 database.speciesDao().insert(species);
                 database.sightingDao().insert(sighting);
             });
             afterSave.accept(sighting.id);
+            saved.accept(Game.reward(before, find(sighting), ZoneId.systemDefault()));
         });
+    }
+
+    private static Find find(SightingEntity sighting) {
+        Find find = new Find();
+        find.speciesCode = sighting.speciesCode;
+        find.timestamp = sighting.timestamp;
+        find.lat = sighting.lat;
+        find.lng = sighting.lng;
+        find.source = sighting.source;
+        return find;
     }
 }

@@ -17,7 +17,7 @@
         android:icon="@drawable/tab_sightings"
         android:title="@string/tab_sightings" />
     <item
-        android:id="@+id/tab_life_list"
-        android:icon="@drawable/tab_life_list"
-        android:title="@string/tab_life_list" />
+        android:id="@+id/tab_game"
+        android:icon="@drawable/tab_game"
+        android:title="@string/tab_game" />
 </menu>
