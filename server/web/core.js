@@ -82,6 +82,20 @@ export function fromOthers(all, myId, filter) {
   return filterShared(all, filter).filter((s) => !myId || s.userId !== myId);
 }
 
+/**
+ * AlertBirdDao.watchAll: a bird without a Hebrew name in the app's own list gets the one that its page
+ * learned from Wikipedia.
+ *
+ * @param pages the saved bird pages
+ */
+export function followedBirds(alerts, byCode, pages) {
+  const learned = new Map(pages.map((page) => [page.code, page.nameHe]));
+  return new Map(alerts.map(({ speciesCode: code }) => {
+    const bird = byCode.get(code);
+    return [code, { ...bird, he: bird.he || learned.get(code) || '' }];
+  }));
+}
+
 /** LastSpotted.find */
 export function lastSpotted(alerts, own, others) {
   return alerts.map((bird) => {

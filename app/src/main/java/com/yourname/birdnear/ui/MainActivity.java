@@ -12,6 +12,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
+import androidx.transition.TransitionManager;
 
 import com.yourname.birdnear.R;
 import com.yourname.birdnear.background.NearbyCheckWorker;
@@ -66,6 +67,10 @@ public class MainActivity extends AppCompatActivity {
         AppBarConfiguration tabs =
                 new AppBarConfiguration.Builder(binding.bottomBar.getMenu()).build();
         NavigationUI.setupWithNavController(binding.toolbar, navController, tabs);
+        // The line above slides the title when the back arrow goes away. Hebrew titles lost their first
+        // letters in that, so the title moves at once instead.
+        navController.addOnDestinationChangedListener((controller, destination, arguments) ->
+                TransitionManager.endTransitions(binding.toolbar));
         NavigationUI.setupWithNavController(binding.bottomBar, navController);
         // The line above marks a tab only when the tab itself is shown, and not when it comes back with
         // a page that was left open in it.

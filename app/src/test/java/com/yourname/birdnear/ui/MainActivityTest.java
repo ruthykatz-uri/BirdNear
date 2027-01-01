@@ -9,6 +9,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.os.Looper;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
@@ -28,6 +29,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
+
+import java.time.Duration;
 
 @RunWith(RobolectricTestRunner.class)
 public class MainActivityTest {
@@ -100,6 +103,37 @@ public class MainActivityTest {
                 assertPlace(pages, bar, tab, tab);
             }
         }
+    }
+
+    /** Hebrew titles lost their first letters when the back arrow went away. */
+    @Test
+    @Config(qualifiers = "iw")
+    public void theWholeTitleIsShownAfterAPageWithABackArrow() {
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class).setup().visible().get();
+        BottomNavigationView bar = activity.findViewById(R.id.bottom_bar);
+        Toolbar toolbar = activity.findViewById(R.id.toolbar);
+        open(bar, R.id.tab_game);
+        Navigation.findNavController(activity, R.id.tab_content).navigate(R.id.settings);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+        open(bar, R.id.tab_map);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+
+        TextView title = titleView(toolbar);
+        assertEquals("מפה", title.getText().toString());
+        // Hebrew starts on the right, so the right end of the text has to be inside the view.
+        float end = title.getLayout().getLineRight(0) - title.getScrollX();
+        assertTrue("The title ends at " + end + " of " + title.getWidth(),
+                end <= title.getWidth() + 1);
+    }
+
+    private static TextView titleView(Toolbar toolbar) {
+        for (int i = 0; i < toolbar.getChildCount(); i++) {
+            if (toolbar.getChildAt(i) instanceof TextView text
+                    && toolbar.getTitle().toString().contentEquals(text.getText())) {
+                return text;
+            }
+        }
+        throw new AssertionError("The bar has no title");
     }
 
     private static void open(BottomNavigationView bar, int tab) {

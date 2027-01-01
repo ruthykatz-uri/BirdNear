@@ -80,6 +80,31 @@ public class AppDatabaseTest {
         assertEquals("Laughing Dove", species.getName("en"));
     }
 
+    /** The app may learn the Hebrew name from Wikipedia only after the bird is followed. */
+    @Test
+    public void followedBirdGetsTheHebrewNameThatWasLearnedLater() {
+        AlertBird followed = new AlertBird();
+        followed.speciesCode = "bkcchi";
+        followed.nameEn = "Black-capped Chickadee";
+        database.alertBirdDao().save(followed);
+        assertEquals("Black-capped Chickadee", nameOfFollowedBird("he"));
+
+        SpeciesEntity species = new SpeciesEntity();
+        species.speciesCode = "bkcchi";
+        species.nameEn = "Black-capped Chickadee";
+        database.speciesDao().insert(species);
+        assertEquals("Black-capped Chickadee", nameOfFollowedBird("he"));
+
+        species.nameHe = "ירגזי שחור-כיפה";
+        database.speciesDao().update(species);
+        assertEquals("ירגזי שחור-כיפה", nameOfFollowedBird("he"));
+        assertEquals("Black-capped Chickadee", nameOfFollowedBird("en"));
+    }
+
+    private String nameOfFollowedBird(String language) {
+        return currentValue(database.alertBirdDao().watchAll()).get(0).getName(language);
+    }
+
     private static <T> T currentValue(LiveData<T> liveData) {
         AtomicReference<T> value = new AtomicReference<>();
         liveData.observeForever(value::set);

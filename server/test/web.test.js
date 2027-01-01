@@ -47,6 +47,21 @@ test('the iPhone page shows its own bird names, not what the author wrote', asyn
       nameHe: 'דוכיפת', userId: 'a' }]);
 });
 
+test('a followed bird gets the Hebrew name that was learned later', async () => {
+  const { followedBirds } = await import(
+    pathToFileURL(path.join(__dirname, '..', 'web', 'core.js')));
+  const byCode = new Map([
+    ['bkcchi', { code: 'bkcchi', en: 'Black-capped Chickadee', he: '' }],
+    ['hoopoe', { code: 'hoopoe', en: 'Eurasian Hoopoe', he: 'דוכיפת' }],
+    ['blujay', { code: 'blujay', en: 'Blue Jay', he: '' }]]);
+  const alerts = ['bkcchi', 'hoopoe', 'blujay'].map((speciesCode) => ({ speciesCode }));
+  const names = (pages) => [...followedBirds(alerts, byCode, pages).values()].map((b) => b.he);
+  assert.deepStrictEqual(names([]), ['', 'דוכיפת', '']);
+  assert.deepStrictEqual(names([{ code: 'bkcchi', nameHe: 'ירגזי שחור-כיפה' },
+    { code: 'hoopoe', nameHe: 'אחר' }]), ['ירגזי שחור-כיפה', 'דוכיפת', '']);
+  assert.strictEqual(byCode.get('bkcchi').he, ''); // The list itself stays as it is.
+});
+
 test('the Alerts tab of the iPhone page shows what others shared', async () => {
   const { fromOthers } = await import(
     pathToFileURL(path.join(__dirname, '..', 'web', 'core.js')));

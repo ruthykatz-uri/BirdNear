@@ -1,7 +1,7 @@
 // MapFragment, with OpenStreetMap (drawn by Leaflet) where Android has Google Maps.
 import * as store from './store.js';
 import { prefs } from './store.js';
-import { filterShared, fromOthers, lastSpotted, DAY } from './core.js';
+import { filterShared, followedBirds, fromOthers, lastSpotted, DAY } from './core.js';
 import { explore, pinPlace, placeOf, cornersOf, POINTS } from './game.js';
 import { safetyNotice } from './gamescreen.js';
 import { distanceKm } from './sighting.js';
@@ -55,6 +55,7 @@ export function mapScreen(root) {
   let cameraPlaced = false;
   let own = [];
   let alerts = [];
+  let pages = [];
   let gone = false;
   const markers = new Map();
 
@@ -79,6 +80,7 @@ export function mapScreen(root) {
     }
     const myAlerts = chosen.source === 'alerts';
     const exploring = chosen.source === 'explore';
+    const followed = followedBirds(myAlerts ? alerts : [], byCode, pages);
     // "My alerts" always shows the last place of each bird, however old. The game has its own time.
     times.hidden = myAlerts || exploring;
     legend.hidden = !exploring;
@@ -108,7 +110,7 @@ export function mapScreen(root) {
         filterShared(state.everyone, filter).filter((s) => !s.hidden));
       for (const spot of spots.filter((s) => s.lat != null)) {
         const code = spot.bird.speciesCode;
-        markers.set(code, add(spot.lat, spot.lng, birdName(byCode.get(code)),
+        markers.set(code, add(spot.lat, spot.lng, birdName(followed.get(code)),
           spot.seenAt ? dateTime(spot.seenAt) : '', true, () => go('bird', { code })));
       }
     } else if (chosen.source === 'mine') {
@@ -127,7 +129,7 @@ export function mapScreen(root) {
     if (exploring) {
       drawNearby(nearby);
     } else {
-      drawCards(spots, byCode, myAlerts);
+      drawCards(spots, followed, myAlerts);
     }
 
     if (exploring && here) {
@@ -192,13 +194,13 @@ export function mapScreen(root) {
     }));
   }
 
-  function drawCards(spots, byCode, myAlerts) {
+  function drawCards(spots, followed, myAlerts) {
     if (myAlerts && !spots.length) {
       cards.replaceChildren(el('p', { class: 'card' }, t('alerts_empty')));
       return;
     }
     cards.replaceChildren(...spots.map((spot) => {
-      const bird = byCode.get(spot.bird.speciesCode);
+      const bird = followed.get(spot.bird.speciesCode);
       const lines = [spot.lat == null ? t('not_spotted')
         : spot.seenAt ? t('last_spotted', ago(spot.seenAt)) : t('spotted')];
       if (spot.lat != null && here) {
@@ -243,7 +245,8 @@ export function mapScreen(root) {
   }
 
   const load = async () => {
-    [own, alerts] = await Promise.all([store.sightings(), store.all('alerts')]);
+    [own, alerts, pages] = await Promise.all([store.sightings(), store.all('alerts'),
+      store.all('birds')]);
     await update(false); // New posts must not move the map while the user looks at it.
   };
   // The markers come first, so that the user's place does not move the map away from them.
